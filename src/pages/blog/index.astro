@@ -3,10 +3,14 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
-<Base title="Real Estate Tips & AI Guides | RealtyC Blog" description="Expert guides on AI tools, mortgage calculators, and real estate strategies." noindex={posts.length === 0}>
+<Base title="Real Estate Blog — AI Tools & Guides for Agents" description="Practical guides on AI for real estate: virtual staging rules, listing copy, lead follow-up, commissions and the tools worth using. By the team behind the free AI Listing Studio." noindex={posts.length === 0}>
   <div class="max-w-3xl mx-auto">
     <h1 class="text-3xl font-bold mb-2 text-green-800">Real Estate Blog</h1>
-    <p class="text-gray-500 mb-10">AI tools, market insights, and guides for real estate professionals.</p>
+    <p class="text-gray-500 mb-6">AI tools, market insights, and guides for real estate professionals.</p>
+    <div class="mb-10 bg-indigo-50 border border-indigo-200 rounded-xl p-5">
+      <p class="font-semibold text-gray-900">The tools these guides talk about are free on this site:</p>
+      <p class="text-sm text-gray-600 mt-1"><a href="/ai/" class="text-indigo-600 font-semibold hover:underline">✨ AI Listing Studio</a> — virtual staging (furnish / declutter any room photo), MLS-ready listing copy, and live property pages with a 24/7 AI assistant that collects leads.</p>
+    </div>
     {posts.length === 0 && <p class="text-gray-400 py-12 text-center">Articles coming soon...</p>}
     <div class="space-y-8">
       {posts.map(post => (
