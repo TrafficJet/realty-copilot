@@ -2,8 +2,8 @@
 import Base from '../../layouts/Base.astro';
 ---
 <Base
-  title="AI Listing Studio — Free Listing Description, Social Posts & Property Page"
-  description="Enter your property once — get an MLS-ready description, social posts, buyer email and flyer copy, plus a live property page with a 24/7 AI assistant that answers buyers and collects leads. Free."
+  title="AI Listing Studio — Virtual Staging, Listing Copy & Property Pages"
+  description="Free AI toolkit for real estate agents: virtual staging (furnish or declutter any room photo), MLS-ready descriptions, social posts, buyer emails, and live property pages with a 24/7 AI assistant that collects leads."
   canonical="https://realtycopilot.app/ai/"
 >
   <div class="max-w-4xl mx-auto px-4">
@@ -11,6 +11,7 @@ import Base from '../../layouts/Base.astro';
       <p class="text-sm font-bold text-indigo-600 uppercase tracking-wide mb-2">RealtyCopilot AI</p>
       <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">AI Listing Studio</h1>
       <p class="mt-3 text-lg text-gray-600 max-w-2xl mx-auto">Enter the property once. Get the <strong>full marketing kit</strong> — MLS description, social posts, buyer email, flyer — and a <strong>live property page with an AI assistant</strong> that answers buyers 24/7 and sends you the leads.</p>
+      <p class="mt-3 text-base text-gray-500 max-w-2xl mx-auto">An hour of listing copy, $30–40 per staged photo, and buyer questions at midnight — that's what this page replaces. Free.</p>
     </div>
 
     <!-- одна форма объекта на оба инструмента -->
@@ -49,9 +50,35 @@ import Base from '../../layouts/Base.astro';
     <div id="kit-out" class="hidden mt-8 space-y-4"></div>
     <div id="page-out" class="hidden mt-8"></div>
 
+    <!-- Virtual Staging -->
+    <div class="mt-12 bg-amber-50 border border-amber-200 rounded-2xl p-6 sm:p-8">
+      <h2 class="text-xl font-bold mb-1">3 · Virtual staging <span class="text-xs font-bold text-amber-700 bg-amber-100 border border-amber-300 rounded px-2 py-0.5 align-middle">BETA</span></h2>
+      <p class="text-sm text-gray-600 mb-4">Upload a room photo → get it <strong>furnished</strong> (empty room, meet the buyer's imagination) or <strong>decluttered</strong> (furniture removed). Virtual staging services charge $30–40 per photo; here it's free, 2 photos/day. Every image is stamped “Virtually Staged”.</p>
+      <div class="grid sm:grid-cols-3 gap-4 items-end">
+        <div class="sm:col-span-2">
+          <label for="st-file" class="rc-lb">Room photo (JPG/PNG, max 8MB)</label>
+          <input id="st-file" type="file" accept="image/jpeg,image/png" class="rc-in bg-white">
+        </div>
+        <div>
+          <label for="st-mode" class="rc-lb">Mode</label>
+          <select id="st-mode" class="rc-in"><option value="furnish">Add furniture</option><option value="declutter">Remove furniture</option></select>
+        </div>
+      </div>
+      <button id="btn-stage" class="mt-4 w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg px-6 py-2.5 transition">Stage this photo 🪄</button>
+      <p class="text-xs text-gray-500 mt-2">We only add or remove furniture and decor. Walls, floors, windows, views and any defects stay exactly as they are — honest photos, Fair-Housing-safe marketing.</p>
+      <p id="st-status" class="text-sm mt-3 hidden"></p>
+      <div id="st-out" class="hidden mt-5 grid sm:grid-cols-2 gap-4">
+        <div><p class="rc-lb">Before</p><img id="st-before" class="rounded-xl border border-gray-200 w-full" alt="Original room photo"></div>
+        <div><p class="rc-lb">After</p><canvas id="st-after" class="rounded-xl border border-amber-300 w-full"></canvas>
+          <a id="st-dl" class="inline-block mt-2 text-sm font-semibold text-amber-700 hover:underline" download="staged-virtually.png">Download staged photo ↓</a></div>
+      </div>
+    </div>
+
     <div class="mt-14 prose prose-lg max-w-none">
       <h2>Why agents use the AI Listing Studio</h2>
       <p>Every listing means an hour of writing: the MLS description, the Instagram post, the email blast, the flyer. The Studio does the whole set in one pass — from one set of facts, so nothing contradicts. And the property page turns your listing into a lead machine: buyers ask the AI assistant questions at midnight, you wake up to a viewing request.</p>
+      <h3>Virtual staging that stays honest</h3>
+      <p>Empty rooms sell slower — buyers can't picture the sofa. Staging services fix that at $30–40 per photo. Our AI does the same job in a minute: it adds (or removes) furniture and decor, and <em>nothing else</em>. Walls, floors, windows, views and any visible wear stay untouched, and every image carries a "Virtually Staged" stamp — so your listing stays compliant and your buyers stay trusting.</p>
       <h3>Fair Housing built in</h3>
       <p>Generated copy describes the property, never the neighbors. The AI assistant answers only from the facts you provide — it says "I don't know, ask at a viewing" instead of inventing school ratings or HOA details.</p>
       <h3>What it costs</h3>
@@ -131,6 +158,47 @@ import Base from '../../layouts/Base.astro';
         out.scrollIntoView({ behavior: 'smooth' });
       } catch { say('Network error — try again.', true); }
       finally { $('btn-page').disabled = false; }
+    });
+
+    // --- Virtual staging ---
+    function stSay(t, err) {
+      const el = $('st-status'); el.textContent = t; el.classList.remove('hidden');
+      el.className = 'text-sm mt-3 ' + (err ? 'text-red-600' : 'text-gray-600');
+    }
+    $('btn-stage').addEventListener('click', async () => {
+      const f = $('st-file').files[0];
+      if (!f) return stSay('Choose a room photo first.', true);
+      if (f.size > 8 * 1024 * 1024) return stSay('Photo is over 8MB — export a smaller one.', true);
+      stSay('Staging your photo… 30–60 seconds, worth the wait');
+      $('btn-stage').disabled = true;
+      try {
+        const fd = new FormData();
+        fd.append('photo', f);
+        fd.append('mode', $('st-mode').value);
+        const r = await fetch('/api/stage', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (!d.ok) return stSay(d.error || 'Try again.', true);
+        $('st-before').src = URL.createObjectURL(f);
+        const img = new Image();
+        img.onload = () => {
+          const c = $('st-after'); c.width = img.width; c.height = img.height;
+          const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+          // обязательный штамп "VIRTUALLY STAGED"
+          const fs = Math.max(18, Math.round(img.width / 32));
+          x.font = '700 ' + fs + 'px Inter, Arial, sans-serif';
+          const pad = Math.round(fs * 0.6), tw = x.measureText('VIRTUALLY STAGED').width;
+          x.fillStyle = 'rgba(17,24,39,.72)';
+          x.fillRect(img.width - tw - pad * 2 - 14, img.height - fs - pad * 2 - 14, tw + pad * 2, fs + pad * 2);
+          x.fillStyle = '#fff';
+          x.fillText('VIRTUALLY STAGED', img.width - tw - pad - 14, img.height - pad - 18);
+          $('st-out').classList.remove('hidden');
+          $('st-dl').href = c.toDataURL('image/png');
+          stSay('Done! Compare below — download includes the “Virtually Staged” stamp.');
+          $('st-out').scrollIntoView({ behavior: 'smooth' });
+        };
+        img.src = 'data:image/png;base64,' + d.image;
+      } catch { stSay('Network error — try again.', true); }
+      finally { $('btn-stage').disabled = false; }
     });
   </script>
 </Base>
