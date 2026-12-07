@@ -12,5 +12,10 @@ const { Content } = await post.render();
   <article class="max-w-3xl mx-auto prose prose-green prose-lg">
     <p class="text-sm text-gray-400 not-prose mb-4">{post.data.pubDate.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · By {post.data.author}</p>
     <Content />
+    <div class="not-prose mt-10 mb-4 bg-indigo-50 border border-indigo-200 rounded-xl p-5">
+      <p class="font-bold text-gray-900">Put this into practice — free</p>
+      <p class="text-sm text-gray-600 mt-1">The <a href="/ai/" class="text-indigo-600 font-semibold hover:underline">AI Listing Studio</a> turns one property form into an MLS description, social posts, a buyer email and a flyer — plus virtual staging for your photos and a live property page with a 24/7 AI assistant that collects leads.</p>
+      <a href="/ai/" class="inline-block mt-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg px-4 py-2 transition">Open the AI Studio →</a>
+    </div>
   </article>
 </Base>
