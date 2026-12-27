@@ -492,29 +492,31 @@ function listingHTML(l, photos, a, owner) {
   const hasAgent = a.name || a.brokerage || a.phone || a.email || a.logo;
   const desc = esc(l.description).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
   const feats = (l.features || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20);
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff">
 <title>${esc(l.title)}${l.location ? ' — ' + esc(l.location) : ''}</title>
 <meta name="description" content="${esc((l.description || l.title).slice(0, 150))}">
 <meta name="robots" content="noindex,follow">
 <meta property="og:title" content="${esc(l.title)}"><meta property="og:description" content="${esc((l.description || '').slice(0, 150))}">
 ${photos[0] ? `<meta property="og:image" content="https://realtycopilot.app${photos[0].useEdited ? photos[0].edited : photos[0].original}">` : ''}
 <link rel="icon" href="/favicon.svg">
-<style>*{box-sizing:border-box}body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#111827;background:#f9fafb;line-height:1.5}
-.wrap{max-width:900px;margin:0 auto;padding:16px 16px 64px}a{color:#4338ca}
-.draft{background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
-.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:${rent ? '#0369a1' : '#15803d'};border-radius:6px;padding:3px 8px}
-h1{font-size:26px;line-height:1.2;margin:10px 0 2px}.loc{color:#4b5563;font-size:15px}.price{font-size:26px;font-weight:800;color:#4338ca;margin-top:8px}.facts{color:#374151;font-size:15px;margin-top:2px}
-figure{margin:0}img{display:block;width:100%;height:auto;border-radius:14px;background:#e5e7eb}.hero{margin-top:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}.cell img{aspect-ratio:4/3;object-fit:cover}
-figcaption{font-size:12px;color:#4b5563;margin-top:4px}.tag{display:inline-block;background:#111827;color:#fff;font-weight:700;font-size:10px;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:2px 6px}
-.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;margin-top:16px}h2{font-size:18px;margin:0 0 8px}
-ul.f{margin:0;padding-left:18px;columns:2;font-size:15px}@media(max-width:520px){ul.f{columns:1}}
-.agent{display:flex;gap:14px;align-items:center}.agent img{width:64px;height:64px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid #e5e7eb}
-label{display:block;font-size:14px;font-weight:600;margin-top:10px}input,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:11px 12px;font:inherit;margin-top:4px}
-button{margin-top:12px;background:#4f46e5;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;min-height:44px}button:hover{background:#4338ca}
-input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #4f46e5;outline-offset:2px}
-.note{font-size:12px;color:#6b7280;margin-top:14px}.ok{color:#15803d;font-weight:600}.bad{color:#b91c1c;font-weight:600}
-.foot{text-align:center;font-size:12px;color:#6b7280;margin-top:26px}</style></head><body><main class="wrap">
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,system-ui,sans-serif;color:#111114;background:#fff;line-height:1.45;font-size:17px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 120px}a{color:#111114;text-underline-offset:3px}
+.draft{background:#f2f2f7;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#15803d;background:#f2f2f7;border-radius:999px;padding:4px 11px}.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
+h1{font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:12px 0 4px}.loc{color:#636366;font-size:16px}.price{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:10px}.facts{color:#636366;font-size:16px;margin-top:2px}
+figure{margin:0}img{display:block;width:100%;height:auto;border-radius:16px;background:#f2f2f7}.hero{margin-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cell img{aspect-ratio:4/3;object-fit:cover;border-radius:12px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+figcaption{font-size:12px;color:#636366;margin-top:5px}.tag{display:inline-block;background:#111114;color:#fff;font-weight:700;font-size:10px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
+.card{padding:22px 0 0;margin-top:22px;border-top:1px solid #e5e5ea}h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}.card p{margin:0 0 10px}
+ul.f{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}ul.f li{background:#f2f2f7;border-radius:999px;padding:6px 13px;font-size:15px}
+.agent{display:flex;gap:14px;align-items:center}.agent img{width:64px;height:64px;border-radius:14px;object-fit:contain;background:#f2f2f7}
+label{display:block;font-size:13px;color:#636366;margin-top:14px}input,textarea{display:block;width:100%;border:0;border-bottom:1px solid #e5e5ea;border-radius:0;padding:6px 0 8px;font:inherit;color:#111114;background:transparent}input:focus,textarea:focus{outline:0;border-bottom-color:#111114;box-shadow:0 1px 0 #111114}
+button,.cta a{display:flex;align-items:center;justify-content:center;width:100%;margin-top:16px;background:#111114;color:#fff;border:0;border-radius:14px;padding:0 20px;min-height:52px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}button:active,.cta a:active{opacity:.75}
+button:focus-visible,a:focus-visible{outline:2px solid #111114;outline-offset:2px}
+#ls{display:block;margin-top:10px;font-size:15px}.note{font-size:13px;color:#636366;margin-top:14px}.ok{color:#15803d;font-weight:600}.bad{color:#d70015;font-weight:600}
+.foot{text-align:center;font-size:13px;color:#636366;margin-top:34px}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid rgba(0,0,0,.06)}.cta a{max-width:728px;margin:0 auto}
+@media(min-width:760px){.cta{display:none}.wrap{padding-bottom:64px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style></head><body><main class="wrap">
 ${owner && l.status !== 'published' ? '<div class="draft"><strong>Draft.</strong> Only you can see this page. Publish it in your cabinet to share the link.</div>' : ''}
 <span class="badge">${rent ? 'For rent' : 'For sale'}</span>
 <h1>${esc(l.title)}</h1>${l.location ? `<div class="loc">${esc(l.location)}</div>` : ''}
@@ -527,17 +529,18 @@ ${feats.length ? `<section class="card"><h2>Features</h2><ul class="f">${feats.m
 ${hasAgent ? `<section class="card"><h2>Listed by</h2><div class="agent">${a.logo ? `<img src="/m/${esc(a.logo)}" alt="${esc(a.brokerage || a.name || 'Agent')} logo">` : ''}<div>
 ${a.name ? `<strong>${esc(a.name)}</strong><br>` : ''}${a.brokerage ? `${esc(a.brokerage)}<br>` : ''}${a.license ? `<span class="loc">Lic. #${esc(a.license)}</span><br>` : ''}
 ${a.phone ? `<a href="tel:${esc(a.phone.replace(/[^+\d]/g, ''))}">${esc(a.phone)}</a><br>` : ''}${a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : ''}</div></div></section>` : ''}
-<section class="card"><h2>${rent ? 'Ask about this rental' : 'Ask about this home'}</h2>
+<section class="card" id="ask"><h2>${rent ? 'Ask about this rental' : 'Ask about this home'}</h2>
 <form id="lead"><label for="ln">Your name</label><input id="ln" autocomplete="name" maxlength="80">
 <label for="lc">Phone or e-mail *</label><input id="lc" required autocomplete="email" maxlength="160">
 <label for="lm">Message</label><textarea id="lm" rows="3" maxlength="1000" placeholder="${rent ? 'When would you like to move in?' : 'When would you like to see it?'}"></textarea>
-<button type="submit">Send request</button> <span id="ls" role="status" aria-live="polite"></span></form></section>
+<button type="submit">Send request</button><span id="ls" role="status" aria-live="polite"></span></form></section>
 <p class="foot">Page made with <a href="https://realtycopilot.app/app/">RealtyCopilot</a> — listing pages for agents, free to start.</p>
-</main><script>
+</main><div class="cta"><a href="#ask">${rent ? 'Ask about this rental' : 'Ask about this home'}</a></div><script>
 document.getElementById('lead').addEventListener('submit',async function(e){e.preventDefault();var s=document.getElementById('ls');s.className='';s.textContent='Sending…';
 try{var r=await fetch('/api/app/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:${JSON.stringify(l.slug)},name:document.getElementById('ln').value,contact:document.getElementById('lc').value,message:document.getElementById('lm').value})});
 var j=await r.json();if(r.ok){s.className='ok';s.textContent='Sent. The agent will get back to you.';e.target.reset();}else{s.className='bad';s.textContent=j.error||'Could not send. Try again.';}}
 catch(x){s.className='bad';s.textContent='Connection lost. Try again.';}});
+if('IntersectionObserver' in window){new IntersectionObserver(function(e){document.querySelector('.cta').style.visibility=e[0].isIntersecting?'hidden':'';}).observe(document.getElementById('lead'));}
 </script></body></html>`;
 }
 
