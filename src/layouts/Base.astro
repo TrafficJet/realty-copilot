@@ -38,6 +38,7 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
     <meta name="theme-color" content="#16a34a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://www.googletagmanager.com" />
     <link rel="dns-prefetch" href="https://www.google-analytics.com" />
     {noindex && <meta name="robots" content="noindex, follow" />}
@@ -135,14 +136,14 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
             RealtyCopilot.app
           </div>
           <p class="text-sm">&copy; {new Date().getFullYear()} RealtyCopilot.app. All rights reserved.</p>
-          <nav class="flex flex-wrap items-center gap-4 text-sm" aria-label="Footer navigation">
-            <a href="/privacy/" class="hover:text-white transition-colors">Privacy</a>
+          <nav class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm" aria-label="Footer navigation">
+            <a href="/privacy/" class="inline-block py-2 hover:text-white transition-colors">Privacy</a>
             <span aria-hidden="true">|</span>
-            <a href="/terms/" class="hover:text-white transition-colors">Terms</a>
+            <a href="/terms/" class="inline-block py-2 hover:text-white transition-colors">Terms</a>
             <span aria-hidden="true">|</span>
-            <a href="https://commission-calc.com/" class="hover:text-white transition-colors">Commission Calc</a>
-            <a href="https://shopify-fee-calc.com/" class="hover:text-white transition-colors">Shopify Fee Calc</a>
-            <a href="https://app-compare.com/" class="hover:text-white transition-colors">App Compare</a>
+            <a href="https://commission-calc.com/" class="inline-block py-2 hover:text-white transition-colors">Commission Calc</a>
+            <a href="https://shopify-fee-calc.com/" class="inline-block py-2 hover:text-white transition-colors">Shopify Fee Calc</a>
+            <a href="https://app-compare.com/" class="inline-block py-2 hover:text-white transition-colors">App Compare</a>
           </nav>
         </div>
         <p class="text-xs text-center text-gray-600 mt-6">
@@ -152,6 +153,12 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
       </div>
     </footer>
 
+    <script is:inline>
+      // installable web app + offline page (also what the Android wrapper needs)
+      if ('serviceWorker' in navigator && location.hostname === 'realtycopilot.app') {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+      }
+    </script>
     <script>
       const btn = document.getElementById('mobile-menu-btn');
       const menu = document.getElementById('mobile-menu');
