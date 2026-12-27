@@ -53,12 +53,13 @@ import Base from '../../layouts/Base.astro';
         <button id="ed-back" class="rca-back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Listings</button>
         <a id="ed-preview" class="hidden rca-textbtn" target="_blank" rel="noopener">Preview</a>
       </header>
+      <h1 id="ed-h" class="rca-title sm">New listing</h1>
 
       <div class="rca-card">
-        <div class="rca-card-h"><h2>Photos</h2><span id="ed-count" class="rca-dim"></span></div>
+        <div class="rca-card-h"><h2><span class="rca-n">1</span>Photos</h2><span id="ed-count" class="rca-dim"></span></div>
         <input id="ed-files" type="file" accept="image/*" multiple class="sr-only" />
         <div id="ed-photos" class="rca-grid"></div>
-        <div class="rca-under"><p id="ed-photo-status" class="rca-status" role="status" aria-live="polite"></p><button id="ed-sort" class="hidden rca-textbtn">Sort automatically</button></div>
+        <div class="rca-under"><div><p id="ed-photo-status" class="rca-status" role="status" aria-live="polite"></p><p id="ed-photo-hint" class="hidden rca-dim small">Tap a photo to move or remove it.</p></div><button id="ed-sort" class="hidden rca-textbtn">Sort automatically</button></div>
         <div class="rca-rows">
           <label class="rca-row"><span><span class="rca-row-t">Tidy new photos with AI</span><span class="rca-row-s">Clears clutter and personal items. Never changes the property. <span id="ed-quota"></span></span></span><input id="ed-tidy" type="checkbox" checked class="rca-sw" /></label>
           <label class="rca-row rca-subrow"><span class="rca-row-t">Remove cars and bins out front</span><input id="ed-cars" type="checkbox" class="rca-sw" /></label>
@@ -67,6 +68,7 @@ import Base from '../../layouts/Base.astro';
       </div>
 
       <div class="rca-card rca-voice">
+        <div class="rca-card-h"><h2><span class="rca-n">2</span>Describe it</h2></div>
         <button id="ed-mic" class="rca-mic" aria-label="Start talking"></button>
         <p id="ed-mic-title" class="rca-voice-t">Tap and talk</p>
         <p id="ed-mic-hint" class="rca-dim">Say it the way you would to a client: sale or rent, bedrooms, size, where it is, the price, what is good about it.</p>
@@ -97,9 +99,13 @@ import Base from '../../layouts/Base.astro';
         <div class="rca-inline"><button id="ed-write" class="rca-btn2 sm">Write it for me</button><span id="ed-write-status" class="rca-status" role="status" aria-live="polite"></span></div>
       </details>
 
-      <div id="ed-share" class="hidden rca-card rca-live">
-        <p class="rca-live-h"><span class="rca-dot"></span>Your page is live</p>
-        <div class="rca-link"><input id="ed-link" readonly aria-label="Link to the listing page" /><button id="ed-copy" class="rca-btn2 sm">Copy</button></div>
+      <div class="rca-card">
+        <div class="rca-card-h"><h2><span class="rca-n">3</span>Share</h2></div>
+        <p id="ed-share-draft" class="rca-dim">Publish and you get a page with a link to send to your client.</p>
+        <div id="ed-share" class="hidden rca-live">
+          <p class="rca-live-h"><span class="rca-dot"></span>Your page is live</p>
+          <div class="rca-link"><input id="ed-link" readonly aria-label="Link to the listing page" /><button id="ed-copy" class="rca-btn2 sm">Copy</button></div>
+        </div>
       </div>
 
       <button id="ed-archive" class="hidden rca-danger">Archive listing</button>
@@ -331,18 +337,20 @@ import Base from '../../layouts/Base.astro';
       for (const k of FIELDS) $('ed-' + k).value = L[k] || (k === 'ptype' ? 'Single-family home' : '');
       setDeal(L.deal || 'sale');
       status(''); $('ed-photo-status').textContent = ''; $('ed-write-status').textContent = '';
-      $('ed-details').open = !!L.id; $('ed-heard').classList.add('hidden'); micIdle(); drawBar();
+      $('ed-details').open = !!L.id; $('ed-heard').classList.add('hidden'); micIdle(); drawBar(); drawTitle();
       drawPhotos(); drawQuota(); msg(''); show('edit');
     }
     function status(t, keep) {
       const st = $('ed-status'); st.textContent = t; clearTimeout(status.timer);
       if (t && !keep) status.timer = setTimeout(() => (st.textContent = ''), 4000);
     }
+    const drawTitle = () => { $('ed-h').textContent = $('ed-title').value.trim() || 'New listing'; };
+    $('ed-title').addEventListener('input', drawTitle);
     function drawBar() {
       const live = L.status === 'published';
       $('ed-publish').classList.toggle('hidden', live); $('ed-send').classList.toggle('hidden', !live);
       $('ed-save').textContent = live ? 'Save' : 'Save draft';
-      $('ed-share').classList.toggle('hidden', !live); $('ed-link').value = L.url ? location.origin + L.url : '';
+      $('ed-share').classList.toggle('hidden', !live); $('ed-share-draft').classList.toggle('hidden', live); $('ed-link').value = L.url ? location.origin + L.url : '';
       $('ed-preview').href = L.url || '#'; $('ed-preview').classList.toggle('hidden', !L.id); $('ed-archive').classList.toggle('hidden', !L.id);
     }
     const subRows = () => document.querySelectorAll('.rca-subrow').forEach((r) => r.classList.toggle('hidden', !$('ed-tidy').checked));
@@ -434,6 +442,7 @@ import Base from '../../layouts/Base.astro';
       const f = r.fields || {};
       for (const k of FIELDS) if (f[k]) $('ed-' + k).value = f[k];
       if (f.deal === 'sale' || f.deal === 'rent') setDeal(f.deal);
+      drawTitle();
       $('ed-heard').textContent = 'We heard: “' + r.transcript + '”'; $('ed-heard').classList.remove('hidden');
       $('ed-details').open = true; micSay('Done. Check the details below.');
     }
@@ -449,6 +458,7 @@ import Base from '../../layouts/Base.astro';
     function drawPhotos() {
       $('ed-count').textContent = P.length ? `${P.length} of ${S.limits.photos}` : '';
       $('ed-sort').classList.toggle('hidden', P.filter((p) => p.state === 'saved').length < 2);
+      $('ed-photo-hint').classList.toggle('hidden', !P.some((p) => p.state === 'saved'));
       const room = P.filter((p) => p.state !== 'failed').length < S.limits.photos;
       const tiles = P.map((p, i) => {
         const src = p.useEdited && p.edited ? p.edited : p.original || p.localUrl, note = noteOf(p, i), work = ['reading', 'tidying', 'saving'].includes(p.state);
@@ -505,7 +515,7 @@ import Base from '../../layouts/Base.astro';
       const rank = new Map(r.order.map((id, i) => [id, i]));
       P.sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 999) - (rank.has(b.id) ? rank.get(b.id) : 999));
       for (const p of P) if (p.id && r.kinds[p.id]) p.kind = r.kinds[p.id];
-      drawPhotos(); st.textContent = 'Photos sorted. Tap a photo to move it.';
+      drawPhotos(); st.textContent = 'Photos sorted.';
     }
     $('ed-sort').addEventListener('click', () => sortPhotos(false));
 
@@ -607,6 +617,7 @@ import Base from '../../layouts/Base.astro';
     .rca-textbtn { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #b4b4bb; }
     .rca-textbtn.strong { font-weight: 700; text-decoration: none; }
     .rca-title { font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 4px; }
+    .rca-title.sm { font-size: 28px; margin-bottom: 2px; overflow-wrap: anywhere; }
     .rca-h2 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 28px 0 10px; }
     .rca-h3 { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
     .rca-note { background: var(--card); border-radius: 14px; padding: 12px 14px; font-size: 15px; margin-top: 12px; }
@@ -652,7 +663,8 @@ import Base from '../../layouts/Base.astro';
 
     /* cards in the editor */
     .rca-card { background: var(--card); border-radius: 20px; padding: 16px; margin-top: 14px; }
-    .rca-card-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; } .rca-card-h h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+    .rca-card-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; } .rca-card-h h2 { display: flex; align-items: center; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+    .rca-n { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-right: 9px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 0; }
     .rca-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     @media (min-width: 560px) { .rca-grid { grid-template-columns: repeat(4, 1fr); } }
     .rca-tile, .rca-add { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--fill); display: block; width: 100%; }
@@ -672,7 +684,7 @@ import Base from '../../layouts/Base.astro';
     .rca-sw:checked { background: #16a34a; } .rca-sw:checked::after { transform: translateX(20px); } .rca-sw:disabled { opacity: .4; }
 
     /* voice */
-    .rca-voice { text-align: center; padding: 26px 20px 22px; }
+    .rca-voice { text-align: center; padding-bottom: 22px; } .rca-voice .rca-card-h { text-align: left; margin-bottom: 14px; }
     .rca-mic { position: relative; width: 92px; height: 92px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; transition: background .2s, transform .15s; }
     .rca-mic:active { transform: scale(.96); } .rca-mic.rec { background: var(--red); } .rca-mic.busy { background: var(--fill); color: var(--ink); }
     .rca-mic.rec::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 3px solid rgba(215, 0, 21, .35); animation: rca-pulse 1.3s ease-out infinite; }

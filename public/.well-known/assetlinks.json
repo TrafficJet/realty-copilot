@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.realtycopilot.twa",
+      "sha256_cert_fingerprints": [
+        "50:4B:90:56:87:FB:02:81:28:27:27:79:2B:C0:DB:E8:75:00:67:8E:70:7C:21:6D:F4:3B:2C:BC:E3:C0:18:B4"
+      ]
+    }
+  }
+]

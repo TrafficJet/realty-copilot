@@ -1,25 +1,33 @@
 {
   "packageId": "app.realtycopilot.twa",
   "host": "realtycopilot.app",
-  "name": "RealtyCopilot — AI Listing Studio",
+  "name": "RealtyCopilot — Listings from your phone",
   "launcherName": "RealtyCopilot",
   "display": "standalone",
   "orientation": "portrait",
-  "themeColor": "#16A34A",
+  "themeColor": "#F2F2F7",
   "themeColorDark": "#14532D",
-  "navigationColor": "#FFFFFF",
+  "navigationColor": "#F2F2F7",
   "navigationColorDark": "#111827",
   "backgroundColor": "#FFFFFF",
   "enableNotifications": false,
-  "startUrl": "/ai/?source=app",
+  "startUrl": "/app/?source=app",
   "iconUrl": "https://realtycopilot.app/icons/icon-512.png",
   "maskableIconUrl": "https://realtycopilot.app/icons/maskable-512.png",
   "splashScreenFadeOutDuration": 300,
-  "signingKey": { "path": "./upload-key.keystore", "alias": "upload" },
-  "appVersionName": "1.0.0",
+  "signingKey": {
+    "path": "./upload-key.keystore",
+    "alias": "upload"
+  },
+  "appVersion": "1.0.0",
   "appVersionCode": 1,
   "shortcuts": [
-    { "name": "AI Listing Studio", "shortName": "Studio", "url": "/ai/?source=shortcut", "chosenIconUrl": "https://realtycopilot.app/icons/icon-192.png" }
+    {
+      "name": "My listings",
+      "shortName": "Listings",
+      "url": "/app/?source=shortcut",
+      "chosenIconUrl": "https://realtycopilot.app/icons/icon-192.png"
+    }
   ],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://realtycopilot.app/manifest.webmanifest",
@@ -29,6 +37,6 @@
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://realtycopilot.app/",
-  "minSdkVersion": 23,
+  "minSdkVersion": 24,
   "additionalTrustedOrigins": []
 }
