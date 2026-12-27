@@ -2,3 +2,11 @@ node_modules/
 dist/
 .env
 .astro/
+
+# Android signing material: never commit
+*.keystore
+*.jks
+android/app/
+android/build/
+android/*.apk
+android/*.aab
