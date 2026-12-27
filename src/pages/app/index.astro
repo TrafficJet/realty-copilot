@@ -84,7 +84,7 @@ import Base from '../../layouts/Base.astro';
           <span class="block text-sm text-gray-500 mt-1">JPG, PNG or WebP · up to <span id="ed-max">20</span> per listing</span>
         </label>
         <input id="ed-files" type="file" accept="image/*" multiple class="sr-only" />
-        <p id="ed-photo-status" class="text-sm text-gray-600 mt-2" role="status" aria-live="polite"></p>
+        <div class="mt-2 flex flex-wrap items-center gap-3"><button id="ed-sort" class="rc-sb hidden">↕ Sort photos automatically</button><p id="ed-photo-status" class="text-sm text-gray-600" role="status" aria-live="polite"></p></div>
         <div id="ed-photos" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3"></div>
 
         <h2 class="text-lg font-bold mt-7 mb-2">3 · Description</h2>
@@ -301,11 +301,12 @@ import Base from '../../layouts/Base.astro';
     // ---------- photos ----------
     function drawPhotos() {
       $('ed-count').textContent = `(${P.length} of ${S.limits.photos})`;
+      $('ed-sort').classList.toggle('hidden', P.filter((p) => p.state === 'saved').length < 2);
       const label = { reading: 'Reading…', tidying: 'Tidying…', saving: 'Saving…', failed: 'Not added' };
       $('ed-photos').innerHTML = P.map((p, i) => {
         const src = p.useEdited && p.edited ? p.edited : p.original || p.localUrl;
         const note = p.state !== 'saved' ? (p.note || label[p.state] || '')
-          : p.edited ? (p.useEdited ? 'Tidied ✓' : p.verdict === 'review' ? 'Tidied — please compare' : 'Using original') : (p.note || 'Original');
+          : (p.kind && KIND_LABEL[p.kind] ? KIND_LABEL[p.kind] + ' · ' : '') + (p.edited ? (p.useEdited ? 'Tidied ✓' : p.verdict === 'review' ? 'Tidied — please compare' : 'Using original') : (p.note || 'Original'));
         return `<figure class="rounded-xl border border-gray-200 bg-white overflow-hidden">
           <div class="relative bg-gray-100" style="aspect-ratio:4/3">${src ? `<img src="${src}" alt="Photo ${i + 1}" class="w-full h-full object-cover" />` : ''}
             ${p.useEdited && p.edited ? '<span class="absolute left-1 bottom-1 bg-black/70 text-white text-[10px] font-bold tracking-wide rounded px-1.5 py-0.5">DIGITALLY ALTERED</span>' : ''}
@@ -333,6 +334,19 @@ import Base from '../../layouts/Base.astro';
       if (a === 'use') { p.useEdited = !p.useEdited; drawPhotos(); await call('/listings/' + L.id, { method: 'PUT', json: { use: { [p.id]: p.useEdited } } }); return; }
       if (a === 'del') { P.splice(i, 1); drawPhotos(); await call('/photos/' + p.id, { method: 'DELETE' }); }
     }
+
+    const KIND_LABEL = { exterior: 'Outside', living: 'Living room', kitchen: 'Kitchen', dining: 'Dining', bedroom: 'Bedroom', bathroom: 'Bathroom', office: 'Office', hallway: 'Hallway', laundry: 'Laundry', garage: 'Garage', outdoor: 'Yard', view: 'View' };
+    async function sortPhotos(quiet) {
+      if (busy || !L.id) return;
+      const st = $('ed-photo-status'), before = st.textContent; st.textContent = 'Putting the photos in order…'; $('ed-sort').disabled = true;
+      const r = await call('/listings/' + L.id + '/sort', { method: 'POST' }); $('ed-sort').disabled = false;
+      if (!r.ok) { st.textContent = quiet ? before : (r.error || 'Could not sort the photos now.'); return; }
+      const rank = new Map(r.order.map((id, i) => [id, i]));
+      P.sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 999) - (rank.has(b.id) ? rank.get(b.id) : 999));
+      for (const p of P) if (p.id && r.kinds[p.id]) p.kind = r.kinds[p.id];
+      drawPhotos(); st.textContent = 'Photos sorted: outside first, then living areas, kitchen, bedrooms, baths, yard. Use the arrows to change the order.';
+    }
+    $('ed-sort').addEventListener('click', () => sortPhotos(false));
 
     async function prepare(file) {
       let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { throw new Error('This file is not a photo we can read.'); }
@@ -378,6 +392,7 @@ import Base from '../../layouts/Base.astro';
     $('ed-files').addEventListener('change', async () => {
       const files = [...$('ed-files').files].filter((f) => f.type.startsWith('image/')); $('ed-files').value = '';
       if (!files.length || !(await ensureListing())) return;
+      const first = P.filter((p) => p.id).length === 0;
       const room = S.limits.photos - P.filter((p) => p.state !== 'failed').length;
       if (room <= 0) { $('ed-photo-status').textContent = `This listing already has ${S.limits.photos} photos.`; return; }
       const todo = files.slice(0, room), st = $('ed-photo-status');
@@ -388,6 +403,8 @@ import Base from '../../layouts/Base.astro';
       // keep the order the photos were picked in, then store it
       await call('/listings/' + L.id, { method: 'PUT', json: { order: P.filter((x) => x.id).map((x) => x.id) } });
       st.textContent = files.length > room ? `Added ${todo.length}. A listing holds up to ${S.limits.photos} photos.` : 'Photos added.';
+      // the first batch of a listing is put in the usual listing order straight away
+      if (first && P.filter((x) => x.id).length >= 3) await sortPhotos(true);
     });
 
     // ---------- start ----------
