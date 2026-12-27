@@ -3,7 +3,7 @@ title: "Real Estate Commission Split Calculator Guide"
 slug: "real-estate-commission-split-calculator"
 pubDate: 2026-04-24
 description: "Use our real estate commission split calculator to determine your exact take-home earnings. Compare 6 split models and calculate net commission instantly."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["real estate commission split calculator"]
 seoTitle: "Real Estate Commission Split Calculator Guide 2026 | Realty Copilot"
 heroImage: "/images/real-estate-commission-split-calculator/hero.jpg"

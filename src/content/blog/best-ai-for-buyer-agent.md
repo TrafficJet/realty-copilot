@@ -3,7 +3,7 @@ title: "Best AI for Buyer Agents in 2026 (Ranked)"
 slug: "best-ai-for-buyer-agent"
 pubDate: 2026-04-28
 description: "Compare top AI tools for buyer agents in 2026. Rankings, pricing, and real features tested by licensed reviewer. Find your best match now."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["best ai for buyer agent"]
 seoTitle: "Best AI for Buyer Agents 2026 | Ranked & Tested | Realty Copilot"
 heroImage: "/images/best-ai-for-buyer-agent/hero.jpg"

@@ -3,7 +3,7 @@ title: "Real Estate Agent Fee Negotiation Tips That Work"
 slug: "real-estate-agent-fee-negotiation-tips"
 pubDate: 2026-04-25
 description: "Master real estate agent fee negotiation with proven scripts, timing strategies, and post-NAR settlement insights. Save $5,000–$15,000 on commissions."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["real estate agent fee negotiation tips"]
 seoTitle: "Real Estate Agent Fee Negotiation Tips 2026 | Realty Copilot"
 heroImage: "/images/real-estate-agent-fee-negotiation-tips/hero.jpg"

@@ -3,7 +3,7 @@ title: "Real Estate Agent Commission Calculator Guide"
 slug: "real-estate-agent-commission-calculator"
 pubDate: 2026-04-24
 description: "Calculate real estate commissions accurately. Learn 2026 rates, NAR settlement impacts, and negotiation strategies with our interactive commission calculator."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["real estate agent commission calculator"]
 seoTitle: "Real Estate Agent Commission Calculator Guide | Realty Copilot"
 heroImage: "/images/real-estate-agent-commission-calculator/hero.jpg"

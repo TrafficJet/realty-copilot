@@ -3,7 +3,7 @@ title: "NAR Settlement: How It Changed Buyer Agent Fees"
 slug: "nar-settlement-impact-buyer-agent-fees"
 pubDate: 2026-04-26
 description: "Understand how the NAR settlement changed buyer agent fees, commissions, and negotiations. Real data, strategies, and what changed in 2026."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["nar settlement impact buyer agent fees"]
 seoTitle: "NAR Settlement Impact on Buyer Agent Fees 2026 | Realty Copilot"
 heroImage: "/images/nar-settlement-impact-buyer-agent-fees/hero.jpg"

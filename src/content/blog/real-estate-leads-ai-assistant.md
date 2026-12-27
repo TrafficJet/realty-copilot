@@ -3,7 +3,7 @@ title: "Real Estate Leads AI Assistant: Close More Deals in 2026"
 slug: "real-estate-leads-ai-assistant"
 pubDate: 2026-04-30
 description: "Real estate leads AI assistant software that qualifies, nurtures, and responds to buyer inquiries 24/7. Compare top platforms, features, and setup tips for 2026."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["real estate leads ai assistant"]
 seoTitle: "Real Estate Leads AI Assistant: Close More Deals in 2026 | Realty Copilot"
 heroImage: "/images/real-estate-leads-ai-assistant/hero.jpg"

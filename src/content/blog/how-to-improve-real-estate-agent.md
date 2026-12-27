@@ -3,7 +3,7 @@ title: "How to Improve as a Real Estate Agent in 2026"
 slug: "how-to-improve-real-estate-agent"
 pubDate: 2026-05-04
 description: "Master proven strategies to close more deals and build a scalable real estate practice. Learn market analysis, negotiation, and tech tips from top agents."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["how to improve real estate agent"]
 seoTitle: "How to Improve as a Real Estate Agent in 2026 | Realty Copilot"
 heroImage: "/images/how-to-improve-real-estate-agent/hero.jpg"

@@ -1,0 +1,254 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base
+  title="Photo Studio (beta) — Tidy Listing Photos Honestly"
+  description="Upload your listing photos: AI clears clutter and personal items, never touches the property, and checks every edit against the original."
+  canonical="https://realtycopilot.app/studio/"
+  noindex={true}
+>
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="text-center py-8">
+      <p class="text-sm font-bold text-indigo-600 uppercase tracking-wide mb-2">RealtyCopilot · beta</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">Photo Studio</h1>
+      <p class="mt-3 text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Add the photos from your phone. We clear the clutter and personal items, leave the property exactly as it is, and check every edit against your original.</p>
+    </div>
+
+    <div id="st-banner" class="hidden mb-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-sm px-4 py-3"></div>
+
+    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-5 sm:p-7">
+      <h2 class="text-lg font-bold mb-3">1 · Add photos</h2>
+      <label id="st-drop" for="st-files" class="block cursor-pointer rounded-xl border-2 border-dashed border-indigo-300 bg-white hover:bg-indigo-50 transition text-center px-4 py-8">
+        <span class="block text-3xl mb-1" aria-hidden="true">📷</span>
+        <span class="block font-semibold text-gray-900">Tap to choose photos</span>
+        <span class="block text-sm text-gray-500 mt-1">or drop them here · JPG, PNG or WebP · up to <span id="st-max">12</span> at a time</span>
+      </label>
+      <input id="st-files" type="file" accept="image/*" multiple class="sr-only" />
+
+      <h2 class="text-lg font-bold mt-6 mb-2">2 · What to do</h2>
+      <div class="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-gray-800">
+        <label class="flex items-start gap-2 py-1"><input id="o-tidy" type="checkbox" checked class="mt-1 h-4 w-4" /><span><strong>Clear clutter</strong> — bins, cables, bottles, laundry, dishes</span></label>
+        <label class="flex items-start gap-2 py-1 text-gray-500"><input type="checkbox" checked disabled class="mt-1 h-4 w-4" /><span><strong>Hide personal items</strong> — family photos, cards, documents (always on)</span></label>
+        <label class="flex items-start gap-2 py-1"><input id="o-cars" type="checkbox" class="mt-1 h-4 w-4" /><span><strong>Remove cars and bins</strong> in front of the property</span></label>
+        <label class="flex items-start gap-2 py-1"><input id="o-light" type="checkbox" class="mt-1 h-4 w-4" /><span><strong>Balance the light</strong> — exposure and colour only</span></label>
+        <label class="flex items-start gap-2 py-1"><input id="o-flowers" type="checkbox" class="mt-1 h-4 w-4" /><span><strong>Add a vase of flowers</strong> on a table or counter</span></label>
+      </div>
+      <p class="text-xs text-gray-500 mt-3">Never changed: walls, floors, windows, views, fixtures, furniture, defects, poles, wires, neighbours, landscaping.</p>
+
+      <div class="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <button id="st-go" disabled class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-lg px-5 py-3 transition">Tidy my photos</button>
+        <p id="st-status" class="text-sm text-gray-600" role="status" aria-live="polite">No photos yet.</p>
+      </div>
+    </div>
+
+    <div id="st-grid" class="grid sm:grid-cols-2 gap-5 mt-6 items-start"></div>
+
+    <div id="st-done" class="hidden mt-6 rounded-2xl border border-gray-200 bg-white p-5">
+      <h2 class="text-lg font-bold">3 · Download</h2>
+      <p class="text-sm text-gray-600 mt-1">Each edited photo is saved with a “Digitally altered” mark, together with its original. Post them side by side.</p>
+      <button id="st-all" class="mt-3 bg-gray-900 hover:bg-black text-white font-semibold rounded-lg px-5 py-3 transition">Download all</button>
+    </div>
+
+    <div class="prose-sm text-gray-600 max-w-3xl mx-auto mt-10 mb-12 text-sm leading-relaxed">
+      <h2 class="text-base font-bold text-gray-900">How the check works</h2>
+      <p class="mt-1">After each edit we compare the result with your original. If the room or the viewpoint is no longer the same, the edit is thrown away and you keep the original. If a large part of the frame was redrawn, we ask you to look before using it.</p>
+      <h2 class="text-base font-bold text-gray-900 mt-4">Disclosure</h2>
+      <p class="mt-1">Removing or adding anything in a listing photo makes it “digitally altered”. California (AB 723, in force since 1 January 2026) and many MLSs require a visible statement and access to the unaltered photo. That is why every download here carries the mark and comes with the original. Check your own MLS rules.</p>
+      <p class="mt-3 text-xs text-gray-500">Your photos are sent to the AI photo engine for editing and are not stored by RealtyCopilot.</p>
+    </div>
+  </div>
+
+  <script>
+    import { CHECK_W, comparePhotos, checkVerdict } from '../../lib/photoCheck.js';
+
+    const API = '/api/studio';
+    const LONG_EDGE = 1536;
+    const $ = (id) => document.getElementById(id);
+    const grid = $('st-grid'), go = $('st-go'), statusEl = $('st-status'), banner = $('st-banner'), input = $('st-files'), drop = $('st-drop');
+    let maxPhotos = 12, ready = false, running = false;
+    const cards = [];   // { id, name, blob, w, h, origUrl, editUrl, state, check, use, el }
+
+    function say(t) { statusEl.textContent = t; }
+    function showBanner(t) { banner.textContent = t; banner.classList.remove('hidden'); }
+
+    // ---------- start: is the studio switched on? ----------
+    fetch(API + '/health').then((r) => r.json()).then((h) => {
+      ready = !!h.ready; if (h.limit) { maxPhotos = h.limit; $('st-max').textContent = String(maxPhotos); }
+      if (!ready) showBanner('The studio is being switched on. You can add photos now; editing opens shortly.');
+      refresh();
+    }).catch(() => { showBanner('The studio is not reachable right now. Check your connection and reload.'); });
+
+    // ---------- photo intake ----------
+    async function prepare(file) {
+      let bmp;
+      try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+      catch { throw new Error('This file is not a photo we can read.'); }
+      const k = Math.min(1, LONG_EDGE / Math.max(bmp.width, bmp.height));
+      const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h); bmp.close && bmp.close();
+      const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9));
+      return { blob, w, h };
+    }
+
+    async function addFiles(list) {
+      const files = [...list].filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+      for (const f of files) {
+        if (cards.length >= maxPhotos) { say(`Only ${maxPhotos} photos at a time on the free plan.`); break; }
+        const card = { id: 'p' + Math.random().toString(36).slice(2, 8), name: f.name.replace(/\.[^.]+$/, ''), state: 'reading', use: 'edited' };
+        cards.push(card); draw(card);
+        try { Object.assign(card, await prepare(f)); card.origUrl = URL.createObjectURL(card.blob); card.state = 'ready'; }
+        catch (e) { card.state = 'unreadable'; card.msg = e.message; }
+        draw(card);
+      }
+      refresh();
+    }
+    input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+    ['dragover', 'dragenter'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('bg-indigo-50'); }));
+    ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('bg-indigo-50'); }));
+    drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+
+    // ---------- one card ----------
+    const VERDICT = {
+      ok: (c) => 'Same room, same viewpoint ✓ · ' + (c.changedPct < 1 ? 'only small details changed' : `about ${Math.round(c.changedPct)}% of the frame changed`),
+      review: (c) => `Please look closely: about ${Math.round(c.changedPct)}% of the frame was redrawn`,
+      rejected: () => 'The AI changed the room, so this edit was thrown away. Your original is kept.',
+    };
+    function draw(card) {
+      if (!card.el) { card.el = document.createElement('article'); card.el.className = 'rounded-2xl border border-gray-200 bg-white overflow-hidden'; grid.appendChild(card.el); }
+      const el = card.el, s = card.state;
+      const showing = card.view === 'original' || !card.editUrl ? card.origUrl : card.editUrl;
+      const altered = !!card.editUrl && card.view !== 'original';
+      const line = {
+        reading: 'Reading the photo…', ready: 'Ready', unreadable: card.msg || 'Could not read this file.', queued: 'Waiting in line…',
+        working: 'Tidying… usually under a minute', failed: card.msg || 'Something went wrong.',
+        ok: card.check && VERDICT.ok(card.check), review: card.check && VERDICT.review(card.check), rejected: VERDICT.rejected(),
+      }[s] || '';
+      const tone = s === 'ok' ? 'text-green-700' : s === 'review' ? 'text-amber-700' : (s === 'rejected' || s === 'failed' || s === 'unreadable') ? 'text-red-700' : 'text-gray-600';
+      el.innerHTML = `
+        <div class="relative bg-gray-100" style="aspect-ratio:${card.w && card.h ? card.w + '/' + card.h : '4/3'}">
+          ${showing ? `<img src="${showing}" alt="${altered ? 'Edited photo' : 'Original photo'}: ${escapeHtml(card.name)}" class="absolute inset-0 w-full h-full object-contain" />` : ''}
+          ${altered ? '<span class="absolute left-2 bottom-2 bg-black/70 text-white text-[11px] font-bold tracking-wide rounded px-2 py-1">DIGITALLY ALTERED</span>' : (card.editUrl ? '<span class="absolute left-2 bottom-2 bg-white/90 text-gray-900 text-[11px] font-bold tracking-wide rounded px-2 py-1">ORIGINAL</span>' : '')}
+          ${s === 'working' || s === 'queued' || s === 'reading' ? '<span class="absolute inset-0 flex items-center justify-center bg-white/50"><span class="h-8 w-8 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin"></span></span>' : ''}
+        </div>
+        <div class="p-4">
+          <p class="text-sm font-semibold text-gray-900 truncate">${escapeHtml(card.name)}</p>
+          <p class="text-sm mt-1 ${tone}">${escapeHtml(line)}</p>
+          <div class="flex flex-wrap gap-2 mt-3">
+            ${card.editUrl ? `<button data-act="flip" class="rc-sb">${card.view === 'original' ? 'Show edited' : 'Show original'}</button>` : ''}
+            ${card.editUrl ? `<button data-act="use" class="rc-sb">${card.use === 'edited' ? 'Use original instead' : 'Use edited'}</button>` : ''}
+            ${card.editUrl ? '<button data-act="save" class="rc-sb">Download</button>' : ''}
+            ${(s === 'rejected' || s === 'failed' || s === 'review') && !running ? '<button data-act="retry" class="rc-sb">Try again</button>' : ''}
+            ${!running && s !== 'working' && s !== 'queued' ? '<button data-act="remove" class="rc-sb text-red-700">Remove</button>' : ''}
+          </div>
+          ${card.editUrl ? `<p class="text-xs text-gray-500 mt-2">For the listing: <strong>${card.use === 'edited' ? 'edited photo + original' : 'original only'}</strong></p>` : ''}
+        </div>`;
+      el.querySelectorAll('button[data-act]').forEach((b) => b.addEventListener('click', () => act(card, b.dataset.act)));
+    }
+    function escapeHtml(t) { return String(t || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    function act(card, what) {
+      if (what === 'flip') card.view = card.view === 'original' ? 'edited' : 'original';
+      if (what === 'use') card.use = card.use === 'edited' ? 'original' : 'edited';
+      if (what === 'save') saveCard(card);
+      if (what === 'retry') { card.state = 'ready'; if (card.editUrl) URL.revokeObjectURL(card.editUrl); card.editUrl = null; card.check = null; draw(card); refresh(); run(); return; }
+      if (what === 'remove') { cards.splice(cards.indexOf(card), 1); card.el.remove(); [card.origUrl, card.editUrl].forEach((u) => u && URL.revokeObjectURL(u)); refresh(); return; }
+      draw(card);
+    }
+
+    // ---------- editing ----------
+    function options() { return { tidy: $('o-tidy').checked, cars: $('o-cars').checked, light: $('o-light').checked, flowers: $('o-flowers').checked }; }
+
+    function pixels(img, W, H) {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, W, H);
+      return x.getImageData(0, 0, W, H).data;
+    }
+    const loadImg = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('bad image')); i.src = url; });
+
+    async function editOne(card, opts) {
+      card.state = 'working'; draw(card);
+      const fd = new FormData();
+      fd.append('photo', card.blob, card.name + '.jpg'); fd.append('opts', JSON.stringify(opts)); fd.append('w', String(card.w)); fd.append('h', String(card.h));
+      let r;
+      try { r = await fetch(API + '/edit', { method: 'POST', body: fd }); }
+      catch { card.state = 'failed'; card.msg = 'Connection lost. Try again.'; draw(card); return; }
+      let j = null; try { j = await r.json(); } catch { /* handled below */ }
+      if (!r.ok || !j || !j.data || !j.data[0] || !j.data[0].b64_json) {
+        card.state = 'failed'; card.msg = (j && j.error) || 'The photo engine is busy. Try again in a minute.'; card.code = j && j.code; draw(card); return;
+      }
+      const bin = atob(j.data[0].b64_json); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const editBlob = new Blob([bytes], { type: 'image/jpeg' }); const editUrl = URL.createObjectURL(editBlob);
+      try {
+        const [a, b] = await Promise.all([loadImg(card.origUrl), loadImg(editUrl)]);
+        const W = CHECK_W, H = Math.round(W * card.h / card.w);
+        const res = comparePhotos(pixels(a, W, H), pixels(b, W, H), W, H);
+        card.check = { score: res.score, changedPct: res.changedPct, shiftPct: res.shiftPct }; card.state = checkVerdict(res);
+      } catch { card.state = 'failed'; card.msg = 'The edited photo could not be read. Try again.'; URL.revokeObjectURL(editUrl); draw(card); return; }
+      if (card.state === 'rejected') { URL.revokeObjectURL(editUrl); card.editUrl = null; }
+      else { card.editUrl = editUrl; card.view = 'edited'; card.use = card.state === 'ok' ? 'edited' : 'original'; }
+      draw(card);
+    }
+
+    async function run() {
+      if (running || !ready) return;
+      const todo = cards.filter((c) => c.state === 'ready');
+      if (!todo.length) return;
+      running = true; todo.forEach((c) => { c.state = 'queued'; draw(c); }); refresh();
+      const opts = options(); let i = 0, stop = false;
+      const worker = async () => {
+        while (i < todo.length && !stop) {
+          const c = todo[i++]; await editOne(c, opts);
+          if (c.code === 'limit' || c.code === 'busy' || c.code === 'not_ready') stop = true;
+          say(`Tidying… ${todo.filter((t) => !['queued', 'working'].includes(t.state)).length} of ${todo.length} done`);
+        }
+      };
+      await Promise.all([worker(), worker()]);
+      todo.filter((c) => c.state === 'queued').forEach((c) => { c.state = 'ready'; });
+      running = false; cards.forEach(draw); refresh();
+    }
+    go.addEventListener('click', run);
+
+    function refresh() {
+      const n = cards.filter((c) => c.state === 'ready').length, done = cards.filter((c) => c.editUrl).length;
+      go.disabled = running || !ready || n === 0;
+      go.textContent = running ? 'Working…' : n ? `Tidy ${n} photo${n === 1 ? '' : 's'}` : 'Tidy my photos';
+      if (!running) {
+        const bad = cards.filter((c) => c.state === 'rejected' || c.state === 'failed').length, look = cards.filter((c) => c.state === 'review').length;
+        say(!cards.length ? 'No photos yet.' : n ? `${n} photo${n === 1 ? '' : 's'} ready.` : `${done} edited` + (look ? `, ${look} to look at` : '') + (bad ? `, ${bad} not edited` : '') + '.');
+      }
+      $('st-done').classList.toggle('hidden', done === 0);
+    }
+
+    // ---------- downloads: the mark is burnt into the edited picture ----------
+    async function stamped(card) {
+      const img = await loadImg(card.editUrl);
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      const fs = Math.max(14, Math.round(c.width * 0.022)), text = 'DIGITALLY ALTERED', pad = Math.round(fs * 0.6);
+      x.font = `700 ${fs}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+      const tw = x.measureText(text).width, bx = pad, by = c.height - fs - pad * 3;
+      x.fillStyle = 'rgba(0,0,0,0.72)'; x.fillRect(bx, by, tw + pad * 2, fs + pad * 2);
+      x.fillStyle = '#fff'; x.textBaseline = 'top'; x.fillText(text, bx + pad, by + pad);
+      return new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92));
+    }
+    function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    const safe = (s) => s.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim().slice(0, 60) || 'photo';
+    async function saveCard(card, n) {
+      const base = (n ? String(n).padStart(2, '0') + ' ' : '') + safe(card.name);
+      if (card.use === 'edited' && card.editUrl) { download(await stamped(card), base + ' digitally-altered.jpg'); await new Promise((r) => setTimeout(r, 350)); }
+      download(card.blob, base + ' original.jpg');
+    }
+    $('st-all').addEventListener('click', async () => {
+      let n = 0;
+      for (const c of cards) { if (!c.blob) continue; n++; await saveCard(c, n); await new Promise((r) => setTimeout(r, 450)); }
+    });
+  </script>
+
+  <style is:global>
+    .rc-sb { font-size: 0.8125rem; font-weight: 600; border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 0.5rem 0.75rem; background: #fff; color: #111827; min-height: 40px; }
+    .rc-sb:hover { background: #f3f4f6; }
+    .rc-sb:focus-visible, #st-go:focus-visible, #st-all:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+    #st-files:focus-visible + * , #st-drop:focus-within { outline: 2px solid #4f46e5; outline-offset: 2px; }
+  </style>
+</Base>

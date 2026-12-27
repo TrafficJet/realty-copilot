@@ -3,7 +3,7 @@ title: "AI Tools for Real Estate Negotiation in 2026"
 slug: "ai-tools-for-real-estate-negotiation"
 pubDate: 2026-05-01
 description: "Compare 8 AI negotiation tools for real estate agents & investors. Price predictions, offer analysis, counteroffer drafting. Find your best fit in 2026."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["ai tools for real estate negotiation"]
 seoTitle: "AI Tools for Real Estate Negotiation 2026 | Realty Copilot"
 heroImage: "/images/ai-tools-for-real-estate-negotiation/hero.jpg"

@@ -3,7 +3,7 @@ title: "How to Use AI as a Listing Agent (2026 Guide)"
 slug: "how-to-use-ai-for-listing-agent"
 pubDate: 2026-04-29
 description: "Learn how to use AI for listing agent tasks: MLS descriptions, pricing, marketing & lead follow-up. Tools, prompts & step-by-step workflow inside."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["how to use ai for listing agent"]
 seoTitle: "How to Use AI for Listing Agents | 2026 Guide to MLS & Marketing"
 ---

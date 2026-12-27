@@ -3,7 +3,7 @@ title: "AI Listing Description Generator for Real Estate"
 slug: "ai-listing-description-generator"
 pubDate: 2026-04-23
 description: "Discover how AI listing description generators save real estate agents 90% of writing time. Compare top tools, learn compliance best practices, and boost MLS clickthrough rates."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["ai listing description generator"]
 seoTitle: "AI Listing Description Generator for Real Estate | Realty Copilot"
 heroImage: "/images/ai-listing-description-generator/hero.jpg"

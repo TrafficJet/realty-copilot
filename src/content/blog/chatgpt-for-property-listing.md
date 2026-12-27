@@ -3,7 +3,7 @@ title: "ChatGPT for Property Listings: Write Faster, Sell Faster"
 slug: "chatgpt-for-property-listing"
 pubDate: 2026-04-28
 description: "Learn how to use ChatGPT for property listings with copy-paste prompts, real examples, and Fair Housing compliance tips. Cut writing time from 45 min to 10."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["chatgpt for property listing"]
 seoTitle: "ChatGPT for Property Listings: Write Faster, Sell Faster | Realty Copilot"
 heroImage: "/images/chatgpt-for-property-listing/hero.jpg"

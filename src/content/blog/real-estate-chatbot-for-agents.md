@@ -3,7 +3,7 @@ title: "Real Estate Chatbot for Agents: Top Picks for 2026"
 slug: "real-estate-chatbot-for-agents"
 pubDate: 2026-04-25
 description: "Compare top real estate chatbots for agents in 2026. See pricing, features, lead conversion rates & expert picks to boost your business today."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["real estate chatbot for agents"]
 seoTitle: "Real Estate Chatbot for Agents: Top Picks 2026 | Realty Copilot"
 heroImage: "/images/real-estate-chatbot-for-agents/hero.jpg"

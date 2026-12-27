@@ -3,7 +3,7 @@ title: "AI Real Estate Negotiation Software: 2026 Guide"
 slug: "ai-real-estate-negotiation-software"
 pubDate: 2026-05-01
 description: "Compare AI negotiation tools for real estate deals. Learn how LLMs analyze market data, draft offers & save buyers thousands. 2026 platform reviews inside."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["ai real estate negotiation software"]
 seoTitle: "AI Real Estate Negotiation Software 2026 | Top Platforms & Guide"
 heroImage: "/images/ai-real-estate-negotiation-software/hero.jpg"

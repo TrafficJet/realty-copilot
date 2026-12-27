@@ -3,7 +3,7 @@ title: "How Real Estate Commission Works in 2026"
 slug: "how-to-real-estate-commission"
 pubDate: 2026-05-05
 description: "Learn how real estate commission works, typical rates (2.5%–5%), who pays after the 2024 NAR settlement, and negotiation strategies to save thousands."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["how to real estate commission"]
 seoTitle: "How Real Estate Commission Works in 2026 | Realty Copilot"
 heroImage: "/images/how-to-real-estate-commission/hero.jpg"

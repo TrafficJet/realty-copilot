@@ -3,7 +3,7 @@ title: "AI-Powered CRM for Real Estate: Top Picks 2026"
 slug: "ai-powered-crm-for-real-estate"
 pubDate: 2026-04-25
 description: "Compare the best AI-powered CRM platforms for real estate agents in 2026. Pricing, features, and setup guidance for lead scoring, automation, and pipeline forecasting."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["ai powered crm for real estate"]
 seoTitle: "AI-Powered CRM for Real Estate: Top Picks 2026 | Realty Copilot"
 heroImage: "/images/ai-powered-crm-for-real-estate/hero.jpg"

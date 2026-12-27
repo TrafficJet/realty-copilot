@@ -3,7 +3,7 @@ title: "AI Home Buying Software: Top Tools for 2026"
 slug: "ai-home-buying-software"
 pubDate: 2026-04-27
 description: "Discover the best AI home buying software tools for 2026. Compare platforms, learn how AVMs work, and find the right solution for your home search strategy."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["ai home buying software"]
 seoTitle: "AI Home Buying Software: Top Tools for 2026 | Realty Copilot"
 heroImage: "/images/ai-home-buying-software/hero.jpg"

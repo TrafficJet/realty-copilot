@@ -3,7 +3,7 @@ title: "Real Estate Agent Guide 2026: What You Need to Know"
 slug: "real-estate-agent-guide-2026"
 pubDate: 2026-05-04
 description: "Complete real estate agent guide for 2026. Learn licensing requirements, NAR settlement impacts, commission structures, and essential tools to grow your business."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["real estate agent guide 2026"]
 seoTitle: "Real Estate Agent Guide 2026: Licensing, Commission & Market Trends | Realty Copilot"
 ---

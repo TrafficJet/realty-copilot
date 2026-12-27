@@ -10,3 +10,7 @@ android/app/
 android/build/
 android/*.apk
 android/*.aab
+
+# Local worker runs
+.wrangler/
+.dev.vars
