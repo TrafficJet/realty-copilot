@@ -1,0 +1,391 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base
+  title="My Listings — RealtyCopilot"
+  description="Your listings in one place: tidy the photos, write the description, publish a page for each property and share the link."
+  canonical="https://realtycopilot.app/app/"
+  noindex={true}
+>
+  <div class="max-w-5xl mx-auto px-4 pb-16">
+    <div class="pt-8 pb-4 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-sm font-bold text-indigo-600 uppercase tracking-wide">RealtyCopilot · beta</p>
+        <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">My listings</h1>
+        <p id="ap-usage" class="text-sm text-gray-600 mt-1">Opening your cabinet…</p>
+      </div>
+      <button id="ap-new" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-5 py-3">+ New listing</button>
+    </div>
+    <p id="ap-msg" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-sm px-4 py-3 mb-4" role="status" aria-live="polite"></p>
+
+    <!-- list of cards -->
+    <section id="ap-list">
+      <div id="ap-cards" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <p id="ap-empty" class="hidden text-gray-600 bg-gray-50 border border-gray-200 rounded-2xl p-6 text-center">No listings yet. Tap <strong>New listing</strong>: add the photos, describe the place, and you get a page to share.</p>
+
+      <details id="ap-profile" class="mt-8 bg-white border border-gray-200 rounded-2xl p-5">
+        <summary class="font-bold text-gray-900 cursor-pointer">Your details on listing pages <span class="font-normal text-gray-500">(optional)</span></summary>
+        <div class="grid sm:grid-cols-2 gap-4 mt-4">
+          <div><label class="rc-lb" for="pf-name">Your name</label><input id="pf-name" class="rc-in" maxlength="80" autocomplete="name" /></div>
+          <div><label class="rc-lb" for="pf-brokerage">Brokerage</label><input id="pf-brokerage" class="rc-in" maxlength="100" /></div>
+          <div><label class="rc-lb" for="pf-phone">Phone</label><input id="pf-phone" class="rc-in" maxlength="40" autocomplete="tel" /></div>
+          <div><label class="rc-lb" for="pf-email">E-mail</label><input id="pf-email" type="email" class="rc-in" maxlength="160" autocomplete="email" /></div>
+          <div><label class="rc-lb" for="pf-license">License number</label><input id="pf-license" class="rc-in" maxlength="40" /></div>
+          <div><label class="rc-lb" for="pf-logo">Logo (PNG or JPG, up to 500 KB)</label><input id="pf-logo" type="file" accept="image/png,image/jpeg" class="block text-sm mt-1" /><img id="pf-logo-img" alt="Your logo" class="hidden mt-2 h-14 w-14 object-contain border border-gray-200 rounded-lg" /></div>
+        </div>
+        <div class="mt-4 flex items-center gap-3"><button id="pf-save" class="rc-sb">Save details</button><span id="pf-status" class="text-sm text-gray-600" role="status" aria-live="polite"></span></div>
+        <p class="text-xs text-gray-500 mt-3">Leave any field empty and it simply does not appear. Your cabinet is tied to this browser for now; sign-in by e-mail link on other devices is coming.</p>
+      </details>
+
+      <section id="ap-leads" class="hidden mt-6 bg-white border border-gray-200 rounded-2xl p-5">
+        <h2 class="font-bold text-gray-900">Requests from buyers and renters</h2>
+        <div id="ap-leads-list" class="mt-3 space-y-3 text-sm"></div>
+      </section>
+    </section>
+
+    <!-- editor -->
+    <section id="ap-edit" class="hidden">
+      <button id="ed-back" class="rc-sb mb-4">← All listings</button>
+      <div class="bg-gray-50 border border-gray-200 rounded-2xl p-5 sm:p-7">
+        <h2 class="text-lg font-bold mb-3">1 · The property</h2>
+        <div class="inline-flex rounded-lg border border-gray-300 overflow-hidden mb-4" role="group" aria-label="Type of deal">
+          <button id="ed-sale" class="px-4 py-2 text-sm font-semibold">For sale</button>
+          <button id="ed-rent" class="px-4 py-2 text-sm font-semibold border-l border-gray-300">For rent</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="col-span-2"><label class="rc-lb" for="ed-title">Title *</label><input id="ed-title" class="rc-in" maxlength="120" placeholder="Sunny 3-bedroom near the park" /></div>
+          <div class="col-span-2"><label class="rc-lb" for="ed-location">Neighborhood, city, state *</label><input id="ed-location" class="rc-in" maxlength="160" placeholder="Maple Grove, Austin TX" /></div>
+          <div class="col-span-2"><label class="rc-lb" for="ed-ptype">Property type</label><select id="ed-ptype" class="rc-in"><option>Single-family home</option><option>Condo</option><option>Townhouse</option><option>Apartment</option><option>Multi-family</option><option>Land</option></select></div>
+          <div><label class="rc-lb" for="ed-price"><span id="ed-price-lb">Price</span></label><input id="ed-price" class="rc-in" maxlength="40" placeholder="$485,000" /></div>
+          <div><label class="rc-lb" for="ed-sqft">Size (sqft)</label><input id="ed-sqft" class="rc-in" inputmode="numeric" maxlength="12" /></div>
+          <div><label class="rc-lb" for="ed-beds">Beds</label><input id="ed-beds" class="rc-in" inputmode="decimal" maxlength="8" /></div>
+          <div><label class="rc-lb" for="ed-baths">Baths</label><input id="ed-baths" class="rc-in" inputmode="decimal" maxlength="8" /></div>
+          <div class="col-span-2"><label class="rc-lb" for="ed-features">Key features (comma separated)</label><input id="ed-features" class="rc-in" maxlength="600" placeholder="renovated kitchen, oak floors, deck" /></div>
+        </div>
+
+        <h2 class="text-lg font-bold mt-7 mb-2">2 · Photos <span id="ed-count" class="text-sm font-normal text-gray-500"></span></h2>
+        <label class="flex items-start gap-2 text-sm text-gray-800 mb-1"><input id="ed-tidy" type="checkbox" checked class="mt-1 h-4 w-4" /><span><strong>Tidy new photos with AI</strong> — clears clutter and personal items, never changes the property. <span id="ed-quota" class="text-gray-500"></span></span></label>
+        <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-700 mb-3 pl-6">
+          <label class="flex items-center gap-2"><input id="ed-cars" type="checkbox" class="h-4 w-4" />remove cars and bins out front</label>
+          <label class="flex items-center gap-2"><input id="ed-light" type="checkbox" class="h-4 w-4" />balance the light</label>
+        </div>
+        <label for="ed-files" class="block cursor-pointer rounded-xl border-2 border-dashed border-indigo-300 bg-white hover:bg-indigo-50 text-center px-4 py-6">
+          <span class="block font-semibold text-gray-900">📷 Add photos</span>
+          <span class="block text-sm text-gray-500 mt-1">JPG, PNG or WebP · up to <span id="ed-max">20</span> per listing</span>
+        </label>
+        <input id="ed-files" type="file" accept="image/*" multiple class="sr-only" />
+        <p id="ed-photo-status" class="text-sm text-gray-600 mt-2" role="status" aria-live="polite"></p>
+        <div id="ed-photos" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3"></div>
+
+        <h2 class="text-lg font-bold mt-7 mb-2">3 · Description</h2>
+        <textarea id="ed-description" class="rc-in" rows="6" maxlength="3000" placeholder="Write a few sentences, or let AI draft it from the details above."></textarea>
+        <div class="mt-2 flex items-center gap-3"><button id="ed-write" class="rc-sb">✨ Write it for me</button><span id="ed-write-status" class="text-sm text-gray-600" role="status" aria-live="polite"></span></div>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <button id="ed-publish" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-5 py-3">Publish and get the link</button>
+          <button id="ed-save" class="rc-sb">Save draft</button>
+          <a id="ed-preview" class="rc-sb" target="_blank" rel="noopener">Preview</a>
+          <button id="ed-archive" class="rc-sb text-red-700 ml-auto">Archive</button>
+        </div>
+        <p id="ed-status" class="text-sm text-gray-600 mt-3" role="status" aria-live="polite"></p>
+        <div id="ed-share" class="hidden mt-4 rounded-xl border border-green-300 bg-green-50 p-4">
+          <p class="font-semibold text-green-900">Published. Share this link with clients:</p>
+          <div class="mt-2 flex gap-2"><input id="ed-link" readonly class="rc-in" /><button id="ed-copy" class="rc-sb whitespace-nowrap">Copy link</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- paid plan screen -->
+    <div id="ap-pay" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pay-h">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6">
+        <h2 id="pay-h" class="text-xl font-extrabold text-gray-900">You have used your 3 free listings</h2>
+        <p class="text-gray-700 mt-2">The paid plan — <strong>$<span id="pay-price">50</span> a month</strong>, unlimited listings — opens soon. Leave your e-mail and we will tell you the day it does.</p>
+        <label class="rc-lb mt-4" for="pay-email">E-mail</label><input id="pay-email" type="email" class="rc-in" autocomplete="email" />
+        <div class="mt-4 flex items-center gap-3"><button id="pay-send" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-5 py-3">Notify me</button><button id="pay-close" class="rc-sb">Close</button></div>
+        <p id="pay-status" class="text-sm text-gray-600 mt-3" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { CHECK_W, comparePhotos, checkVerdict } from '../../lib/photoCheck.js';
+
+    const API = '/api/app', LONG_EDGE = 1536;
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let S = null;                 // cabinet state from the server
+    let L = null, P = [];         // listing being edited and its photos
+    let busy = 0;                 // photos being processed right now
+
+    async function call(path, opt = {}) {
+      const o = { method: opt.method || 'GET', headers: {} };
+      if (opt.json) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(opt.json); }
+      if (opt.form) o.body = opt.form;
+      let r, j = null;
+      try { r = await fetch(API + path, o); } catch { return { ok: false, error: 'Connection lost. Try again.' }; }
+      try { j = await r.json(); } catch { j = {}; }
+      return { ...j, ok: r.ok && j.ok !== false, status: r.status };
+    }
+    function msg(t) { const m = $('ap-msg'); if (!t) { m.classList.add('hidden'); return; } m.textContent = t; m.classList.remove('hidden'); }
+
+    // ---------- list ----------
+    function drawList() {
+      const u = S.usage, lim = S.limits, free = S.user.plan === 'free';
+      $('ap-usage').textContent = free
+        ? `Free plan: ${Math.min(u.listings, lim.listings)} of ${lim.listings} listings used · ${Math.max(0, lim.edits - u.edits)} of ${lim.edits} AI tidy-ups left`
+        : 'Paid plan';
+      $('ap-new').classList.remove('hidden');
+      $('ap-empty').classList.toggle('hidden', S.listings.length > 0);
+      $('ap-cards').innerHTML = S.listings.map((l) => `
+        <article class="rounded-2xl border border-gray-200 bg-white overflow-hidden flex flex-col">
+          <div class="bg-gray-100" style="aspect-ratio:4/3">${l.cover ? `<img src="${l.cover}" alt="" class="w-full h-full object-cover" loading="lazy" />` : '<div class="w-full h-full flex items-center justify-center text-gray-400 text-sm">No photos yet</div>'}</div>
+          <div class="p-4 flex-1 flex flex-col">
+            <p class="text-xs font-bold uppercase tracking-wide ${l.status === 'published' ? 'text-green-700' : 'text-amber-700'}">${l.status === 'published' ? 'Published' : 'Draft'} · ${l.deal === 'rent' ? 'For rent' : 'For sale'}</p>
+            <p class="font-semibold text-gray-900 mt-1">${escapeHtml(l.title || 'Untitled listing')}</p>
+            <p class="text-sm text-gray-600">${escapeHtml(l.location || '')}${l.price ? ' · ' + escapeHtml(l.price) : ''}</p>
+            <p class="text-sm text-gray-700 mt-2">${l.photos} photo${l.photos === 1 ? '' : 's'} · <strong>${l.views}</strong> view${l.views === 1 ? '' : 's'} · <strong>${l.leads}</strong> request${l.leads === 1 ? '' : 's'}</p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button class="rc-sb" data-edit="${l.id}">Edit</button>
+              ${l.status === 'published' ? `<button class="rc-sb" data-copy="${l.url}">Copy link</button><a class="rc-sb" href="${l.url}" target="_blank" rel="noopener">Open</a>` : ''}
+            </div>
+          </div>
+        </article>`).join('');
+      $('ap-cards').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openEditor(b.dataset.edit)));
+      $('ap-cards').querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(location.origin + b.dataset.copy, b)));
+      for (const k of ['name', 'brokerage', 'phone', 'email', 'license']) $('pf-' + k).value = S.user[k] || '';
+      if (S.user.logo) { $('pf-logo-img').src = S.user.logo; $('pf-logo-img').classList.remove('hidden'); }
+    }
+    async function copy(text, btn) {
+      try { await navigator.clipboard.writeText(text); const t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => (btn.textContent = t), 1500); }
+      catch { prompt('Copy this link:', text); }
+    }
+    async function refresh() { const r = await call('/me'); if (r.ok) { S = r; drawList(); } return r.ok; }
+    async function loadLeads() {
+      const r = await call('/leads'); if (!r.ok || !r.leads.length) return;
+      $('ap-leads').classList.remove('hidden');
+      $('ap-leads-list').innerHTML = r.leads.map((d) => `<div class="border-b border-gray-100 pb-2"><p><strong>${escapeHtml(d.name || 'No name')}</strong> · ${escapeHtml(d.contact)} <span class="text-gray-500">· ${escapeHtml(d.title)} · ${escapeHtml(String(d.created).slice(0, 10))}</span></p>${d.message ? `<p class="text-gray-700">${escapeHtml(d.message)}</p>` : ''}</div>`).join('');
+    }
+    function show(view) { $('ap-list').classList.toggle('hidden', view !== 'list'); $('ap-edit').classList.toggle('hidden', view !== 'edit'); $('ap-new').classList.toggle('hidden', view !== 'list'); window.scrollTo(0, 0); }
+    function paywall(price) { $('pay-price').textContent = String(price || S.limits.price || 50); $('pay-email').value = S.user.email || ''; $('ap-pay').classList.remove('hidden'); $('pay-email').focus(); }
+
+    // A listing is counted only when something is saved in it, not when the form is opened.
+    $('ap-new').addEventListener('click', () => {
+      if (S.user.plan === 'free' && S.usage.listings >= S.limits.listings) return paywall();
+      openEditor(null);
+    });
+
+    // ---------- profile ----------
+    $('pf-save').addEventListener('click', async () => {
+      const b = {}; for (const k of ['name', 'brokerage', 'phone', 'email', 'license']) b[k] = $('pf-' + k).value;
+      const r = await call('/profile', { method: 'PUT', json: b });
+      $('pf-status').textContent = r.ok ? 'Saved.' : (r.error || 'Could not save.');
+      if (r.ok) Object.assign(S.user, b);
+    });
+    $('pf-logo').addEventListener('change', async () => {
+      const f = $('pf-logo').files[0]; if (!f) return;
+      const fd = new FormData(); fd.append('logo', f);
+      const r = await call('/logo', { method: 'POST', form: fd });
+      $('pf-status').textContent = r.ok ? 'Logo saved.' : (r.error || 'Could not save the logo.');
+      if (r.ok) { $('pf-logo-img').src = r.logo; $('pf-logo-img').classList.remove('hidden'); S.user.logo = r.logo; }
+    });
+
+    // ---------- paid plan screen ----------
+    $('pay-close').addEventListener('click', () => $('ap-pay').classList.add('hidden'));
+    $('pay-send').addEventListener('click', async () => {
+      const r = await call('/waitlist', { method: 'POST', json: { email: $('pay-email').value, note: 'paid plan' } });
+      $('pay-status').textContent = r.ok ? 'Thank you. We will write to you when the paid plan opens.' : (r.error || 'Could not save. Try again.');
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('ap-pay').classList.add('hidden'); });
+
+    // ---------- editor ----------
+    const FIELDS = ['title', 'location', 'ptype', 'price', 'sqft', 'beds', 'baths', 'features', 'description'];
+    function setDeal(d) {
+      L.deal = d;
+      $('ed-sale').className = 'px-4 py-2 text-sm font-semibold ' + (d === 'sale' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700');
+      $('ed-rent').className = 'px-4 py-2 text-sm font-semibold border-l border-gray-300 ' + (d === 'rent' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700');
+      $('ed-sale').setAttribute('aria-pressed', String(d === 'sale')); $('ed-rent').setAttribute('aria-pressed', String(d === 'rent'));
+      $('ed-price-lb').textContent = d === 'rent' ? 'Rent per month' : 'Price';
+      $('ed-price').placeholder = d === 'rent' ? '$2,400' : '$485,000';
+    }
+    $('ed-sale').addEventListener('click', () => setDeal('sale'));
+    $('ed-rent').addEventListener('click', () => setDeal('rent'));
+
+    async function openEditor(id) {
+      if (id) {
+        const r = await call('/listings/' + id); if (!r.ok) return msg(r.error || 'Could not open the listing.');
+        L = r.listing; P = r.photos.map((p) => ({ ...p, state: 'saved' }));
+      } else { L = { id: null, deal: 'sale', status: 'draft', url: '' }; P = []; }
+      for (const k of FIELDS) $('ed-' + k).value = L[k] || (k === 'ptype' ? 'Single-family home' : '');
+      setDeal(L.deal || 'sale');
+      $('ed-max').textContent = String(S.limits.photos);
+      $('ed-preview').href = L.url || '#'; $('ed-preview').classList.toggle('hidden', !L.id); $('ed-archive').classList.toggle('hidden', !L.id);
+      $('ed-status').textContent = ''; $('ed-photo-status').textContent = ''; $('ed-write-status').textContent = '';
+      $('ed-share').classList.toggle('hidden', L.status !== 'published'); $('ed-link').value = location.origin + L.url;
+      $('ed-publish').textContent = L.status === 'published' ? 'Save changes' : 'Publish and get the link';
+      drawPhotos(); drawQuota(); msg(''); show('edit');
+    }
+    function drawQuota() {
+      const left = Math.max(0, S.limits.edits - S.usage.edits);
+      $('ed-quota').textContent = S.user.plan === 'free' ? `(${left} of ${S.limits.edits} free left)` : '';
+      if (S.user.plan === 'free' && left === 0) { $('ed-tidy').checked = false; $('ed-tidy').disabled = true; }
+    }
+    function fields() { const b = { deal: L.deal }; for (const k of FIELDS) b[k] = $('ed-' + k).value; return b; }
+    async function ensureListing() {
+      if (L.id) return true;
+      const r = await call('/listings', { method: 'POST', json: fields() });
+      if (r.code === 'paywall') { paywall(r.price); return false; }
+      if (!r.ok) { $('ed-status').textContent = r.error || 'Could not create the listing.'; return false; }
+      L.id = r.id; L.url = r.url; S.usage.listings++;
+      $('ed-preview').href = L.url; $('ed-preview').classList.remove('hidden'); $('ed-archive').classList.remove('hidden');
+      return true;
+    }
+    async function save(status) {
+      if (busy) { $('ed-status').textContent = 'Wait for the photos to finish first.'; return false; }
+      if (!(await ensureListing())) return false;
+      const b = fields(); if (status) b.status = status;
+      b.order = P.filter((p) => p.id).map((p) => p.id);
+      const r = await call('/listings/' + L.id, { method: 'PUT', json: b });
+      if (!r.ok) { $('ed-status').textContent = r.error || 'Could not save.'; return false; }
+      if (status) L.status = status;
+      if (r.url) { L.url = r.url; $('ed-preview').href = r.url; $('ed-link').value = location.origin + r.url; }
+      $('ed-status').textContent = 'Saved.';
+      return true;
+    }
+    $('ed-save').addEventListener('click', () => save(L.status === 'published' ? undefined : 'draft'));
+    $('ed-publish').addEventListener('click', async () => {
+      if (await save('published')) { $('ed-share').classList.remove('hidden'); $('ed-publish').textContent = 'Save changes'; $('ed-status').textContent = 'Published.'; $('ed-share').scrollIntoView({ block: 'nearest' }); }
+    });
+    $('ed-copy').addEventListener('click', () => copy($('ed-link').value, $('ed-copy')));
+    $('ed-back').addEventListener('click', async () => {
+      if (busy) { $('ed-status').textContent = 'Wait for the photos to finish first.'; return; }
+      if (L && (L.id || $('ed-title').value.trim() || $('ed-location').value.trim())) await save();
+      await refresh(); loadLeads(); show('list');
+    });
+    $('ed-archive').addEventListener('click', async () => {
+      if (!confirm('Archive this listing? Its page will stop opening. It still counts toward your free listings.')) return;
+      const r = await call('/listings/' + L.id, { method: 'DELETE' });
+      if (r.ok) { await refresh(); show('list'); } else $('ed-status').textContent = r.error || 'Could not archive.';
+    });
+
+    $('ed-write').addEventListener('click', async () => {
+      const b = fields(); const st = $('ed-write-status');
+      if (!b.location) { st.textContent = 'Add the location first.'; return; }
+      st.textContent = 'Writing…';
+      let r, j; try { r = await fetch('/api/kit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ptype: b.ptype + (L.deal === 'rent' ? ' for rent' : ''), beds: b.beds, baths: b.baths, sqft: b.sqft, location: b.location, price: b.price, features: b.features }) }); j = await r.json(); }
+      catch { st.textContent = 'Connection lost. Try again.'; return; }
+      const text = j && j.kit && (typeof j.kit.mls === 'string' ? j.kit.mls : j.kit.mls && (j.kit.mls.description || j.kit.mls.text || Object.values(j.kit.mls).filter((v) => typeof v === 'string').join('\n\n')));
+      if (!r.ok || !text) { st.textContent = (j && j.error) || 'Could not write it now. Try again in a minute.'; return; }
+      $('ed-description').value = text; st.textContent = 'Draft ready — edit it as you like.';
+    });
+
+    // ---------- photos ----------
+    function drawPhotos() {
+      $('ed-count').textContent = `(${P.length} of ${S.limits.photos})`;
+      const label = { reading: 'Reading…', tidying: 'Tidying…', saving: 'Saving…', failed: 'Not added' };
+      $('ed-photos').innerHTML = P.map((p, i) => {
+        const src = p.useEdited && p.edited ? p.edited : p.original || p.localUrl;
+        const note = p.state !== 'saved' ? (p.note || label[p.state] || '')
+          : p.edited ? (p.useEdited ? 'Tidied ✓' : p.verdict === 'review' ? 'Tidied — please compare' : 'Using original') : (p.note || 'Original');
+        return `<figure class="rounded-xl border border-gray-200 bg-white overflow-hidden">
+          <div class="relative bg-gray-100" style="aspect-ratio:4/3">${src ? `<img src="${src}" alt="Photo ${i + 1}" class="w-full h-full object-cover" />` : ''}
+            ${p.useEdited && p.edited ? '<span class="absolute left-1 bottom-1 bg-black/70 text-white text-[10px] font-bold tracking-wide rounded px-1.5 py-0.5">DIGITALLY ALTERED</span>' : ''}
+            ${['reading', 'tidying', 'saving'].includes(p.state) ? '<span class="absolute inset-0 flex items-center justify-center bg-white/50"><span class="h-7 w-7 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin"></span></span>' : ''}</div>
+          <figcaption class="p-2">
+            <p class="text-xs ${p.state === 'failed' ? 'text-red-700' : 'text-gray-600'}">${i === 0 && p.state === 'saved' ? '<strong>Cover</strong> · ' : ''}${escapeHtml(note)}</p>
+            ${p.state === 'saved' ? `<div class="flex flex-wrap gap-1 mt-1.5">
+              <button class="rc-xb" data-a="left" data-i="${i}" aria-label="Move photo ${i + 1} earlier" ${i === 0 ? 'disabled' : ''}>←</button>
+              <button class="rc-xb" data-a="right" data-i="${i}" aria-label="Move photo ${i + 1} later" ${i === P.length - 1 ? 'disabled' : ''}>→</button>
+              ${p.edited ? `<button class="rc-xb" data-a="use" data-i="${i}">${p.useEdited ? 'Use original' : 'Use tidied'}</button>` : ''}
+              <button class="rc-xb text-red-700" data-a="del" data-i="${i}" aria-label="Remove photo ${i + 1}">Remove</button></div>` : ''}
+            ${p.state === 'failed' ? `<button class="rc-xb mt-1.5" data-a="drop" data-i="${i}">Dismiss</button>` : ''}
+          </figcaption></figure>`;
+      }).join('');
+      $('ed-photos').querySelectorAll('button[data-a]').forEach((b) => b.addEventListener('click', () => photoAct(b.dataset.a, Number(b.dataset.i))));
+    }
+    async function photoAct(a, i) {
+      const p = P[i]; if (!p) return;
+      if (a === 'drop') { P.splice(i, 1); return drawPhotos(); }
+      if (a === 'left' || a === 'right') {
+        const j = a === 'left' ? i - 1 : i + 1; if (j < 0 || j >= P.length) return;
+        [P[i], P[j]] = [P[j], P[i]]; drawPhotos();
+        await call('/listings/' + L.id, { method: 'PUT', json: { order: P.filter((x) => x.id).map((x) => x.id) } }); return;
+      }
+      if (a === 'use') { p.useEdited = !p.useEdited; drawPhotos(); await call('/listings/' + L.id, { method: 'PUT', json: { use: { [p.id]: p.useEdited } } }); return; }
+      if (a === 'del') { P.splice(i, 1); drawPhotos(); await call('/photos/' + p.id, { method: 'DELETE' }); }
+    }
+
+    async function prepare(file) {
+      let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { throw new Error('This file is not a photo we can read.'); }
+      const k = Math.min(1, LONG_EDGE / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h); bmp.close && bmp.close();
+      return { blob: await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9)), w, h };
+    }
+    const loadImg = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('bad image')); i.src = url; });
+    function pixels(img, W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; }
+
+    // One AI tidy-up. Returns { blob, verdict, changed } or { note } when the original should be used as it is.
+    async function tidy(p, opts) {
+      const fd = new FormData(); fd.append('photo', p.blob, p.name); fd.append('opts', JSON.stringify(opts)); fd.append('w', String(p.w)); fd.append('h', String(p.h));
+      let r, j = null; try { r = await fetch('/api/studio/edit', { method: 'POST', body: fd }); j = await r.json(); } catch { return { note: 'Original (connection lost while tidying)' }; }
+      if (!r.ok || !j.data || !j.data[0] || !j.data[0].b64_json) return { note: 'Original (' + ((j && j.code) === 'quota' ? 'free tidy-ups used' : (j && (j.code === 'limit' || j.code === 'busy')) ? 'daily limit reached' : 'tidy-up failed') + ')', stop: j && ['quota', 'limit', 'busy', 'not_ready'].includes(j.code) };
+      S.usage.edits++;
+      const bin = atob(j.data[0].b64_json), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: 'image/jpeg' }), url = URL.createObjectURL(blob);
+      try {
+        const [a, b] = await Promise.all([loadImg(p.localUrl), loadImg(url)]);
+        const W = CHECK_W, H = Math.round(W * p.h / p.w), res = comparePhotos(pixels(a, W, H), pixels(b, W, H), W, H), verdict = checkVerdict(res);
+        URL.revokeObjectURL(url);
+        if (verdict === 'rejected') return { note: 'Original (AI changed the room, edit thrown away)' };
+        return { blob, verdict, changed: res.changedPct };
+      } catch { URL.revokeObjectURL(url); return { note: 'Original (tidied photo could not be read)' }; }
+    }
+
+    async function addOne(file, opts, ctl) {
+      const p = { state: 'reading', name: (file.name || 'photo').replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_').slice(0, 60) + '.jpg' }; P.push(p); drawPhotos();
+      try { Object.assign(p, await prepare(file)); p.localUrl = URL.createObjectURL(p.blob); }
+      catch (e) { p.state = 'failed'; p.note = e.message; drawPhotos(); return; }
+      let t = {};
+      if (ctl.tidy) { p.state = 'tidying'; drawPhotos(); t = await tidy(p, opts); if (t.stop) ctl.tidy = false; drawQuota(); }
+      p.state = 'saving'; drawPhotos();
+      const fd = new FormData(); fd.append('original', p.blob, 'o.jpg');
+      if (t.blob) fd.append('edited', t.blob, 'e.jpg');
+      fd.append('meta', JSON.stringify({ w: p.w, h: p.h, verdict: t.verdict, changed: t.changed, useEdited: t.verdict === 'ok' }));
+      const r = await call('/listings/' + L.id + '/photos', { method: 'POST', form: fd });
+      if (!r.ok) { p.state = 'failed'; p.note = r.error || 'Could not save this photo.'; if (r.code === 'full') ctl.full = true; drawPhotos(); return; }
+      Object.assign(p, r.photo, { state: 'saved', note: t.note }); p.blob = null; drawPhotos();
+    }
+    $('ed-files').addEventListener('change', async () => {
+      const files = [...$('ed-files').files].filter((f) => f.type.startsWith('image/')); $('ed-files').value = '';
+      if (!files.length || !(await ensureListing())) return;
+      const room = S.limits.photos - P.filter((p) => p.state !== 'failed').length;
+      if (room <= 0) { $('ed-photo-status').textContent = `This listing already has ${S.limits.photos} photos.`; return; }
+      const todo = files.slice(0, room), st = $('ed-photo-status');
+      const opts = { tidy: true, cars: $('ed-cars').checked, light: $('ed-light').checked }, ctl = { tidy: $('ed-tidy').checked && !$('ed-tidy').disabled };
+      let i = 0, done = 0; busy += todo.length; st.textContent = `Adding ${todo.length} photo${todo.length === 1 ? '' : 's'}…`;
+      const worker = async () => { while (i < todo.length) { const f = todo[i++]; await addOne(f, opts, ctl); done++; busy--; st.textContent = done < todo.length ? `Adding photos… ${done} of ${todo.length}` : ''; } };
+      await Promise.all([worker(), worker()]);
+      // keep the order the photos were picked in, then store it
+      await call('/listings/' + L.id, { method: 'PUT', json: { order: P.filter((x) => x.id).map((x) => x.id) } });
+      st.textContent = files.length > room ? `Added ${todo.length}. A listing holds up to ${S.limits.photos} photos.` : 'Photos added.';
+    });
+
+    // ---------- start ----------
+    (async () => {
+      const r = await call('/start', { method: 'POST' });
+      if (!r.ok) { $('ap-usage').textContent = ''; return msg(r.error || 'The cabinet is not reachable right now. Reload the page in a minute.'); }
+      S = r; drawList(); loadLeads();
+    })();
+  </script>
+
+  <style is:global>
+    .rc-lb { display: block; font-size: 0.8125rem; font-weight: 600; color: #374151; margin-bottom: 0.25rem; }
+    .rc-in { width: 100%; border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 0.625rem 0.75rem; font-size: 0.9375rem; background: #fff; }
+    .rc-sb { display: inline-flex; align-items: center; font-size: 0.8125rem; font-weight: 600; border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 0.5rem 0.75rem; background: #fff; color: #111827; min-height: 40px; }
+    .rc-sb:hover { background: #f3f4f6; }
+    .rc-xb { font-size: 0.75rem; font-weight: 600; border: 1px solid #d1d5db; border-radius: 0.375rem; padding: 0.3rem 0.5rem; background: #fff; min-height: 32px; min-width: 32px; }
+    .rc-xb:disabled { opacity: 0.35; }
+    .rc-in:focus, .rc-sb:focus-visible, .rc-xb:focus-visible, #ap-new:focus-visible, #ed-publish:focus-visible, #pay-send:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+    #ed-files:focus-visible + *, label[for="ed-files"]:focus-within { outline: 2px solid #4f46e5; outline-offset: 2px; }
+  </style>
+</Base>

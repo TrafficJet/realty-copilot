@@ -1,4 +1,4 @@
-# RealtyCopilot Studio worker: multi-photo tidy edits for listing photos.
+# RealtyCopilot Studio worker: photo tidy edits, the agent cabinet and public listing pages.
 # Deployed by Cloudflare Workers Builds from this folder (root directory: workers/studio).
 name = "realtycopilot-studio"
 main = "src/index.js"
@@ -8,7 +8,21 @@ preview_urls = false
 
 routes = [
   { pattern = "realtycopilot.app/api/studio/*", zone_name = "realtycopilot.app" },
+  { pattern = "realtycopilot.app/api/app/*", zone_name = "realtycopilot.app" },   # cabinet API
+  { pattern = "realtycopilot.app/l/*", zone_name = "realtycopilot.app" },         # public listing pages
+  { pattern = "realtycopilot.app/m/*", zone_name = "realtycopilot.app" },         # photos and logos
 ]
+
+# Accounts, listings, leads.
+[[d1_databases]]
+binding = "DB"
+database_name = "realtycopilot"
+database_id = "e412efc4-0998-428e-82d9-7ca851e3afc9"
+
+# Photos (originals and tidied versions) and agent logos. Private bucket, served through /m/.
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "realtycopilot-media"
 
 # Daily counters (per visitor and for the whole site) live in a Durable Object: exact, unlike a KV counter.
 [[durable_objects.bindings]]
@@ -22,8 +36,9 @@ new_sqlite_classes = ["Counter"]
 [vars]
 IMAGE_MODEL = "gpt-image-2.6-sunburst"   # gpt-image-2 is shut down by OpenAI on 10 Feb 2027
 IMAGE_QUALITY = "medium"
-DAY_LIMIT_IP = "12"                       # edited photos per visitor per day (free tier)
-DAY_LIMIT_ALL = "60"                      # hard ceiling for the whole site per day: protects the OpenAI bill
+DAY_LIMIT_IP = "12"                       # edited photos per visitor per day without a cabinet
+DAY_LIMIT_IP_ACCOUNT = "40"               # the same for a visitor with a cabinet (a listing holds up to 20 photos)
+DAY_LIMIT_ALL = "150"                     # hard ceiling for the whole site per day: protects the OpenAI bill
 
 [observability]
 enabled = true

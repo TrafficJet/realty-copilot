@@ -1,5 +1,5 @@
 // RealtyCopilot Studio worker.
-// Route: realtycopilot.app/api/studio/*
+// Routes: realtycopilot.app/api/studio/* (this file) and the cabinet in app.js (/api/app/*, /l/*, /m/*)
 //   GET  /api/studio/health  -> { ok, ready, model, limit }   (ready=false until the OPENAI_KEY secret is set)
 //   POST /api/studio/edit    -> multipart: photo (JPEG/PNG/WebP, <= 6 MB), opts (JSON), w, h
 //                               answers with the OpenAI image JSON passed through untouched ({ data: [{ b64_json }] })
@@ -7,6 +7,7 @@
 // No photo is stored here: it goes to the image model and the result goes back to the browser.
 
 import { DurableObject } from 'cloudflare:workers';
+import { handleApp, currentUser, chargeEdit, refundEdit, FREE_EDITS } from './app.js';
 
 const MAX_BYTES = 6 * 1024 * 1024;
 const ALLOWED_ORIGINS = ['https://realtycopilot.app', 'http://localhost:4321', 'http://127.0.0.1:4321'];
@@ -77,6 +78,14 @@ export class Counter extends DurableObject {
     if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + 3 * 86400000);
     return { ok: true, left: limWho - nWho - 1 };
   }
+  // Plain daily counter for anything else (for example requests left on listing pages). True while under the limit.
+  async bump(key, limit) {
+    const n = (await this.ctx.storage.get(key)) || 0;
+    if (n >= limit) return false;
+    await this.ctx.storage.put(key, n + 1);
+    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + 3 * 86400000);
+    return true;
+  }
   async alarm() { await this.ctx.storage.deleteAll(); }   // forget the day's counters (and the visitor addresses in them)
 }
 
@@ -96,12 +105,21 @@ async function handleEdit(req, env) {
   try { opts = JSON.parse(form.get('opts') || '{}'); } catch { opts = {}; }
 
   // Count before the call: a request that reaches the image model costs money even if the visitor leaves.
+  // A visitor with a cabinet spends the account's free allowance; without one, only the daily limits apply.
+  // If the accounts database is unreachable, the studio keeps working for the visitor as if they had no cabinet.
+  let user = null;
+  try { user = await currentUser(req, env); } catch (e) { console.log('studio edit: account lookup failed', String(e).slice(0, 200)); }
+  if (user && !(await chargeEdit(env, user)))
+    return json({ error: `Your ${FREE_EDITS} free AI tidy-ups are used. You can still add photos as they are.`, code: 'quota' }, 402, h);
   const ip = req.headers.get('CF-Connecting-IP') || '0';
-  const limIp = parseInt(env.DAY_LIMIT_IP || '12', 10), limAll = parseInt(env.DAY_LIMIT_ALL || '200', 10);
+  const limIp = parseInt((user ? env.DAY_LIMIT_IP_ACCOUNT : env.DAY_LIMIT_IP) || '12', 10), limAll = parseInt(env.DAY_LIMIT_ALL || '200', 10);
   const t = await env.COUNTER.get(env.COUNTER.idFromName('day:' + today())).take(ip, limIp, limAll);
-  if (!t.ok) return json(t.code === 'limit'
-    ? { error: `Daily free limit reached (${limIp} photos). Come back tomorrow.`, code: 'limit' }
-    : { error: 'The studio is at capacity for today. Please try again tomorrow.', code: 'busy' }, 429, h);
+  if (!t.ok) {
+    if (user) await refundEdit(env, user);
+    return json(t.code === 'limit'
+      ? { error: `Daily limit reached (${limIp} photos). Come back tomorrow.`, code: 'limit' }
+      : { error: 'The studio is at capacity for today. Please try again tomorrow.', code: 'busy' }, 429, h);
+  }
 
   const fd = new FormData();
   fd.append('model', env.IMAGE_MODEL || 'gpt-image-2.6-sunburst');
@@ -120,11 +138,13 @@ async function handleEdit(req, env) {
     r = await fetch(base + '/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_KEY}` }, body: fd });
   } catch (e) {
     console.log('studio edit network error', String(e).slice(0, 200));
+    if (user) await refundEdit(env, user);
     return json({ error: 'The photo engine did not answer. Try again in a minute.', code: 'engine' }, 502, h);
   }
   if (!r.ok) {
     const t = await r.text().catch(() => '');
     console.log('studio edit error', r.status, t.slice(0, 300));
+    if (user) await refundEdit(env, user);
     const refused = r.status === 400 && /moderation|safety/i.test(t);
     return json({ error: refused ? 'This photo could not be processed. Try another one.' : 'The photo engine is busy. Try again in a minute.', code: refused ? 'refused' : 'engine' }, 502, h);
   }
@@ -133,10 +153,12 @@ async function handleEdit(req, env) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...cors(req), 'Access-Control-Allow-Methods': 'POST, GET', 'Access-Control-Allow-Headers': 'Content-Type' } });
+    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...cors(req), 'Access-Control-Allow-Methods': 'POST, GET, PUT, DELETE', 'Access-Control-Allow-Headers': 'Content-Type' } });
     try {
+      const app = await handleApp(req, env, ctx, url);
+      if (app) return app;
       if (url.pathname === '/api/studio/health' && req.method === 'GET')
         return json({ ok: true, ready: !!env.OPENAI_KEY, model: env.IMAGE_MODEL || 'gpt-image-2.6-sunburst', limit: parseInt(env.DAY_LIMIT_IP || '12', 10) }, 200, cors(req));
       if (url.pathname === '/api/studio/edit' && req.method === 'POST') return await handleEdit(req, env);
