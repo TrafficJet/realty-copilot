@@ -4,7 +4,7 @@
 //   POST /api/studio/edit    -> multipart: photo (JPEG/PNG/WebP, <= 6 MB), opts (JSON), w, h
 //                               answers with the OpenAI image JSON passed through untouched ({ data: [{ b64_json }] })
 // Bindings: COUNTER (Durable Object, daily counters), secret OPENAI_KEY, vars IMAGE_MODEL / IMAGE_QUALITY / DAY_LIMIT_IP / DAY_LIMIT_ALL.
-// No photo is stored: it goes to the image model and the result goes back to the browser.
+// No photo is stored here: it goes to the image model and the result goes back to the browser.
 
 import { DurableObject } from 'cloudflare:workers';
 
@@ -16,12 +16,15 @@ const BASE =
   'Edit this real estate listing photo. Keep the property EXACTLY as it is: the same room, the same camera position, framing and ' +
   'perspective, the same walls, floors, ceilings, windows, doors, built-in fixtures, appliances, furniture, finishes, the view ' +
   'through the windows, and every visible defect, stain, crack or sign of wear. Do NOT repair, repaint, replace, resize, move, add ' +
-  'or remove any permanent feature. Outdoors, never remove poles, wires, fences, neighbouring buildings, trees or landscaping.';
+  'or remove any permanent feature. Outdoors, never remove poles, wires, fences, neighbouring buildings, trees or landscaping. ' +
+  'Every piece of furniture and every appliance that stays must keep its exact shape, size, material, colour and position: ' +
+  'do not redesign, restyle or replace furniture. Keep wall art, mirrors, clocks, lamps, curtains, rugs and plants.';
 const RULES = {
   tidy: 'Remove loose clutter and movable mess only: bins, buckets, bags, boxes, cables lying on the floor, bottles, toiletries, ' +
     'laundry, dishes left out, cleaning tools. Show the plain surface that is behind them.',
-  privacy: 'Remove personal items that identify people: personal photos in frames, greeting cards, documents, mail, name plates, ' +
-    'and any screen showing messages. Leave the empty surface or plain wall in their place.',
+  privacy: 'Remove personal items that identify people: photographs of people (framed or loose), greeting cards, documents, mail, ' +
+    'calendars with handwriting, name plates, and any screen showing messages. Decorative pictures that show no people stay. ' +
+    'Leave the empty surface or plain wall in their place.',
   cars: 'Remove parked vehicles and wheelie bins standing in front of the property. Rebuild only what is plainly continuing ' +
     'behind them (driveway, lawn, wall); do not invent gates, doors, windows or any new feature.',
   flowers: 'Add one small vase of fresh flowers on an existing table or counter, in a natural place. Add nothing else.',
@@ -109,6 +112,7 @@ async function handleEdit(req, env) {
   fd.append('output_format', 'jpeg');
   fd.append('output_compression', '90');
   fd.append('n', '1');
+  fd.append('store', 'false');            // ask the image service not to keep the photo for follow-up edits
 
   const base = env.OPENAI_BASE || 'https://api.openai.com';
   let r;
