@@ -8,7 +8,7 @@
 // Accounts: a visitor gets an account on first use, tied to the browser by a session cookie.
 // Sign-in on another device: a one-time link sent to e-mail (binding EMAIL, Cloudflare Email Sending).
 
-export const FREE_LISTINGS = 3;     // listings ever created on the free plan (archiving one does not give it back)
+export const FREE_LISTINGS = 3;     // listings ever created on the free plan (deleting one does not give it back)
 export const FREE_EDITS = 30;       // AI tidy-ups on the free plan
 export const MAX_PHOTOS = 20;       // photos per listing
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
@@ -38,9 +38,22 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS logins (email TEXT PRIMARY KEY, user_id TEXT, created TEXT)`,
   `CREATE TABLE IF NOT EXISTS login_tokens (hash TEXT PRIMARY KEY, email TEXT, user_id TEXT, created TEXT, used INTEGER DEFAULT 0)`,
 ];
+// Columns added after the first release. They are added to an existing database the first time a Worker starts.
+const COLUMNS = {
+  listings: { active: 'INTEGER DEFAULT 1', notes: 'TEXT', look: 'TEXT' },   // active = 0: the page says the listing is no longer available
+  leads: { listing_title: 'TEXT' },                                         // kept so a request stays readable after its listing is deleted
+};
 let schemaReady = null;
 function ensureSchema(env) {
-  if (!schemaReady) schemaReady = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).catch((e) => { schemaReady = null; throw e; });
+  if (!schemaReady) schemaReady = (async () => {
+    await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+    for (const [table, cols] of Object.entries(COLUMNS)) {
+      // If the column list cannot be read, every column is simply tried; one that is already there is skipped by its error.
+      const have = new Set(await env.DB.prepare(`PRAGMA table_info(${table})`).all().then((r) => r.results.map((c) => c.name), () => []));
+      for (const [col, def] of Object.entries(cols)) if (!have.has(col))
+        await env.DB.prepare(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`).run().catch((e) => { if (!/duplicate column/i.test(String(e))) throw e; });
+    }
+  })().catch((e) => { schemaReady = null; throw e; });
   return schemaReady;
 }
 
@@ -151,7 +164,7 @@ const photoView = (p) => ({ id: p.id, pos: p.pos, w: p.w, h: p.h, kind: p.kind |
 async function state(env, user) {
   const login = await env.DB.prepare('SELECT email FROM logins WHERE user_id = ?').bind(user.id).first();
   const rows = await env.DB.prepare(
-    `SELECT l.id, l.slug, l.status, l.deal, l.title, l.location, l.price, l.views, l.leads, l.updated,
+    `SELECT l.id, l.slug, l.status, l.active, l.deal, l.title, l.location, l.price, l.views, l.leads, l.updated,
             (SELECT COUNT(*) FROM photos p WHERE p.listing_id = l.id) AS photos,
             (SELECT p.id || CASE WHEN p.has_edit AND p.use_edit THEN '-e' ELSE '-o' END FROM photos p WHERE p.listing_id = l.id ORDER BY p.pos LIMIT 1) AS cover
        FROM listings l WHERE l.user_id = ? AND l.status != 'archived' ORDER BY l.updated DESC`).bind(user.id).all();
@@ -160,11 +173,11 @@ async function state(env, user) {
       logo: user.logo ? '/m/' + user.logo : null, plan: user.plan, signIn: login ? login.email : null },
     limits: { listings: FREE_LISTINGS, edits: FREE_EDITS, photos: MAX_PHOTOS, price: PLAN_PRICE },
     usage: { listings: user.listings_created, edits: user.edits_used },
-    listings: rows.results.map((l) => ({ ...l, cover: l.cover ? `/m/p/${l.cover}.jpg` : null, url: `/l/${l.slug}/` })),
+    listings: rows.results.map((l) => ({ ...l, active: l.active !== 0, cover: l.cover ? `/m/p/${l.cover}.jpg` : null, url: `/l/${l.slug}/` })),
   };
 }
 
-const LISTING_FIELDS = { ptype: 60, title: 120, location: 160, price: 40, beds: 8, baths: 8, sqft: 12, features: 600, description: 3000 };
+const LISTING_FIELDS = { ptype: 60, title: 120, location: 160, price: 40, beds: 8, baths: 8, sqft: 12, features: 600, description: 3000, notes: 3000 };   // notes: the agent's own words, never shown on the page
 function listingInput(b) {
   const out = {};
   for (const [k, max] of Object.entries(LISTING_FIELDS)) if (k in b) out[k] = clean(b[k], max);
@@ -202,6 +215,7 @@ function draftFields(j) {
   const out = listingInput(j && typeof j === 'object' ? j : {});
   if (out.ptype && !PTYPES.includes(out.ptype)) out.ptype = '';
   if (j && j.deal !== 'sale' && j.deal !== 'rent') delete out.deal;
+  delete out.notes;
   return out;
 }
 const notesFrom = (b) => ['deal', 'ptype', 'title', 'location', 'price', 'beds', 'baths', 'sqft', 'features']
@@ -218,6 +232,9 @@ async function transcribe(env, audio) {
   return null;
 }
 const dayCounter = (env) => env.COUNTER.get(env.COUNTER.idFromName('day:' + now().slice(0, 10)));
+// Removes stored files, 1000 keys a call (the storage limit).
+async function dropFiles(env, keys) { for (let i = 0; i < keys.length; i += 1000) await env.MEDIA.delete(keys.slice(i, i + 1000)); }
+const photoKeys = (ids) => ids.flatMap((id) => [`p/${id}-o.jpg`, `p/${id}-e.jpg`]);
 
 // The agent talks; we return the fields and a description. What was already typed is kept as context.
 async function voice(req, env, user) {
@@ -226,16 +243,32 @@ async function voice(req, env, user) {
   if (!audio || typeof audio === 'string') return json({ error: 'No recording arrived. Try again.' }, 400);
   if (audio.size > 3 * 1024 * 1024) return json({ error: 'That recording is too long. Keep it under a minute.' }, 400);
   if (!/^(audio|video)\/(webm|mp4|mpeg|ogg|wav|x-m4a|m4a)/.test(audio.type || '')) return json({ error: 'This recording format is not supported.' }, 400);
-  if (!(await dayCounter(env).bump('voice:' + user.id, 20))) return json({ error: 'Voice input was used many times today. Type the details, or try tomorrow.' }, 429);
+  // mode=dictate: only the words, for a text field. Otherwise the words are also turned into listing fields.
+  const dictate = form.get('mode') === 'dictate';
+  if (!(await dayCounter(env).bump((dictate ? 'dictate:' : 'voice:') + user.id, dictate ? 40 : 20))) return json({ error: 'Voice input was used many times today. Type instead, or try tomorrow.' }, 429);
   const text = await transcribe(env, audio);
-  if (!text || text.length < 8) return json({ error: 'We could not make out the words. Tap and talk again, a little closer to the phone.', code: 'unclear' }, 422);
+  if (!text || text.length < (dictate ? 2 : 8)) return json({ error: 'We could not make out the words. Tap and talk again, a little closer to the phone.', code: 'unclear' }, 422);
+  if (dictate) return json({ ok: true, transcript: text });
   let current = {}; try { current = JSON.parse(form.get('current') || '{}'); } catch { current = {}; }
-  const known = notesFrom(current);
+  const known = notesFrom(current), typed = clean(form.get('notes'), 3000);
   try {
     const j = await chatJson(env, [{ role: 'system', content: DRAFT_RULES },
-      { role: 'user', content: (known ? `Already entered: ${known}\n` : '') + `The agent said: ${text}` }]);
+      { role: 'user', content: (known ? `Already entered: ${known}\n` : '') + (typed ? `The agent wrote earlier: ${typed}\n` : '') + `The agent said: ${text}` }]);
     return json({ ok: true, transcript: text, fields: draftFields(j) });
-  } catch (e) { console.log('voice draft failed', String(e).slice(0, 200)); return json({ error: 'We heard you, but could not write the listing now. Try again in a minute.', code: 'engine' }, 502); }
+  } catch (e) { console.log('voice draft failed', String(e).slice(0, 200)); return json({ ok: true, transcript: text, fields: {}, code: 'engine' }); }   // the words are still worth keeping
+}
+// The same as voice, for notes the agent typed.
+async function draft(req, env, user) {
+  if (!env.OPENAI_KEY) return json({ error: 'The writer is not switched on yet.', code: 'not_ready' }, 503);
+  const b = await req.json().catch(() => ({})), text = clean(b.text, 3000);
+  if (text.length < 10) return json({ error: 'Write a few words about the place first.' }, 400);
+  if (!(await dayCounter(env).bump('draft:' + user.id, 30))) return json({ error: 'The writer was used many times today. Fill in the details by hand, or try tomorrow.' }, 429);
+  const known = notesFrom(b.current && typeof b.current === 'object' ? b.current : {});
+  try {
+    const j = await chatJson(env, [{ role: 'system', content: DRAFT_RULES },
+      { role: 'user', content: (known ? `Already entered: ${known}\n` : '') + `The agent wrote: ${text}` }]);
+    return json({ ok: true, fields: draftFields(j) });
+  } catch (e) { console.log('draft failed', String(e).slice(0, 200)); return json({ error: 'Could not write the listing now. Try again in a minute.', code: 'engine' }, 502); }
 }
 async function describe(req, env, user) {
   if (!env.OPENAI_KEY) return json({ error: 'The writer is not switched on yet.', code: 'not_ready' }, 503);
@@ -289,13 +322,13 @@ async function api(req, env, url, path) {
     const b = await req.json().catch(() => ({}));
     const contact = clean(b.contact, 160), name = clean(b.name, 80), message = clean(b.message, 1000);
     if (contact.length < 5) return json({ error: 'Leave a phone number or e-mail so the agent can reach you.' }, 400);
-    const l = await env.DB.prepare("SELECT id, user_id FROM listings WHERE slug = ? AND status = 'published'").bind(clean(b.slug, 80)).first();
+    const l = await env.DB.prepare("SELECT id, user_id, title FROM listings WHERE slug = ? AND status = 'published'").bind(clean(b.slug, 80)).first();
     if (!l) return json({ error: 'This listing is no longer available.' }, 404);
     const ip = req.headers.get('CF-Connecting-IP') || '0';
     const ok = await env.COUNTER.get(env.COUNTER.idFromName('day:' + now().slice(0, 10))).bump('lead:' + ip, 10);
     if (!ok) return json({ error: 'Too many requests today. Please call the agent instead.' }, 429);
     await env.DB.batch([
-      env.DB.prepare('INSERT INTO leads (id, listing_id, user_id, name, contact, message, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind('ld_' + rid(12), l.id, l.user_id, name, contact, message, now()),
+      env.DB.prepare('INSERT INTO leads (id, listing_id, user_id, name, contact, message, created, listing_title) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind('ld_' + rid(12), l.id, l.user_id, name, contact, message, now(), l.title),
       env.DB.prepare('UPDATE listings SET leads = leads + 1 WHERE id = ?').bind(l.id),
     ]);
     return json({ ok: true });
@@ -344,11 +377,29 @@ async function api(req, env, url, path) {
     await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), user.id, email, clean(b.note, 300), now()).run();
     return json({ ok: true });
   }
+  // Deletes the cabinet and everything in it: files first, so nothing is left in storage if a later step fails.
+  if (path === 'account' && method === 'DELETE') {
+    const b = await req.json().catch(() => ({}));
+    if (b.confirm !== true) return json({ error: 'Confirm the deletion first.' }, 400);
+    const ph = (await env.DB.prepare('SELECT id FROM photos WHERE user_id = ?').bind(user.id).all()).results;
+    try { await dropFiles(env, [...photoKeys(ph.map((p) => p.id)), ...(user.logo ? [user.logo] : [])]); }
+    catch (e) { console.log('account delete: files', String(e).slice(0, 200)); return json({ error: 'Could not delete everything right now. Try again in a minute.' }, 502); }
+    const mine = (sql) => env.DB.prepare(sql).bind(user.id);
+    await env.DB.batch([
+      mine('DELETE FROM daily WHERE listing_id IN (SELECT id FROM listings WHERE user_id = ?)'),
+      mine('DELETE FROM photos WHERE user_id = ?'), mine('DELETE FROM leads WHERE user_id = ?'), mine('DELETE FROM listings WHERE user_id = ?'),
+      mine('DELETE FROM waitlist WHERE user_id = ?'),
+      env.DB.prepare('DELETE FROM login_tokens WHERE user_id = ? OR email IN (SELECT email FROM logins WHERE user_id = ?)').bind(user.id, user.id),
+      mine('DELETE FROM logins WHERE user_id = ?'), mine('DELETE FROM sessions WHERE user_id = ?'), mine('DELETE FROM users WHERE id = ?'),
+    ]);
+    return json({ ok: true }, 200, { 'Set-Cookie': cookieFor(req, 'x', 0) });
+  }
   if (path === 'voice' && method === 'POST') return voice(req, env, user);
+  if (path === 'draft' && method === 'POST') return draft(req, env, user);
   if (path === 'describe' && method === 'POST') return describe(req, env, user);
   if (path === 'leads' && method === 'GET') {
-    const r = await env.DB.prepare(`SELECT d.name, d.contact, d.message, d.created, l.title FROM leads d JOIN listings l ON l.id = d.listing_id
-      WHERE d.user_id = ? ORDER BY d.created DESC LIMIT 50`).bind(user.id).all();
+    const r = await env.DB.prepare(`SELECT d.name, d.contact, d.message, d.created, COALESCE(l.title, d.listing_title, 'Deleted listing') AS title
+      FROM leads d LEFT JOIN listings l ON l.id = d.listing_id WHERE d.user_id = ? ORDER BY d.created DESC LIMIT 50`).bind(user.id).all();
     return json({ ok: true, leads: r.results });
   }
 
@@ -358,9 +409,9 @@ async function api(req, env, url, path) {
     if (r.meta.changes !== 1) return json({ error: `The free plan includes ${FREE_LISTINGS} listings.`, code: 'paywall', price: PLAN_PRICE }, 402);
     const b = listingInput(await req.json().catch(() => ({})));
     const id = 'l_' + rid(14), t = now(), title = b.title || 'New listing', slug = slugify(title) + '-' + rid(5);
-    await env.DB.prepare(`INSERT INTO listings (id, user_id, org_id, slug, status, deal, ptype, title, location, price, beds, baths, sqft, features, description, created, updated)
-      VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, user.id, user.org_id || null, slug, b.deal || 'sale', b.ptype || '', title, b.location || '', b.price || '', b.beds || '', b.baths || '', b.sqft || '', b.features || '', b.description || '', t, t).run();
+    await env.DB.prepare(`INSERT INTO listings (id, user_id, org_id, slug, status, deal, ptype, title, location, price, beds, baths, sqft, features, description, notes, created, updated)
+      VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(id, user.id, user.org_id || null, slug, b.deal || 'sale', b.ptype || '', title, b.location || '', b.price || '', b.beds || '', b.baths || '', b.sqft || '', b.features || '', b.description || '', b.notes || '', t, t).run();
     return json({ ok: true, id, url: `/l/${slug}/` });
   }
 
@@ -370,16 +421,26 @@ async function api(req, env, url, path) {
     if (!l) return json({ error: 'Listing not found.' }, 404);
     if (method === 'GET') {
       const ph = await env.DB.prepare('SELECT * FROM photos WHERE listing_id = ? ORDER BY pos').bind(l.id).all();
-      return json({ ok: true, listing: { ...l, url: `/l/${l.slug}/` }, photos: ph.results.map(photoView) });
+      return json({ ok: true, listing: { ...l, active: l.active !== 0, url: `/l/${l.slug}/` }, photos: ph.results.map(photoView) });
     }
     if (method === 'DELETE') {
-      await env.DB.prepare("UPDATE listings SET status = 'archived', updated = ? WHERE id = ?").bind(now(), l.id).run();
+      // Gone for good: the photo files, then the rows. Requests already received stay, with the title they came for.
+      const ph = (await env.DB.prepare('SELECT id FROM photos WHERE listing_id = ?').bind(l.id).all()).results;
+      try { await dropFiles(env, photoKeys(ph.map((p) => p.id))); }
+      catch (e) { console.log('listing delete: files', String(e).slice(0, 200)); return json({ error: 'Could not delete the listing right now. Try again in a minute.' }, 502); }
+      await env.DB.batch([
+        env.DB.prepare('UPDATE leads SET listing_title = ? WHERE listing_id = ? AND listing_title IS NULL').bind(l.title, l.id),
+        env.DB.prepare('DELETE FROM photos WHERE listing_id = ?').bind(l.id),
+        env.DB.prepare('DELETE FROM daily WHERE listing_id = ?').bind(l.id),
+        env.DB.prepare('DELETE FROM listings WHERE id = ?').bind(l.id),
+      ]);
       return json({ ok: true });
     }
     if (method === 'PUT') {
       const b = await req.json().catch(() => ({}));
       const f = listingInput(b), sets = [], vals = [];
       for (const [k, v] of Object.entries(f)) { sets.push(`${k} = ?`); vals.push(v); }
+      if (typeof b.active === 'boolean') { sets.push('active = ?'); vals.push(b.active ? 1 : 0); }
       if (b.status === 'published' || b.status === 'draft') {
         if (b.status === 'published') {
           const title = f.title ?? l.title, location = f.location ?? l.location;
@@ -492,6 +553,8 @@ function listingHTML(l, photos, a, owner) {
   const hasAgent = a.name || a.brokerage || a.phone || a.email || a.logo;
   const desc = esc(l.description).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
   const feats = (l.features || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20);
+  const off = l.status === 'published' && l.active === 0;      // still opens, but says it is no longer available
+  const ask = off ? 'Contact the agent' : rent ? 'Ask about this rental' : 'Ask about this home';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff">
 <title>${esc(l.title)}${l.location ? ' — ' + esc(l.location) : ''}</title>
 <meta name="description" content="${esc((l.description || l.title).slice(0, 150))}">
@@ -503,6 +566,7 @@ ${photos[0] ? `<meta property="og:image" content="https://realtycopilot.app${pho
 .wrap{max-width:760px;margin:0 auto;padding:18px 16px 120px}a{color:#111114;text-underline-offset:3px}
 .draft{background:#f2f2f7;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#166534;background:#f2f2f7;border-radius:999px;padding:4px 11px}.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
+.badge.off{color:#48484a}.badge.off::before{background:#8e8e93}.gone{background:#111114;color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:16px}.gone strong{display:block;font-size:18px}.was{color:#636366;text-decoration:line-through}
 h1{font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:12px 0 4px}.loc{color:#636366;font-size:16px}.price{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:10px}.facts{color:#636366;font-size:16px;margin-top:2px}
 figure{margin:0}img{display:block;width:100%;height:auto;border-radius:16px;background:#f2f2f7}.hero{margin-top:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cell img{aspect-ratio:4/3;object-fit:cover;border-radius:12px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
@@ -518,9 +582,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #111114;outline-offset:2p
 .cta{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid rgba(0,0,0,.06)}.cta a{max-width:728px;margin:0 auto}
 @media(min-width:760px){.cta{display:none}.wrap{padding-bottom:64px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style></head><body><main class="wrap">
 ${owner && l.status !== 'published' ? '<div class="draft"><strong>Draft.</strong> Only you can see this page. Publish it in your cabinet to share the link.</div>' : ''}
-<span class="badge">${rent ? 'For rent' : 'For sale'}</span>
+${off ? `<div class="gone" role="status"><strong>No longer available</strong>This ${rent ? 'rental' : 'home'} is off the market. You can still ask the agent about similar ones.</div>` : ''}
+<span class="badge${off ? ' off' : ''}">${off ? 'No longer available' : rent ? 'For rent' : 'For sale'}</span>
 <h1>${esc(l.title)}</h1>${l.location ? `<div class="loc">${esc(l.location)}</div>` : ''}
-${price ? `<div class="price">${price}</div>` : ''}${facts ? `<div class="facts">${facts}</div>` : ''}
+${price ? `<div class="price${off ? ' was' : ''}">${price}</div>` : ''}${facts ? `<div class="facts">${facts}</div>` : ''}
 ${photos[0] ? shot(photos[0], true) : ''}
 ${photos.length > 1 ? `<div class="grid">${photos.slice(1).map((p) => shot(p, false)).join('')}</div>` : ''}
 ${altered ? '<p class="note">Photos marked “Digitally altered” were tidied with AI: loose clutter and personal items were removed. Nothing about the property itself was changed, and the original of each photo is one tap away.</p>' : ''}
@@ -529,13 +594,13 @@ ${feats.length ? `<section class="card"><h2>Features</h2><ul class="f">${feats.m
 ${hasAgent ? `<section class="card"><h2>Listed by</h2><div class="agent">${a.logo ? `<img src="/m/${esc(a.logo)}" alt="${esc(a.brokerage || a.name || 'Agent')} logo">` : ''}<div>
 ${a.name ? `<strong>${esc(a.name)}</strong><br>` : ''}${a.brokerage ? `${esc(a.brokerage)}<br>` : ''}${a.license ? `<span class="loc">Lic. #${esc(a.license)}</span><br>` : ''}
 ${a.phone ? `<a href="tel:${esc(a.phone.replace(/[^+\d]/g, ''))}">${esc(a.phone)}</a><br>` : ''}${a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : ''}</div></div></section>` : ''}
-<section class="card" id="ask"><h2>${rent ? 'Ask about this rental' : 'Ask about this home'}</h2>
+<section class="card" id="ask"><h2>${ask}</h2>
 <form id="lead"><label for="ln">Your name</label><input id="ln" autocomplete="name" maxlength="80">
 <label for="lc">Phone or e-mail *</label><input id="lc" required autocomplete="email" maxlength="160">
-<label for="lm">Message</label><textarea id="lm" rows="3" maxlength="1000" placeholder="${rent ? 'When would you like to move in?' : 'When would you like to see it?'}"></textarea>
+<label for="lm">Message</label><textarea id="lm" rows="3" maxlength="1000" placeholder="${off ? 'What are you looking for?' : rent ? 'When would you like to move in?' : 'When would you like to see it?'}"></textarea>
 <button type="submit">Send request</button><span id="ls" role="status" aria-live="polite"></span></form></section>
 <p class="foot">Page made with <a href="https://realtycopilot.app/app/">RealtyCopilot</a> — listing pages for agents, free to start.</p>
-</main><div class="cta"><a href="#ask">${rent ? 'Ask about this rental' : 'Ask about this home'}</a></div><script>
+</main><div class="cta"><a href="#ask">${ask}</a></div><script>
 document.getElementById('lead').addEventListener('submit',async function(e){e.preventDefault();var s=document.getElementById('ls');s.className='';s.textContent='Sending…';
 try{var r=await fetch('/api/app/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:${JSON.stringify(l.slug)},name:document.getElementById('ln').value,contact:document.getElementById('lc').value,message:document.getElementById('lm').value})});
 var j=await r.json();if(r.ok){s.className='ok';s.textContent='Sent. The agent will get back to you.';e.target.reset();}else{s.className='bad';s.textContent=j.error||'Could not send. Try again.';}}
