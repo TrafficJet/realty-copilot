@@ -185,14 +185,15 @@ Answer with JSON only, with exactly these keys:
 - "location": neighbourhood, city and state as given.
 - "price": as said, with the currency sign (rent: the monthly amount).
 - "beds", "baths", "sqft": numbers as text.
-- "features": up to 8 short features, comma separated.
-- "description": 60 to 110 words in plain, concrete sentences. No hype words (stunning, charming, vibrant, dream, must-see), no exclamation marks, no address repeated more than once.
+- "features": up to 8 things the property has (deck, oak floors, kitchen island), comma separated. Not a list of rooms.
+- "description": plain sentences that only restate facts from the notes, 30 to 110 words — as long as the facts need, never padded. Every clause must come from the notes. Do not add what a feature is good for, how it feels, or who would like it, and do not end with a sales sentence. Do not use: perfect, ideal, seamless, inviting, ample, convenience, enjoy, boasts, offering, providing, making it, stunning, charming, vibrant, dream, must-see, nestled. No exclamation marks.
+- Wording: say "home" instead of "family home" (keep "single-family" and "multi-family" as property types), "primary bedroom" instead of "master bedroom", and "could be used as an office" style only if the agent said so.
 Write in the language of the notes. Leave a key as "" when the notes do not say it.`;
 
 async function chatJson(env, messages, maxTokens = 600) {
   const r = await fetch((env.OPENAI_BASE || 'https://api.openai.com') + '/v1/chat/completions', {
     method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: env.TEXT_MODEL || 'gpt-4o-mini', messages, response_format: { type: 'json_object' }, max_tokens: maxTokens, temperature: 0.3 }),
+    body: JSON.stringify({ model: env.TEXT_MODEL || 'gpt-4o-mini', messages, response_format: { type: 'json_object' }, max_tokens: maxTokens, temperature: 0.2 }),
   });
   if (!r.ok) throw new Error('llm ' + r.status + ' ' + (await r.text()).slice(0, 200));
   return JSON.parse((await r.json()).choices[0].message.content);
