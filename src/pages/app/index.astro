@@ -652,7 +652,7 @@ import Base from '../../layouts/Base.astro';
 
     /* bottom bar */
     .rca-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
-      background: rgba(242, 242, 247, .86); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid rgba(0, 0, 0, .06); }
+      background: #f2f2f7; border-top: 1px solid rgba(0, 0, 0, .08); }   /* solid on purpose: a blurred bar was sometimes not drawn on Android right after the app opened */
     .rca-bar-in { max-width: 608px; margin: 0 auto; }
     .rca-bar .rca-status { margin-bottom: 8px; color: var(--ink); }
     .rca-bar-btns { display: flex; gap: 10px; } .rca-bar-btns .rca-btn2 { width: auto; flex: none; white-space: nowrap; } .rca-bar-btns .rca-btn { flex: 1; }
