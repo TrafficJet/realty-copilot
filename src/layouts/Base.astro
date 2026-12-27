@@ -5,9 +5,11 @@ export interface Props {
   canonical?: string;
   noindex?: boolean;
   ogImage?: string;
+  bare?: boolean;        // app screens: no site header or footer
+  themeColor?: string;
 }
 
-const { title, description, canonical, noindex, ogImage } = Astro.props;
+const { title, description, canonical, noindex, ogImage, bare, themeColor } = Astro.props;
 const siteUrl = 'https://realtycopilot.app';
 const canonicalUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
 const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
@@ -35,7 +37,7 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:image" content={finalOgImage} />
-    <meta name="theme-color" content="#16a34a" />
+    <meta name="theme-color" content={themeColor || '#16a34a'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -48,7 +50,7 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
 </head>
   <body class="bg-white text-gray-900 min-h-screen flex flex-col">
     <!-- Header -->
-    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    {!bare && <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
           <!-- Logo -->
@@ -124,7 +126,7 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
           </div>
         </nav>
       </div>
-    </header>
+    </header>}
 
     <!-- Main content -->
     <main class="flex-1">
@@ -132,7 +134,7 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
     </main>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 text-gray-400 mt-16">
+    {!bare && <footer class="bg-gray-900 text-gray-400 mt-16">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div class="flex flex-col md:flex-row items-center justify-between gap-4">
           <div class="flex items-center gap-2 text-white font-semibold">
@@ -157,7 +159,7 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
           Always consult a licensed professional before making real estate decisions.
         </p>
       </div>
-    </footer>
+    </footer>}
 
     <script is:inline>
       // installable web app + offline page (also what the Android wrapper needs)
