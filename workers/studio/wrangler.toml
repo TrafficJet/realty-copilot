@@ -1,0 +1,31 @@
+# RealtyCopilot Studio worker: multi-photo tidy edits for listing photos.
+# Deployed by Cloudflare Workers Builds from this folder (root directory: workers/studio).
+name = "realtycopilot-studio"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+routes = [
+  { pattern = "realtycopilot.app/api/studio/*", zone_name = "realtycopilot.app" },
+]
+
+# Daily counters (per visitor and for the whole site) live in a Durable Object: exact, unlike a KV counter.
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "Counter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counter"]
+
+[vars]
+IMAGE_MODEL = "gpt-image-2.6-sunburst"   # gpt-image-2 is shut down by OpenAI on 10 Feb 2027
+IMAGE_QUALITY = "medium"
+DAY_LIMIT_IP = "12"                       # edited photos per visitor per day (free tier)
+DAY_LIMIT_ALL = "200"                     # hard ceiling for the whole site per day: protects the OpenAI bill
+
+[observability]
+enabled = true
+
+# Secret (set in the dashboard, never in git): OPENAI_KEY
