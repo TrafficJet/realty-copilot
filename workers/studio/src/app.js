@@ -175,6 +175,80 @@ async function ownListing(env, user, id) {
   return env.DB.prepare("SELECT * FROM listings WHERE id = ? AND user_id = ? AND status != 'archived'").bind(id, user.id).first();
 }
 
+// ---------- listing text from the agent's own words ----------
+const PTYPES = ['Single-family home', 'Condo', 'Townhouse', 'Apartment', 'Multi-family', 'Land'];
+const DRAFT_RULES = `You turn a real estate agent's notes into listing fields. Use ONLY facts that are in the notes. Never invent features, measurements, renovation claims, school or neighbourhood claims. Follow US Fair Housing rules: describe the property, never the people it suits (no "perfect for families", "ideal for young professionals", nothing about race, colour, religion, national origin, sex, familial status or disability).
+Answer with JSON only, with exactly these keys:
+- "deal": "sale" or "rent" if stated or clear from the price wording, otherwise "".
+- "ptype": one of ${PTYPES.map((t) => `"${t}"`).join(', ')}, or "" if unclear.
+- "title": up to 70 characters, factual, for example "3-bedroom home with a renovated kitchen".
+- "location": neighbourhood, city and state as given.
+- "price": as said, with the currency sign (rent: the monthly amount).
+- "beds", "baths", "sqft": numbers as text.
+- "features": up to 8 short features, comma separated.
+- "description": 60 to 110 words in plain, concrete sentences. No hype words (stunning, charming, vibrant, dream, must-see), no exclamation marks, no address repeated more than once.
+Write in the language of the notes. Leave a key as "" when the notes do not say it.`;
+
+async function chatJson(env, messages, maxTokens = 600) {
+  const r = await fetch((env.OPENAI_BASE || 'https://api.openai.com') + '/v1/chat/completions', {
+    method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: env.TEXT_MODEL || 'gpt-4o-mini', messages, response_format: { type: 'json_object' }, max_tokens: maxTokens, temperature: 0.3 }),
+  });
+  if (!r.ok) throw new Error('llm ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  return JSON.parse((await r.json()).choices[0].message.content);
+}
+function draftFields(j) {
+  const out = listingInput(j && typeof j === 'object' ? j : {});
+  if (out.ptype && !PTYPES.includes(out.ptype)) out.ptype = '';
+  if (j && j.deal !== 'sale' && j.deal !== 'rent') delete out.deal;
+  return out;
+}
+const notesFrom = (b) => ['deal', 'ptype', 'title', 'location', 'price', 'beds', 'baths', 'sqft', 'features']
+  .filter((k) => b[k]).map((k) => `${k}: ${clean(b[k], 600)}`).join('; ');
+
+async function transcribe(env, audio) {
+  const base = env.OPENAI_BASE || 'https://api.openai.com';
+  for (const model of [env.TRANSCRIBE_MODEL || 'gpt-4o-mini-transcribe', 'whisper-1']) {
+    const fd = new FormData(); fd.append('file', audio, audio.name || 'voice.webm'); fd.append('model', model);
+    const r = await fetch(base + '/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_KEY}` }, body: fd });
+    if (r.ok) return clean((await r.json()).text, 3000);
+    console.log('transcribe error', model, r.status, (await r.text()).slice(0, 200));
+  }
+  return null;
+}
+const dayCounter = (env) => env.COUNTER.get(env.COUNTER.idFromName('day:' + now().slice(0, 10)));
+
+// The agent talks; we return the fields and a description. What was already typed is kept as context.
+async function voice(req, env, user) {
+  if (!env.OPENAI_KEY) return json({ error: 'Voice input is not switched on yet.', code: 'not_ready' }, 503);
+  const form = await req.formData().catch(() => null), audio = form?.get('audio');
+  if (!audio || typeof audio === 'string') return json({ error: 'No recording arrived. Try again.' }, 400);
+  if (audio.size > 3 * 1024 * 1024) return json({ error: 'That recording is too long. Keep it under a minute.' }, 400);
+  if (!/^(audio|video)\/(webm|mp4|mpeg|ogg|wav|x-m4a|m4a)/.test(audio.type || '')) return json({ error: 'This recording format is not supported.' }, 400);
+  if (!(await dayCounter(env).bump('voice:' + user.id, 20))) return json({ error: 'Voice input was used many times today. Type the details, or try tomorrow.' }, 429);
+  const text = await transcribe(env, audio);
+  if (!text || text.length < 8) return json({ error: 'We could not make out the words. Tap and talk again, a little closer to the phone.', code: 'unclear' }, 422);
+  let current = {}; try { current = JSON.parse(form.get('current') || '{}'); } catch { current = {}; }
+  const known = notesFrom(current);
+  try {
+    const j = await chatJson(env, [{ role: 'system', content: DRAFT_RULES },
+      { role: 'user', content: (known ? `Already entered: ${known}\n` : '') + `The agent said: ${text}` }]);
+    return json({ ok: true, transcript: text, fields: draftFields(j) });
+  } catch (e) { console.log('voice draft failed', String(e).slice(0, 200)); return json({ error: 'We heard you, but could not write the listing now. Try again in a minute.', code: 'engine' }, 502); }
+}
+async function describe(req, env, user) {
+  if (!env.OPENAI_KEY) return json({ error: 'The writer is not switched on yet.', code: 'not_ready' }, 503);
+  const b = await req.json().catch(() => ({})), notes = notesFrom(b);
+  if (notes.length < 10) return json({ error: 'Add a few details first.' }, 400);
+  if (!(await dayCounter(env).bump('describe:' + user.id, 30))) return json({ error: 'The writer was used many times today. Try tomorrow.' }, 429);
+  try {
+    const j = await chatJson(env, [{ role: 'system', content: DRAFT_RULES }, { role: 'user', content: `Notes: ${notes}` }]);
+    const d = clean(j.description, 3000);
+    if (!d) throw new Error('empty');
+    return json({ ok: true, description: d });
+  } catch (e) { console.log('describe failed', String(e).slice(0, 200)); return json({ error: 'Could not write it now. Try again in a minute.', code: 'engine' }, 502); }
+}
+
 // ---------- automatic photo order ----------
 // The order buyers expect in a listing: outside first, then living areas, kitchen, bedrooms, baths, the rest, outdoors last.
 const KINDS = ['exterior', 'living', 'kitchen', 'dining', 'bedroom', 'bathroom', 'office', 'hallway', 'laundry', 'garage', 'outdoor', 'view', 'other'];
@@ -269,6 +343,8 @@ async function api(req, env, url, path) {
     await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), user.id, email, clean(b.note, 300), now()).run();
     return json({ ok: true });
   }
+  if (path === 'voice' && method === 'POST') return voice(req, env, user);
+  if (path === 'describe' && method === 'POST') return describe(req, env, user);
   if (path === 'leads' && method === 'GET') {
     const r = await env.DB.prepare(`SELECT d.name, d.contact, d.message, d.created, l.title FROM leads d JOIN listings l ON l.id = d.listing_id
       WHERE d.user_id = ? ORDER BY d.created DESC LIMIT 50`).bind(user.id).all();
