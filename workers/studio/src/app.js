@@ -502,7 +502,7 @@ ${photos[0] ? `<meta property="og:image" content="https://realtycopilot.app${pho
 <style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,system-ui,sans-serif;color:#111114;background:#fff;line-height:1.45;font-size:17px;-webkit-font-smoothing:antialiased}
 .wrap{max-width:760px;margin:0 auto;padding:18px 16px 120px}a{color:#111114;text-underline-offset:3px}
 .draft{background:#f2f2f7;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#15803d;background:#f2f2f7;border-radius:999px;padding:4px 11px}.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#166534;background:#f2f2f7;border-radius:999px;padding:4px 11px}.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
 h1{font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:12px 0 4px}.loc{color:#636366;font-size:16px}.price{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:10px}.facts{color:#636366;font-size:16px;margin-top:2px}
 figure{margin:0}img{display:block;width:100%;height:auto;border-radius:16px;background:#f2f2f7}.hero{margin-top:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cell img{aspect-ratio:4/3;object-fit:cover;border-radius:12px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
