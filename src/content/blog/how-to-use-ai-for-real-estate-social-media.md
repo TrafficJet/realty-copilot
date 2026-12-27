@@ -34,7 +34,7 @@ The AI version has sensory details, emotional hooks, and a specific call to acti
 
 Review every caption for Fair Housing Act compliance before publishing. Never let AI-generated text reference school quality, neighborhood demographics, or anything that could be considered discriminatory. The AI doesn't understand housing law. Liability falls on you.
 
-**Tools to try (pricing as of 2026):** ChatGPT-4o Plus ($20/month), Jasper AI (starts at $49/month), or Copy.ai (free tier available). For more writing and workflow tools, check out our guide on [AI tools for real estate agents](/ai-tools-for-real-estate-agents).
+**Tools to try (pricing as of 2026):** ChatGPT-4o Plus ($20/month), Jasper AI (starts at $49/month), or Copy.ai (free tier available). For more writing and workflow tools, check out our guide on [AI tools for real estate agents](/blog/best-ai-for-real-estate-agent/).
 
 ## Step 2: Create Eye-Catching Visuals Without a Designer
 
@@ -63,7 +63,7 @@ Roughly 85% of social media video is watched without sound (Verizon Media & Publ
 
 Total: 5 platform-ready clips in under 30 minutes. One limitation to note: AI clip selection isn't perfect. Opus Clip sometimes highlights transitions or filler moments rather than the strongest visual features of a home. Budget a few extra minutes to review each clip and swap segments when needed.
 
-For deeper video strategies, read our guide on [how to make real estate Reels](/how-to-make-real-estate-reels).
+For deeper video strategies, read our guide on how to make real estate Reels.
 
 ## Step 4: Plan and Schedule Content with AI Tools
 
@@ -80,7 +80,7 @@ Set up recurring content pillars to make planning easier: "Market Monday," "New 
 
 **Agent example:** Denver agent Jake Rivera shared that after using AI scheduling through Later, he went from posting twice a week to daily. "My leads doubled in 90 days. The calendar prompt in ChatGPT saved me five hours a week." His approach—front-loading all content creation into one two-hour Sunday session—is a pattern agents who adopt these tools tend to gravitate toward naturally.
 
-**Tools (pricing as of 2026):** Buffer (free tier for 3 channels), Hootsuite (starts at $99/month), Later ($25/month for Starter), Metricool (free tier available). For a ready-to-use planning template, see our [real estate content calendar template](/real-estate-content-calendar-template).
+**Tools (pricing as of 2026):** Buffer (free tier for 3 channels), Hootsuite (starts at $99/month), Later ($25/month for Starter), Metricool (free tier available). For a ready-to-use planning template, see our real estate content calendar template.
 
 ## Step 5: Use AI to Generate and Nurture Leads from Social
 
@@ -100,7 +100,7 @@ For retargeting, Meta Advantage+ AI targeting (formerly known as Advantage+ audi
 
 One tradeoff: chatbot-driven DMs can feel impersonal if your scripts are too rigid. Agents who see the best results customize their ManyChat flows with conversational language and follow up personally within a few hours of the initial bot interaction.
 
-ManyChat's Pro plan starts at $15/month as of 2026—a small cost for 24/7 lead qualification. For a broader lead strategy, explore our [real estate lead generation strategies](/real-estate-lead-generation-strategies).
+ManyChat's Pro plan starts at $15/month as of 2026—a small cost for 24/7 lead qualification. For a broader lead strategy, explore our [real estate lead generation strategies](/blog/best-ai-for-real-estate-leads/).
 
 ## Step 6: Track Performance and Improve with AI Analytics
 
@@ -125,7 +125,7 @@ A limitation of this approach: ChatGPT analyzes the data you give it, but it can
 | ManyChat | DM chatbots, lead capture | $15/month (Pro) | Lead generation |
 | Buffer | Scheduling, simple analytics | Free–$36/month | Budget-friendly scheduling |
 
-**Recommended starter stack for solo agents (~$50/month):** ChatGPT Plus + Canva Pro + Later Starter. This covers writing, design, and scheduling. Add ManyChat when you're ready to automate lead capture. For CRM recommendations to pair with these tools, see our [best CRM for real estate agents](/best-crm-for-real-estate-agents).
+**Recommended starter stack for solo agents (~$50/month):** ChatGPT Plus + Canva Pro + Later Starter. This covers writing, design, and scheduling. Add ManyChat when you're ready to automate lead capture. For CRM recommendations to pair with these tools, see our [best CRM for real estate agents](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/).
 
 ## Common Mistakes to Avoid When Using AI for Real Estate Social
 
@@ -137,7 +137,7 @@ A limitation of this approach: ChatGPT analyzes the data you give it, but it can
 
 **Using AI images as property photos.** This creates disclosure and legal risks. If you use AI-generated visuals, label them clearly and keep them separate from actual listing photography.
 
-**Chasing every platform at once.** You don't need to be on Instagram, TikTok, Facebook Marketplace, LinkedIn, and YouTube simultaneously. Pick two or three platforms where your buyers and sellers actually spend time, and do those well. According to NAR's 2025 Member Profile, Facebook and Instagram remain the two most-used platforms among active agents, with TikTok growing fastest among agents under 40. For platform-specific strategies, read our [real estate Instagram marketing tips](/real-estate-instagram-marketing-tips).
+**Chasing every platform at once.** You don't need to be on Instagram, TikTok, Facebook Marketplace, LinkedIn, and YouTube simultaneously. Pick two or three platforms where your buyers and sellers actually spend time, and do those well. According to NAR's 2025 Member Profile, Facebook and Instagram remain the two most-used platforms among active agents, with TikTok growing fastest among agents under 40. For platform-specific strategies, read our real estate Instagram marketing tips.
 
 ---
 

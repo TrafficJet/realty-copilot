@@ -7,10 +7,13 @@ export async function getStaticPaths() {
 }
 const { post } = Astro.props;
 const { Content } = await post.render();
+// some posts start without a '# Title' line: give them a proper main heading
+const hasH1 = /^#\s+\S/m.test(post.body || '');
 ---
 <Base title={post.data.seoTitle || post.data.title} description={post.data.description} canonical={`https://realtycopilot.app/blog/${post.slug}/`}>
-  <article class="max-w-3xl mx-auto prose prose-green prose-lg">
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 py-8 prose prose-green prose-lg rc-article">
     <p class="text-sm text-gray-400 not-prose mb-4">{post.data.pubDate.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · By {post.data.author}</p>
+    {!hasH1 && <h1>{post.data.title}</h1>}
     <Content />
     <div class="not-prose mt-10 mb-4 bg-indigo-50 border border-indigo-200 rounded-xl p-5">
       <p class="font-bold text-gray-900">Put this into practice — free</p>
@@ -19,3 +22,27 @@ const { Content } = await post.render();
     </div>
   </article>
 </Base>
+
+<style is:global>
+  /* Article typography. The Tailwind typography plugin is not installed, so the prose classes did nothing. */
+  .rc-article { color: #1f2937; font-size: 1.0625rem; line-height: 1.75; overflow-wrap: break-word; }
+  .rc-article h1 { font-size: 2rem; line-height: 1.2; font-weight: 800; color: #111827; margin: 0 0 1.25rem; letter-spacing: -0.01em; }
+  .rc-article h2 { font-size: 1.5rem; line-height: 1.3; font-weight: 700; color: #111827; margin: 2.25rem 0 0.75rem; }
+  .rc-article h3 { font-size: 1.2rem; line-height: 1.4; font-weight: 700; color: #111827; margin: 1.75rem 0 0.5rem; }
+  .rc-article h4 { font-weight: 700; margin: 1.25rem 0 0.5rem; }
+  .rc-article p { margin: 0 0 1.15rem; }
+  .rc-article ul, .rc-article ol { margin: 0 0 1.15rem; padding-left: 1.4rem; }
+  .rc-article ul { list-style: disc; } .rc-article ol { list-style: decimal; }
+  .rc-article li { margin: 0.35rem 0; }
+  .rc-article a { color: #15803d; text-decoration: underline; text-underline-offset: 2px; }
+  .rc-article a:hover { color: #166534; }
+  .rc-article strong { font-weight: 700; color: #111827; }
+  .rc-article blockquote { border-left: 4px solid #bbf7d0; padding: 0.25rem 0 0.25rem 1rem; margin: 1.25rem 0; color: #4b5563; font-style: italic; }
+  .rc-article img { max-width: 100%; height: auto; border-radius: 0.75rem; margin: 1.25rem 0; }
+  .rc-article hr { margin: 2rem 0; border-color: #e5e7eb; }
+  .rc-article code { background: #f3f4f6; padding: 0.1rem 0.35rem; border-radius: 0.25rem; font-size: 0.9em; }
+  .rc-article table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.95rem; line-height: 1.5; }
+  .rc-article th, .rc-article td { border: 1px solid #e5e7eb; padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; min-width: 7rem; }
+  .rc-article th { background: #f9fafb; font-weight: 700; color: #111827; }
+  @media (min-width: 640px) { .rc-article h1 { font-size: 2.5rem; } .rc-article h2 { font-size: 1.75rem; } }
+</style>

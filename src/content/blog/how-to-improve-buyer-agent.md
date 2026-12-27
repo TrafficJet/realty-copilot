@@ -18,7 +18,7 @@ This guide covers the specific skills, tools, certifications, and habits that se
 
 ## Why Improving Your Buyer Agent Skills Matters in 2026
 
-The post-NAR settlement era changed how buyer's agents get paid—and how you explain your value. Since the 2024 settlement took effect, buyers in most states must sign a Buyer Representation Agreement before you can show them a single home. You can no longer assume the seller's side covers your compensation. You negotiate your fee upfront, every time. Read our full [NAR settlement explainer](/nar-settlement-explained) if you need a refresher.
+The post-NAR settlement era changed how buyer's agents get paid—and how you explain your value. Since the 2024 settlement took effect, buyers in most states must sign a Buyer Representation Agreement before you can show them a single home. You can no longer assume the seller's side covers your compensation. You negotiate your fee upfront, every time. Read our full NAR settlement explainer if you need a refresher.
 
 So your communication skills now carry more weight than ever. Discount brokerages and iBuyers keep taking market share. Buyers who don't understand your value will ask why they should pay you at all.
 
@@ -30,7 +30,7 @@ Your first meeting sets the tone for everything. Treat it like a structured cons
 
 Start with discovery questions that go beyond "How many bedrooms?" Ask about their timeline. Ask what's driving them to buy now. Ask about their budget ceiling versus their actual comfort zone, and their non-negotiables versus nice-to-haves. These questions help you filter listings more precisely and cut wasted showings.
 
-Then walk them through a visual buyer roadmap—a simple slide deck or printed guide showing every step from pre-approval to closing day. This is also the right moment to explain the [Buyer Representation Agreement](/buyer-representation-agreement-guide) in plain language: what you do, how you're compensated, and what happens if the relationship doesn't work out.
+Then walk them through a visual buyer roadmap—a simple slide deck or printed guide showing every step from pre-approval to closing day. This is also the right moment to explain the Buyer Representation Agreement in plain language: what you do, how you're compensated, and what happens if the relationship doesn't work out.
 
 **Real-world example:** Agent Maria Torres in Austin, TX, added a 15-minute structured consultation to her process in early 2025. She included a slide showing her average negotiated savings per transaction ($14,200 below list price). Within six months, her conversion rate from consultation to signed agreement jumped from 40% to 72%.
 
@@ -40,7 +40,7 @@ Agents using a visual slide deck during buyer meetings convert at significantly 
 
 Buyers hire you because you know things Zillow and Realtor.com can't show them. So study your target zip codes like a final exam—every week, not once a quarter.
 
-Review active, pending, and sold listings in your core areas. Track median days on market, list-to-sale price ratios, and current inventory levels by neighborhood. These data points fuel your Comparative Market Analysis (CMA)—the written comparison of recently sold, active, and pending properties used to estimate a home's fair market value. See our [CMA guide](/comparative-market-analysis-guide) for a step-by-step breakdown.
+Review active, pending, and sold listings in your core areas. Track median days on market, list-to-sale price ratios, and current inventory levels by neighborhood. These data points fuel your Comparative Market Analysis (CMA)—the written comparison of recently sold, active, and pending properties used to estimate a home's fair market value. See our CMA guide for a step-by-step breakdown.
 
 Build relationships with listing agents in your area. A quick phone call about a coming-soon property can get your buyer a head start before it hits the Multiple Listing Service (MLS), which is the centralized database where brokers share property listings. Attend open houses even when you have no active buyer. It's field research. It keeps you sharp and visible.
 
@@ -50,11 +50,11 @@ Also subscribe to local city council and zoning board updates. A proposed rezoni
 
 Strong negotiation is the single most valuable skill you can build as a buyer's agent. Start by studying the BATNA framework—Best Alternative to a Negotiated Agreement, a concept from the Harvard Negotiation Project. Before writing any offer, know your buyer's walkaway point and what happens if this deal falls through. That clarity gives you confidence at the table.
 
-Learn to write clean, compelling offers that stand out beyond price alone. Use escalation clauses, appraisal gap coverage, and flexible closing dates strategically—not as gimmicks, but as direct solutions to what the seller actually needs. Our guide on [how to write a winning offer](/how-to-write-a-winning-offer) covers this in detail.
+Learn to write clean, compelling offers that stand out beyond price alone. Use escalation clauses, appraisal gap coverage, and flexible closing dates strategically—not as gimmicks, but as direct solutions to what the seller actually needs. Our guide on how to write a winning offer covers this in detail.
 
 Practice objection handling for common scenarios: seller counteroffers, multiple-offer situations, inspection repair negotiations. Role-play these conversations with a colleague or coach until your responses feel natural, not scripted.
 
-Consider earning the Accredited Buyer's Representative (ABR) designation from NAR, which includes dedicated negotiation coursework. You can also explore third-party programs focused on real estate [negotiation tactics](/real-estate-negotiation-tips).
+Consider earning the Accredited Buyer's Representative (ABR) designation from NAR, which includes dedicated negotiation coursework. You can also explore third-party programs focused on real estate [negotiation tactics](/blog/ai-tools-for-real-estate-negotiation/).
 
 **Before/after example:** On a $425,000 listing in suburban Denver, a weak offer came in at list price with a 45-day close, no escalation clause, and a long inspection contingency. A stronger competing offer came in at $420,000 with an escalation clause to $432,000, a 30-day close matching the seller's timeline, and $5,000 in appraisal gap coverage. The seller accepted the second offer despite its lower starting price—because it solved their actual problems.
 
@@ -64,7 +64,7 @@ Document your win rate over time. If you can tell a prospective buyer, "I've won
 
 ## Use Technology to Be Faster and More Responsive—Not to Replace Your Judgment
 
-Technology won't replace a great buyer's agent. But it will make you faster, more responsive, and better informed. Start with an AI-powered CRM (Customer Relationship Management system) to track every buyer's preferences, communication history, and follow-up schedule. Tools like Follow Up Boss and kvCORE are popular choices as of 2026—see our [best CRM for real estate agents](/best-crm-for-real-estate-agents) roundup for pricing and feature comparisons.
+Technology won't replace a great buyer's agent. But it will make you faster, more responsive, and better informed. Start with an AI-powered CRM (Customer Relationship Management system) to track every buyer's preferences, communication history, and follow-up schedule. Tools like Follow Up Boss and kvCORE are popular choices as of 2026—see our [best CRM for real estate agents](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/) roundup for pricing and feature comparisons.
 
 Set up automated MLS alerts tailored to each buyer's exact criteria. But don't stop at bedrooms and price range. Newer AI home search platforms now match buyers by lifestyle data—commute time, walkability scores, school ratings, proximity to specific amenities.
 
@@ -86,13 +86,13 @@ After closing, run a follow-up sequence at 30, 90, and 365 days:
 - **90-day touchpoint** is a strong time to ask for a Google or Zillow review.
 - **One-year anniversary** is when you send a home value update and your referral ask: "Who do you know that's thinking about buying this year?"
 
-Track the referral source for every lead you receive. Over time, you'll see which past clients, lender partners, and community connections drive the most business. Double down on those. See our [referral strategy guide](/how-to-get-more-real-estate-referrals) for scripts and templates you can use right away.
+Track the referral source for every lead you receive. Over time, you'll see which past clients, lender partners, and community connections drive the most business. Double down on those. See our referral strategy guide for scripts and templates you can use right away.
 
 **Real-world example:** Agent Derek Nguyen in Charlotte, NC, ran a 30-90-365 follow-up system starting in 2025. At the one-year mark, he sent a branded "home anniversary" gift box with local coffee roaster beans and a handwritten note. His referral rate went from 22% to 41% of total closed transactions within one year (as reported by Nguyen's brokerage, 2026).
 
 ## Get the Right Certifications and Training—But Be Strategic About It
 
-Earning the Accredited Buyer's Representative (ABR) designation from NAR gives you structured training in buyer psychology, negotiation, and representation agreements. It also signals credibility. When a buyer compares two agents and one holds an ABR, that credential often tips the decision. Read our full [ABR designation review](/abr-designation-review) for cost, time commitment, and ROI data.
+Earning the Accredited Buyer's Representative (ABR) designation from NAR gives you structured training in buyer psychology, negotiation, and representation agreements. It also signals credibility. When a buyer compares two agents and one holds an ABR, that credential often tips the decision. Read our full ABR designation review for cost, time commitment, and ROI data.
 
 Take Fair Housing Act refresher training annually. This isn't just an ethical obligation—it's liability protection. The Consumer Financial Protection Bureau (CFPB) and state regulators keep increasing scrutiny on fair lending and housing practices. Staying current protects you and your clients.
 

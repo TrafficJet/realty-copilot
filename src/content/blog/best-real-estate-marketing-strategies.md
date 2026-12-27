@@ -28,7 +28,7 @@ Stop trying to market yourself to an entire metro area. Pick one neighborhood or
 
 Create a "neighborhood insider" content series. Spotlight local businesses. Break down school ratings. Share commute data. This kind of content earns trust because it proves you actually know the area, not just the MLS numbers. Specificity beats scale. The same principle that works for local merchants works for agents. Use a consistent headshot, color palette, and tagline across every platform to build visual recall.
 
-Your Google Business Profile (GBP) — the free listing that appears in Google Maps and the local 3-pack of search results — needs full optimization. Add photos weekly. Respond to every review within 48 hours. Post updates with neighborhood-specific keywords. For a deeper dive, check out our [real estate website SEO guide](/real-estate-website-seo-guide).
+Your Google Business Profile (GBP) — the free listing that appears in Google Maps and the local 3-pack of search results — needs full optimization. Add photos weekly. Respond to every review within 48 hours. Post updates with neighborhood-specific keywords. For a deeper dive, check out our real estate website SEO guide.
 
 **Real-world example:** Austin-based agent Rachel Correa started publishing weekly hyperlocal market updates for the 78745 zip code in mid-2025. Within six months, her referral calls tripled. She went from 12 to 34 closed transactions over 12 months — largely because homeowners in that zip code saw her as *the* local expert (Source: HubSpot Real Estate Marketing Report, 2026).
 
@@ -44,7 +44,7 @@ Always use auto-captions. According to HubSpot's 2026 Video Marketing Report, ro
 
 **One caveat:** AI-generated video footage can look off or inaccurate if you don't review every frame. Always verify that generated clips match the actual property and neighborhood. Buyers notice when the landscaping in your video doesn't match reality.
 
-For more tactical advice, visit our guide on [real estate video marketing tips](/real-estate-video-marketing-tips).
+For more tactical advice, visit our guide on real estate video marketing tips.
 
 ## AI-Powered Lead Generation and CRM Automation
 
@@ -52,7 +52,7 @@ A CRM — customer relationship management software — is the central database 
 
 Set up behavioral triggers inside your CRM. If a contact views the same listing three or more times, your system can send an automated personal video message — not a generic template. ChatGPT can help you draft these messages in bulk, but you must personalize the output. Generic drip emails still get ignored or flagged as spam.
 
-AI-generated ad copy for Meta Ads and Google Ads cuts your time-to-launch from hours to minutes. Chatbots on your listing pages qualify buyers around the clock and book showings directly into your calendar. For CRM comparisons, read our [real estate CRM software reviews](/real-estate-crm-software-reviews).
+AI-generated ad copy for Meta Ads and Google Ads cuts your time-to-launch from hours to minutes. Chatbots on your listing pages qualify buyers around the clock and book showings directly into your calendar. For CRM comparisons, read our [real estate CRM software reviews](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/).
 
 **Real-world example:** Denver broker Mike Haines integrated Follow Up Boss with AI-driven behavioral triggers in Q1 2026. His team's lead-to-appointment conversion rate jumped from 8% to 19% within 90 days because they reached hot leads within minutes instead of hours (Source: Follow Up Boss Case Studies, 2026).
 
@@ -62,7 +62,7 @@ AI-generated ad copy for Meta Ads and Google Ads cuts your time-to-launch from h
 
 Google Local Services Ads (LSAs) appear above standard paid search results and include a "Google Screened" trust badge. For real estate agents, this badge signals that Google has verified your license and background — a credibility boost that portal ads can't replicate.
 
-Cost-per-lead via LSAs averages $20–$80 in most US markets, compared to $150 or more for Zillow Premier Agent leads (Source: National Association of Realtors, 2026). That difference adds up fast, especially on a limited budget. Our full breakdown lives in the [Google Local Services Ads for real estate guide](/google-local-services-ads-real-estate).
+Cost-per-lead via LSAs averages $20–$80 in most US markets, compared to $150 or more for Zillow Premier Agent leads (Source: National Association of Realtors, 2026). That difference adds up fast, especially on a limited budget. Our full breakdown lives in the Google Local Services Ads for real estate guide.
 
 On the organic side, long-tail blog content — keyword phrases of four or more words, like "best neighborhoods in [city] for families" — drives consistent traffic for months after you publish. Optimize every listing page with schema markup so Google displays price, beds, and baths directly in search results. Internal linking between your neighborhood guides, buyer guides, and active listing pages builds domain authority over time and keeps visitors on your site longer.
 
@@ -78,7 +78,7 @@ Monthly market report emails that contain real local data — median sale prices
 
 Include one clear CTA per email. Resist the urge to pack in five different links. For cold leads who haven't engaged in 90+ days, run a three-email re-engagement sequence over two weeks, then offer a hard unsubscribe. Cleaning your list this way protects your sender reputation and keeps deliverability high.
 
-Tools like Mailchimp, ActiveCampaign, and kvCORE integrate with most real estate CRMs. Grab templates from our [real estate email marketing templates library](/real-estate-email-marketing-templates).
+Tools like Mailchimp, ActiveCampaign, and kvCORE integrate with most real estate CRMs. Grab templates from our real estate email marketing templates library.
 
 **From the field:** Agents who send segmented emails often see double the click-through rate of those sending a single monthly blast. But segmentation requires discipline. You need clean CRM tags and a weekly habit of categorizing new contacts. Without that upkeep, segmentation breaks down within a few months.
 
@@ -90,7 +90,7 @@ Twilight photography — warm, glowing exterior shots taken at dusk — adds per
 
 Professionally designed digital brochures using Canva Pro or Designrr raise perceived agent quality and give sellers something tangible to share with friends. Single-property websites with custom domains like 123MainSt.com rank for address-specific Google searches and impress sellers during listing presentations.
 
-**Cost reality check:** Offering Matterport, drone, twilight photography, and a single-property website on every listing can cost $500–$1,200 per listing. On higher-priced homes, that investment is easily justified. On lower-priced listings, consider tiering your visual marketing package based on expected commission. For more on winning listings, see our guide on [how to get real estate listings](/how-to-get-real-estate-listings).
+**Cost reality check:** Offering Matterport, drone, twilight photography, and a single-property website on every listing can cost $500–$1,200 per listing. On higher-priced homes, that investment is easily justified. On lower-priced listings, consider tiering your visual marketing package based on expected commission. For more on winning listings, see our guide on how to get real estate listings.
 
 ## Referral and Sphere-of-Influence Marketing
 
@@ -102,7 +102,7 @@ Partner with mortgage brokers, home inspectors, and contractors for mutual refer
 
 **In practice:** The agents who get the most mileage from referral programs are the ones who systematize them. Block 30 minutes every Friday to send personalized check-in texts or video messages to five past clients. That's 250+ touchpoints per year with zero ad spend.
 
-For broader lead-generation tactics, visit our [real estate lead generation ideas page](/real-estate-lead-generation-ideas).
+For broader lead-generation tactics, visit our real estate lead generation ideas page.
 
 ## Paid Social and Retargeting Campaigns
 

@@ -34,7 +34,7 @@ We scored each tool across six criteria: ease of use, MLS and IDX integration (I
 
 Every tool on this list was either tested directly or reviewed in collaboration with working buyer agents — not just software demo videos. We also noted which tools are purpose-built for buyer agents versus general real estate platforms that happen to include AI features.
 
-For deeper CRM comparisons, check out our [best CRM for real estate agents](/best-crm-for-real-estate-agents) guide.
+For deeper CRM comparisons, check out our [best CRM for real estate agents](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/) guide.
 
 ---
 
@@ -83,7 +83,7 @@ Lofty combines a full CRM, IDX website, and AI-powered lead scoring into a singl
 
 A buyer agent in Denver reported that Lofty's predictive lead scoring helped her focus on just 15% of her database — which generated 60% of her closings in the first half of 2026 (Source: Inman, 2026). That kind of focused prioritization is where AI-powered CRMs typically deliver the clearest ROI.
 
-**Best for:** Buyer agents who want one platform handling their [IDX website](/best-idx-websites-for-realtors), CRM, and AI automation together.
+**Best for:** Buyer agents who want one platform handling their IDX website, CRM, and AI automation together.
 
 ---
 
@@ -97,13 +97,13 @@ If your team already runs on Follow Up Boss (FUB), the AI add-on makes your exis
 
 **Cons:** The AI features are less capable than dedicated platforms like Structurely. Call summaries occasionally miss context. Predictive scoring isn't as refined as Lofty's. Agents who don't already use FUB would be better served by a purpose-built option.
 
-**Best for:** Teams already invested in the Follow Up Boss ecosystem who want incremental AI improvements. See our [real estate AI tools roundup](/real-estate-ai-tools) for more integration-friendly options.
+**Best for:** Teams already invested in the Follow Up Boss ecosystem who want incremental AI improvements. See our real estate AI tools roundup for more integration-friendly options.
 
 ---
 
 ## 4. ChatGPT Custom GPT – Best Budget Option for Solo Agents
 
-You don't need a $500/month platform to start using AI. In 2026, thousands of buyer agents use ChatGPT Plus ($20/mo as of June 2026) to draft offer letters, prepare [buyer consultation presentations](/buyer-agent-commission-guide-2026), generate neighborhood comparison summaries, and write listing descriptions for social media.
+You don't need a $500/month platform to start using AI. In 2026, thousands of buyer agents use ChatGPT Plus ($20/mo as of June 2026) to draft offer letters, prepare [buyer consultation presentations](/blog/nar-settlement-impact-buyer-agent-fees/), generate neighborhood comparison summaries, and write listing descriptions for social media.
 
 The real power comes from building a Custom GPT trained on your scripts, market data, and frequently asked buyer questions. Upload your buyer rep agreement template and have ChatGPT explain clauses in plain English during consults.
 
@@ -111,7 +111,7 @@ The real power comes from building a Custom GPT trained on your scripts, market 
 
 **Cons:** No MLS integration. No automated lead follow-up. Output quality depends entirely on your prompting skills. You're the engine — ChatGPT is just the fuel. Agents who aren't comfortable with prompt engineering may spend more time tweaking outputs than they save.
 
-**Best for:** Solo agents on a tight budget who are comfortable with technology and want an AI writing assistant rather than an automated lead machine. Pair it with our guide on [how to write an offer letter](/how-to-write-an-offer-letter) for best results.
+**Best for:** Solo agents on a tight budget who are comfortable with technology and want an AI writing assistant rather than an automated lead machine. Pair it with our guide on how to write an offer letter for best results.
 
 ---
 
@@ -121,7 +121,7 @@ Sierra Interactive pairs one of the strongest IDX website builders in real estat
 
 **Pricing:** Plans start at $500+/mo, depending on market and feature set, as of 2026 (Source: Sierra Interactive, 2026).
 
-**Pros:** The IDX search experience rivals Redfin and Zillow in usability. The SEO tools help you [generate buyer leads](/how-to-generate-buyer-leads) organically. The reporting dashboard shows clear ROI metrics.
+**Pros:** The IDX search experience rivals Redfin and Zillow in usability. The SEO tools help you generate buyer leads organically. The reporting dashboard shows clear ROI metrics.
 
 **Cons:** The price puts it out of reach for part-time agents. The platform offers more than most solo practitioners need. Agents who rely primarily on referrals rather than online leads may not see enough return to justify the cost.
 
@@ -189,4 +189,4 @@ Prices range from $20/month for ChatGPT Plus to $500+/month for full platforms l
 Yes, but disclosures matter. Several states now require agents to disclose when AI is used in client-facing communications. Check your state's real estate commission guidelines before automating outreach — especially for text messages, which also fall under TCPA (Telephone Consumer Protection Act) regulations. When in doubt, consult a real estate attorney familiar with your state's rules.
 
 ### What AI tool is best for nurturing long-term buyer leads?
-Homebot and Lofty both excel at long-term nurture. Homebot sends personalized market and affordability reports that keep prospective buyers engaged for months before they're ready to write an offer. For a broader look at keeping leads warm, visit our [how to generate buyer leads](/how-to-generate-buyer-leads) guide.
+Homebot and Lofty both excel at long-term nurture. Homebot sends personalized market and affordability reports that keep prospective buyers engaged for months before they're ready to write an offer. For a broader look at keeping leads warm, visit our how to generate buyer leads guide.

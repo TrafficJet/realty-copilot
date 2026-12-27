@@ -59,7 +59,7 @@ Fair Housing Act compliance is non-negotiable. AI screening tools must be regula
 
 **Real-world example:** A Texas-based independent landlord managing 50 single-family rentals switched from manual screening to TurboTenant's AI screening in early 2025. Screening time per applicant dropped from an average of 2 hours to under 10 minutes. The landlord also caught two fraudulent applications in the first quarter that would have previously slipped through (Source: TurboTenant case study, 2025).
 
-For more detail, check out our [tenant screening checklist](/tenant-screening-checklist) and [Fair Housing Act compliance guide](/fair-housing-act-compliance-guide).
+For more detail, check out our tenant screening checklist and Fair Housing Act compliance guide.
 
 ## Automated Rent Collection and Late Payment Prediction
 
@@ -73,7 +73,7 @@ One limitation worth knowing: predictive models perform best with at least 6–1
 
 **Real-world example:** A Chicago property manager with 120 units reported a 34% reduction in late payments within six months of implementing AppFolio's AI-driven reminder and prediction system. The predictive flags let the team start payment plan conversations before tenants fell behind (Source: AppFolio, 2025).
 
-Learn more about rent tracking in our guide to [landlord accounting software](/landlord-accounting-software).
+Learn more about rent tracking in our guide to landlord accounting software.
 
 ## AI-Powered Maintenance Management Catches Problems Before They Escalate
 
@@ -85,7 +85,7 @@ AI dispatching automatically routes work orders to the best-fit vendor based on 
 
 The ROI is concrete. Catching a minor leak early might cost $150–$300 to fix. Left undetected, that same leak leads to water damage and mold remediation costing $5,000–$15,000 (Source: National Apartment Association, 2025). Predictive maintenance typically pays for itself quickly, especially across larger portfolios. That said, the upfront cost of IoT sensors — typically $50–$200 per device — adds up for properties without existing smart infrastructure.
 
-For implementation details, visit our [predictive maintenance in real estate](/predictive-maintenance-real-estate) guide.
+For implementation details, visit our predictive maintenance in real estate guide.
 
 ## AI Leasing Assistants Shrink Vacancy Periods by 15–30%
 
@@ -99,7 +99,7 @@ Properties using AI leasing tools report vacancy periods shrinking by 15–30% c
 
 **Real-world example:** A Denver-based property manager used Knock CRM's AI leasing assistant plus dynamic rent pricing and reduced portfolio vacancy from 8% to 3.2% over 12 months. The manager credited 24/7 tour scheduling as the single biggest factor.
 
-Related reading: [how to reduce vacancy rates](/how-to-reduce-vacancy-rates) and [dynamic rent pricing strategy](/dynamic-rent-pricing-strategy).
+Related reading: how to reduce vacancy rates and dynamic rent pricing strategy.
 
 ## How to Choose the Right AI Tool for Your Portfolio
 
@@ -111,7 +111,7 @@ Ask vendors directly about data security and SOC 2 compliance (a third-party aud
 
 Watch for hidden costs: per-unit fees that scale faster than expected, onboarding charges, staff training fees, and API access costs for custom integrations. Choose platforms that offer a free trial rather than demo-only access whenever possible. Hands-on testing reveals usability problems that a polished sales demo never will.
 
-Browse our full comparison of [best property management software](/best-property-management-software) for side-by-side feature breakdowns.
+Browse our full comparison of best property management software for side-by-side feature breakdowns.
 
 ## Risks and Limitations of AI in Property Management
 

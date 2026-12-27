@@ -224,4 +224,4 @@ Often, yes. Many listing agreements include a reduced commission clause — some
 
 ---
 
-*Related reading: [How to Choose a Real Estate Agent](/how-to-choose-a-real-estate-agent) | [NAR Commission Settlement Explained](/nar-commission-settlement-explained) | [Buyer-Agent Agreement Guide](/buyer-agent-agreement-guide) | [Closing Costs Explained](/closing-costs-explained) | [Flat-Fee MLS Listing Services](/flat-fee-mls-listing-services) | [How to Sell Your Home Without an Agent](/how-to-sell-your-home-without-an-agent) | [Home Selling Checklist](/home-selling-checklist)*
+*Related reading: How to Choose a Real Estate Agent | NAR Commission Settlement Explained | Buyer-Agent Agreement Guide | Closing Costs Explained | Flat-Fee MLS Listing Services | How to Sell Your Home Without an Agent | Home Selling Checklist*

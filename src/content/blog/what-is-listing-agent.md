@@ -20,7 +20,7 @@ A listing agent is a licensed real estate professional who represents the home s
 
 Your listing agent owes you a **fiduciary duty**. That means they are legally required to act in your best interest. Honest pricing advice, full disclosure of all offers, loyal negotiation on your behalf — all of this is part of that obligation.
 
-This is a critical distinction from a [buyer's agent](/what-is-a-buyers-agent), who represents the person purchasing a home, and from a [dual agent](/dual-agency-risks), who represents both sides of the same transaction. A listing agent's loyalty belongs exclusively to you, the seller.
+This is a critical distinction from a buyer's agent, who represents the person purchasing a home, and from a dual agent, who represents both sides of the same transaction. A listing agent's loyalty belongs exclusively to you, the seller.
 
 ## What Does a Listing Agent Do?
 
@@ -28,7 +28,7 @@ A listing agent handles far more than sticking a sign in your yard. Their work s
 
 ### Setting the Right Price
 
-Your agent starts with a **comparative market analysis (CMA)** — a detailed report comparing your home to similar recently sold properties in your area. The CMA looks at square footage, lot size, condition, upgrades, and neighborhood trends. From there, your agent recommends a competitive list price. You can [read more about how CMAs work here](/comparative-market-analysis-guide).
+Your agent starts with a **comparative market analysis (CMA)** — a detailed report comparing your home to similar recently sold properties in your area. The CMA looks at square footage, lot size, condition, upgrades, and neighborhood trends. From there, your agent recommends a competitive list price. You can read more about how CMAs work here.
 
 Experienced listing agents often say the CMA is the single most important thing they deliver. Pricing a home even 3–5% too high can seriously increase days on market. According to Zillow Research (2024), that kind of "stale" perception directly correlates with lower final sale prices.
 
@@ -57,7 +57,7 @@ Once offers come in, your agent reviews every detail — price, contingencies, f
 
 ## Listing Agent vs. Buyer's Agent: Key Differences
 
-These two roles sit on opposite sides of the same transaction. A listing agent works for the seller. A [buyer's agent](/what-is-a-buyers-agent) works for the buyer. Each owes **fiduciary duty** only to their own client.
+These two roles sit on opposite sides of the same transaction. A listing agent works for the seller. A buyer's agent works for the buyer. Each owes **fiduciary duty** only to their own client.
 
 | | Listing Agent | Buyer's Agent |
 |---|---|---|
@@ -68,7 +68,7 @@ These two roles sit on opposite sides of the same transaction. A listing agent w
 
 In a **dual agency** scenario, one agent represents both sides. This is legal in most states but carries real risk — that agent cannot fully advocate for either party. According to the National Association of Realtors (2025), several states including Alaska, Colorado, Florida, Kansas, Maryland, Texas, Vermont, and Wyoming prohibit or significantly restrict dual agency. Many sellers and buyers in states where it is legal simply choose to avoid it.
 
-Following the landmark **2024 NAR settlement** — formally known as the *Sitzer/Burnett* settlement — sellers are no longer required to offer buyer-agent compensation through the MLS. In 2026, your [listing agreement](/how-to-read-a-listing-agreement) covers only your agent's commission. The buyer negotiates their agent's fee separately. This has reshaped how commissions work across the industry (Source: National Association of Realtors, 2025).
+Following the landmark **2024 NAR settlement** — formally known as the *Sitzer/Burnett* settlement — sellers are no longer required to offer buyer-agent compensation through the MLS. In 2026, your listing agreement covers only your agent's commission. The buyer negotiates their agent's fee separately. This has reshaped how commissions work across the industry (Source: National Association of Realtors, 2025).
 
 ## How Listing Agents Get Paid
 
@@ -85,7 +85,7 @@ Typical listing-side commission in 2026 falls between **1% and 3%** of the sale 
 | 2.5% | $10,000 |
 | 3% | $12,000 |
 
-Before the 2024 NAR settlement, sellers typically paid a combined 5–6% commission covering both agents. Now the buyer-agent fee is negotiated separately. Your listing agent's rate appears as a standalone line item in your [listing agreement](/how-to-read-a-listing-agreement).
+Before the 2024 NAR settlement, sellers typically paid a combined 5–6% commission covering both agents. Now the buyer-agent fee is negotiated separately. Your listing agent's rate appears as a standalone line item in your listing agreement.
 
 One thing to understand: a lower commission rate does not automatically mean you save money. A seller who hires a 1% flat-fee agent but gets thin marketing support may net less overall than a seller who pays 2.5% to an agent who generates a bidding war. Total net proceeds — sale price minus all costs — is the number that matters.
 
@@ -93,7 +93,7 @@ One thing to understand: a lower commission rate does not automatically mean you
 
 Some companies offer **flat-fee MLS listing** services for as little as $300–$500 (as of 2026). These get your home on the MLS but typically do not include full-service marketing, showing coordination, or negotiation support. Discount listing agents charge 1% or less but may offer fewer services than full-commission agents.
 
-The tradeoff is real. Flat-fee sellers handle their own showings, field buyer inquiries, and manage contract negotiations without professional help. For straightforward sales in hot markets, this can work. For complex transactions — short sales, estates, homes with title issues — the savings often are not worth the risk. Learn more about [how commissions work here](/real-estate-commission-explained).
+The tradeoff is real. Flat-fee sellers handle their own showings, field buyer inquiries, and manage contract negotiations without professional help. For straightforward sales in hot markets, this can work. For complex transactions — short sales, estates, homes with title issues — the savings often are not worth the risk. Learn more about [how commissions work here](/blog/what-is-real-estate-commission/).
 
 ## Do You Really Need a Listing Agent?
 
@@ -101,9 +101,9 @@ You can sell your home yourself through **FSBO (For Sale By Owner)**, but the da
 
 That gap comes with a caveat. FSBO sales disproportionately include transactions between family members or acquaintances, which tend to close at lower prices regardless of agent involvement. The true gap for arms-length transactions is probably smaller. But most industry analyses still show a meaningful difference.
 
-FSBO works best when you are selling to someone you already know, the local market is extremely hot with limited inventory, or the transaction is simple with no contingencies. A listing agent adds the most value in complex situations: [inherited properties](/how-to-sell-your-home), homes that need heavy negotiation, multiple-offer scenarios, or slower markets where professional marketing is the difference between attracting buyers and sitting unsold.
+FSBO works best when you are selling to someone you already know, the local market is extremely hot with limited inventory, or the transaction is simple with no contingencies. A listing agent adds the most value in complex situations: inherited properties, homes that need heavy negotiation, multiple-offer scenarios, or slower markets where professional marketing is the difference between attracting buyers and sitting unsold.
 
-If you want MLS exposure without full representation, a [flat-fee MLS service](/fsbo-vs-real-estate-agent) is a middle ground. Just know that showings, negotiations, and paperwork are yours to handle.
+If you want MLS exposure without full representation, a flat-fee MLS service is a middle ground. Just know that showings, negotiations, and paperwork are yours to handle.
 
 ## How to Choose the Right Listing Agent
 
@@ -111,7 +111,7 @@ Picking the right listing agent is one of the most consequential decisions in yo
 
 ### Interview at Least Three Agents
 
-Do not hire the first agent who sends you a postcard. Sit down with at least three candidates and ask each one the same questions so you can compare them fairly. Read more about the [full interview process here](/how-to-choose-a-real-estate-agent).
+Do not hire the first agent who sends you a postcard. Sit down with at least three candidates and ask each one the same questions so you can compare them fairly. Read more about the full interview process here.
 
 Sellers who interview multiple agents are often surprised by how different each agent's pricing recommendation and marketing plan are for the exact same home. That variation alone makes the comparison worth it.
 
@@ -160,7 +160,7 @@ Before signing, confirm these key terms:
 - ✅ **Expiration date** — when the agreement automatically ends
 - ✅ **Dispute resolution** — mediation vs. arbitration
 
-Get a detailed breakdown of each clause in our [listing agreement guide](/how-to-read-a-listing-agreement).
+Get a detailed breakdown of each clause in our listing agreement guide.
 
 ## Tips to Get the Most from Your Listing Agent
 
@@ -184,7 +184,7 @@ Listing agent commissions typically range from **1% to 3%** of the sale price in
 
 ### Can a listing agent represent both the buyer and the seller?
 
-Yes, this is called **dual agency**. It is legal in most states but carries real risks — one agent cannot fully advocate for either side. States including Colorado, Florida, Kansas, and several others prohibit or heavily restrict the practice. Where it is permitted, both parties must typically provide written consent. Many sellers and buyers prefer to avoid it — [learn more about dual agency risks here](/dual-agency-risks).
+Yes, this is called **dual agency**. It is legal in most states but carries real risks — one agent cannot fully advocate for either side. States including Colorado, Florida, Kansas, and several others prohibit or heavily restrict the practice. Where it is permitted, both parties must typically provide written consent. Many sellers and buyers prefer to avoid it — learn more about dual agency risks here.
 
 ### What should I ask a listing agent before hiring them?
 

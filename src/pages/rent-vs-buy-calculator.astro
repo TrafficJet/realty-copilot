@@ -333,7 +333,8 @@ const structuredData = {
 
         const equity = currentHomeValue - loanBalance;
         const netBuyCost = cumulBuyCost - equity;
-        const netRentCost = cumulRentCost + rentInvestmentValue - (downPayment + closingCosts);
+        // renter keeps the down payment + closing costs invested: the gains REDUCE the net cost of renting
+        const netRentCost = cumulRentCost - (rentInvestmentValue - (downPayment + closingCosts));
 
         if (breakEven === null && netBuyCost <= netRentCost) {
           breakEven = yr;

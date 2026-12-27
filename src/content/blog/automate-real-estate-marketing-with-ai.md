@@ -56,7 +56,7 @@ Choosing the right tools matters more than choosing the most tools. Agents who s
 
 **A note on pricing:** SaaS tools update pricing frequently. Verify current rates on each vendor's website before committing, especially for team and brokerage tiers where per-seat costs add up quickly.
 
-For a deeper comparison, check out our guide on the [best CRM for real estate agents](/best-crm-for-real-estate-agents).
+For a deeper comparison, check out our guide on the [best CRM for real estate agents](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/).
 
 ## How to Automate Listing Descriptions and Property Content Without Sacrificing Quality
 
@@ -74,7 +74,7 @@ Writing listing descriptions is one of the fastest tasks to hand off to AI. But 
 
 **What AI listing descriptions won't do well:** AI struggles with subjective sensory details. It can't describe how the afternoon light hits the kitchen island or how quiet the cul-de-sac feels at 7 AM. Agents who add one or two personal observations from their showing consistently produce descriptions that outperform pure AI output.
 
-Most agents report going from 45 minutes per listing description down to under 5 minutes with this workflow (Jasper AI Real Estate Report, 2025). For more writing tips, see our [how to write listing descriptions](/how-to-write-listing-descriptions) guide.
+Most agents report going from 45 minutes per listing description down to under 5 minutes with this workflow (Jasper AI Real Estate Report, 2025). For more writing tips, see our [how to write listing descriptions](/blog/how-to-write-mls-listing-description-ai/) guide.
 
 ## Automate Lead Nurture with AI Email and SMS Campaigns That Actually Convert
 
@@ -99,7 +99,7 @@ A solo agent in Phoenix implemented this exact sequence in Follow Up Boss and co
 
 **The limitation to watch for:** Automated sequences feel impersonal when every message reads like a template. Agents who see the best results customize at least one touchpoint per sequence with a brief personal note — even a 15-second selfie video saying the lead's name and referencing their property interest.
 
-Explore more strategies in our [real estate email marketing guide](/real-estate-email-marketing-guide).
+Explore more strategies in our real estate email marketing guide.
 
 ## AI-Powered Social Media Automation for Real Estate: Post Consistently Without Sounding Like a Bot
 
@@ -120,7 +120,7 @@ This cadence is ambitious. If you're a solo agent, start with Instagram and one 
 
 **A critical warning:** Don't fully automate your engagement. Scheduling posts is fine. But responding to comments and DMs still requires a real human. Leads who comment on your Just Listed post expect a personal response, not a bot reply. Use AI for content creation and scheduling. Show up personally for conversations. Agents who automate replies often find their engagement rates drop within weeks as followers recognize the pattern.
 
-For platform-specific tactics, read our [real estate social media marketing](/real-estate-social-media-marketing) guide.
+For platform-specific tactics, read our real estate social media marketing guide.
 
 ## Automating Paid Ads with AI for Real Estate Leads: Measurable ROI Starts Here
 
@@ -141,7 +141,7 @@ These ranges vary significantly by market. Agents in competitive metros like San
 
 **Tracking ROI:** Connect your ad platforms to your CRM so you can trace every dollar spent to a specific closed deal. Follow Up Boss, Lofty, and BoomTown all offer ad-source tracking that ties a lead's first click to their final closing. Without this connection, you're spending money without knowing what's actually working.
 
-Visit our [real estate lead generation strategies](/real-estate-lead-generation-strategies) page for more on building a paid pipeline.
+Visit our [real estate lead generation strategies](/blog/best-ai-for-real-estate-leads/) page for more on building a paid pipeline.
 
 ## How to Build Your AI Marketing Automation Stack Step by Step
 
@@ -165,7 +165,7 @@ You don't need to automate everything at once. Agents who try to implement a ful
 
 These budgets don't include ad spend, which is a separate line item. A minimum of $500/month in combined Meta and Google ad budget is typically necessary to generate consistent lead flow.
 
-For a full tool breakdown, visit our [AI tools for real estate agents](/ai-tools-for-real-estate-agents) resource.
+For a full tool breakdown, visit our [AI tools for real estate agents](/blog/best-ai-for-real-estate-agent/) resource.
 
 ---
 

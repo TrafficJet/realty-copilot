@@ -214,4 +214,4 @@ Some do, with caveats. Salesforce Real Estate Cloud can be customized for proper
 
 ---
 
-*Ready to explore more tools? Check out our guides on [best real estate CRM](/best-real-estate-crm), [real estate lead generation tools](/real-estate-lead-generation-tools), and [CRM vs. marketing automation for real estate](/crm-vs-marketing-automation-real-estate) for deeper comparisons.*
+*Ready to explore more tools? Check out our guides on [best real estate CRM](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/), real estate lead generation tools, and CRM vs. marketing automation for real estate for deeper comparisons.*

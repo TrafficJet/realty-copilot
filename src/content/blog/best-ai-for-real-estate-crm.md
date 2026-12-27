@@ -48,7 +48,7 @@ The platform integrates with over 250 lead sources including Zillow, Realtor.com
 
 > *"We cut our average lead response time from 22 minutes to under 90 seconds after setting up Follow Up Boss's AI routing with our Zillow leads. That alone paid for the subscription."* — Sarah M., team lead at a 12-agent brokerage in Austin, TX.
 
-For a deeper breakdown, see our full [Follow Up Boss review](/follow-up-boss-review).
+For a deeper breakdown, see our full Follow Up Boss review.
 
 ### 2. kvCORE — Best for Brokerages
 
@@ -62,7 +62,7 @@ The platform also offers AI-powered market reports, automated social posting, an
 **Pros:** White-label options, deep MLS integration, enterprise compliance tools, built-in IDX website
 **Cons:** Steep learning curve. Agents we interviewed reported needing 3–4 weeks to feel comfortable. Pricing isn't published — you'll need a sales call. The sheer number of features can overwhelm solo agents.
 
-According to the National Association of Realtors (NAR), 73% of buyers expect a response within five minutes of submitting an online inquiry (NAR Real Estate in a Digital Age report, 2025). kvCORE's automated AI text response hits leads in under 60 seconds, which helps brokerages meet that expectation at scale. Read our full [kvCORE review](/kvcore-review) for setup tips.
+According to the National Association of Realtors (NAR), 73% of buyers expect a response within five minutes of submitting an online inquiry (NAR Real Estate in a Digital Age report, 2025). kvCORE's automated AI text response hits leads in under 60 seconds, which helps brokerages meet that expectation at scale. Read our full kvCORE review for setup tips.
 
 ### 3. Lofty (formerly Chime) — Best AI Assistant for Solo Agents
 
@@ -78,7 +78,7 @@ The platform's predictive lead scoring analyzes over 200 behavioral data points 
 
 *[Embed: 60-second walkthrough video of Lofty's AI email draft feature]*
 
-Explore more in our [Lofty CRM review](/lofty-crm-review).
+Explore more in our Lofty CRM review.
 
 ### 4. Sierra Interactive — Best for SEO + CRM Combo
 
@@ -112,7 +112,7 @@ Real Geeks pairs a high-converting IDX website with a CRM that uses AI-triggered
 **Pros:** Strong lead generation tools, Facebook ad integration, good value for the bundle
 **Cons:** AI features are narrower than Lofty's — no generative writing or predictive scoring. The CRM alone doesn't hold up against Follow Up Boss for team management.
 
-Check out our guide to [real estate lead generation software](/real-estate-lead-generation-software) for more options.
+Check out our guide to [real estate lead generation software](/blog/best-ai-for-real-estate-leads/) for more options.
 
 ### 7. Wise Agent — Best Value for Small Teams
 
@@ -186,7 +186,7 @@ For teams of 2–5 agents on a tight budget, Wise Agent delivers the best ratio 
 
 Start with a free trial on any platform that offers one. Test it with your actual workflow — import real contacts, connect your real lead sources, and use the AI features daily for at least two weeks. The agents closing the most deals in 2026 are typically the ones who combine AI speed with consistent, human follow-up habits. AI handles speed and data. You still handle relationships.
 
-For more comparisons, check our guides to the [best real estate CRM](/best-real-estate-crm), [AI tools for real estate agents](/ai-tools-for-real-estate-agents), and [real estate marketing automation](/real-estate-marketing-automation).
+For more comparisons, check our guides to the [best real estate CRM](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/), [AI tools for real estate agents](/blog/best-ai-for-real-estate-agent/), and [real estate marketing automation](/blog/automate-real-estate-marketing-with-ai/).
 
 ---
 

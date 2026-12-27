@@ -64,11 +64,11 @@ Negotiating your buyer agent's fee is now a standard part of the homebuying proc
 
 **Step 2: Understand exactly what services are included.** A 2.5% agent who handles inspections, negotiations, and closing coordination may deliver better value than a 1.5% agent who only opens doors. Ask for a written list of deliverables. Buyers who skip this comparison often regret it when they discover gaps in service mid-transaction.
 
-**Step 3: Ask about flat-fee or tiered options.** Many brokerages now offer tiered service models. Redfin offers reduced-fee buyer representation in many markets (as of 2025), and independent [flat-fee real estate brokers](/flat-fee-real-estate-brokers) have become more common since the settlement.
+**Step 3: Ask about flat-fee or tiered options.** Many brokerages now offer tiered service models. Redfin offers reduced-fee buyer representation in many markets (as of 2025), and independent flat-fee real estate brokers have become more common since the settlement.
 
-**Step 4: Include a seller concession request in your purchase offer.** Your agent can help you structure this language. For instance: "Buyer requests seller contribute 2% of purchase price toward buyer's closing costs and agent compensation." Read more about [seller concessions explained](/seller-concessions-explained).
+**Step 4: Include a seller concession request in your purchase offer.** Your agent can help you structure this language. For instance: "Buyer requests seller contribute 2% of purchase price toward buyer's closing costs and agent compensation." Read more about seller concessions explained.
 
-**Step 5: Review your [buyer representation agreement](/buyer-representation-agreement-guide) carefully.** Pay close attention to cancellation terms. Some agreements lock you in for 90 days or longer. Look for a clause that allows termination with written notice if you're dissatisfied. The Department of Justice has signaled interest in ensuring these agreements don't trap consumers (DOJ, 2024).
+**Step 5: Review your buyer representation agreement carefully.** Pay close attention to cancellation terms. Some agreements lock you in for 90 days or longer. Look for a clause that allows termination with written notice if you're dissatisfied. The Department of Justice has signaled interest in ensuring these agreements don't trap consumers (DOJ, 2024).
 
 ---
 
@@ -89,7 +89,7 @@ Here's how the numbers break down on a **$400,000 home purchase** across four sc
 
 **Scenario C** shows the savings from using a discount or flat-fee brokerage. On a $400,000 home, you'd save $8,000 compared to the traditional 3% model. The tradeoff: flat-fee brokerages typically offer fewer services, so confirm what's included before committing.
 
-**First-time buyer note:** If you're using an FHA or VA loan, paying your agent out of pocket can strain your cash reserves. FHA loans allow seller concessions up to 6% of the purchase price, which can cover your agent's fee. For VA loans, see the section below on current VA rules. Check our [first-time homebuyer closing costs](/first-time-homebuyer-closing-costs) guide for a full breakdown.
+**First-time buyer note:** If you're using an FHA or VA loan, paying your agent out of pocket can strain your cash reserves. FHA loans allow seller concessions up to 6% of the purchase price, which can cover your agent's fee. For VA loans, see the section below on current VA rules. Check our first-time homebuyer closing costs guide for a full breakdown.
 
 ---
 
@@ -107,11 +107,11 @@ The Department of Justice has continued to monitor compliance and has not ruled 
 
 ## Tips for First-Time Buyers Navigating the New Rules
 
-Get pre-approved for a mortgage before signing any buyer representation agreement. You need to understand your full cost picture — including potential out-of-pocket agent fees — before committing to a specific agent and fee structure. Our [first-time homebuyer closing costs](/first-time-homebuyer-closing-costs) guide can help you budget.
+Get pre-approved for a mortgage before signing any buyer representation agreement. You need to understand your full cost picture — including potential out-of-pocket agent fees — before committing to a specific agent and fee structure. Our first-time homebuyer closing costs guide can help you budget.
 
 Ask your lender how buyer agent fees can or cannot be rolled into your loan. In most cases, buyer agent compensation cannot be financed directly into the mortgage principal. But seller concessions that cover your agent's fee are allowed under FHA, VA, and conventional loan guidelines within specified limits (Fannie Mae Selling Guide, 2025).
 
-**VA loan update:** The VA issued a temporary policy change in 2024 allowing veterans to pay buyer agent fees directly, reversing its prior prohibition. As of early 2026, this allowance has been extended, but rules may change. Confirm the current status with your lender or visit the VA's official site (U.S. Department of Veterans Affairs, 2026). See our full [VA loan homebuying guide](/va-loan-homebuying-guide) for details.
+**VA loan update:** The VA issued a temporary policy change in 2024 allowing veterans to pay buyer agent fees directly, reversing its prior prohibition. As of early 2026, this allowance has been extended, but rules may change. Confirm the current status with your lender or visit the VA's official site (U.S. Department of Veterans Affairs, 2026). See our full VA loan homebuying guide for details.
 
 Some state and local down payment assistance programs now include provisions to help cover buyer agent costs. Programs in Maryland, Illinois, and Texas have expanded eligible closing cost categories. Always read the buyer representation agreement before touring — it's legally required, and signing without reading is one of the most common and costly mistakes buyers make in 2026.
 
@@ -121,9 +121,9 @@ Some state and local down payment assistance programs now include provisions to 
 
 **Buyers assuming their agent is "free."** Seller-paid commissions were never free — they were built into the home's price. Now that the cost is more visible, some buyers are still surprised to learn they may owe their agent directly if the seller declines to contribute.
 
-**Sellers refusing all concessions and losing competitive edge.** If your home sits on the market for weeks because buyer agents steer clients toward listings with concessions, the money you "saved" on commission may cost you more in price reductions. Work with your listing agent to evaluate concession strategies — our guide on [how to negotiate real estate commission](/how-to-negotiate-real-estate-commission) covers this in depth.
+**Sellers refusing all concessions and losing competitive edge.** If your home sits on the market for weeks because buyer agents steer clients toward listings with concessions, the money you "saved" on commission may cost you more in price reductions. Work with your listing agent to evaluate concession strategies — our guide on [how to negotiate real estate commission](/blog/how-to-negotiate-realtor-commission/) covers this in depth.
 
-**Signing a long-term buyer agreement before comparing agents.** Some buyers sign the first agreement presented without shopping around. Interview multiple agents, compare fees and services, and use our [how to choose a buyer's agent](/how-to-choose-a-buyers-agent) checklist.
+**Signing a long-term buyer agreement before comparing agents.** Some buyers sign the first agreement presented without shopping around. Interview multiple agents, compare fees and services, and use our how to choose a buyer's agent checklist.
 
 **Not asking for a fee reduction in slower markets.** Agents have more flexibility when transaction volume is low. If your market has high inventory and longer days on market, you have stronger negotiating position on fees.
 
@@ -143,7 +143,7 @@ On average, yes — slightly. Industry data shows buyer agent fees have edged do
 
 ### What is a buyer representation agreement and do I have to sign one?
 
-Yes, you must sign one before touring homes. Since August 2024, agents are required to have buyers sign a written agreement before showing properties. It outlines the agent's fee, services, duration, and cancellation terms. Read it carefully and [negotiate the terms](/buyer-representation-agreement-guide) before signing.
+Yes, you must sign one before touring homes. Since August 2024, agents are required to have buyers sign a written agreement before showing properties. It outlines the agent's fee, services, duration, and cancellation terms. Read it carefully and negotiate the terms before signing.
 
 ### Can I still ask the seller to pay my real estate agent in 2026?
 
@@ -155,7 +155,7 @@ Indirectly. Listing agent fees were not directly addressed in the settlement, bu
 
 ### What happens if a seller offers no buyer agent concession?
 
-You are responsible for paying your agent directly per your representation agreement. You can negotiate a lower fee, use a [flat-fee agent](/flat-fee-real-estate-brokers), or factor the additional cost into your offer price. RESPA (Real Estate Settlement Procedures Act) rules still govern how these payments are disclosed at closing.
+You are responsible for paying your agent directly per your representation agreement. You can negotiate a lower fee, use a flat-fee agent, or factor the additional cost into your offer price. RESPA (Real Estate Settlement Procedures Act) rules still govern how these payments are disclosed at closing.
 
 ### Are VA loan buyers allowed to pay buyer agent fees after the settlement?
 

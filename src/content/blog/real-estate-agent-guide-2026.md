@@ -35,7 +35,7 @@ If you plan to work across state lines, look into reciprocity agreements. Colora
 
 **Real-world example:** A new agent in North Carolina completed 75 hours of pre-licensing coursework online through Colibri in six weeks, passed the state exam on her first try, and had her license within 90 days of starting. Her total out-of-pocket cost was about $900.
 
-For a deeper walkthrough, read our [how to get a real estate license](/how-to-get-a-real-estate-license) guide.
+For a deeper walkthrough, read our how to get a real estate license guide.
 
 > **📋 2026 State License Fee Comparison (Top 10 States by Agent Population)**
 >
@@ -64,7 +64,7 @@ Typical commission rates have shifted. Listing agents generally charge between 2
 
 ### Written Buyer Agency Agreements Are Now Required
 
-Written buyer agency agreements are required before you can tour homes with a buyer client. These agreements must clearly state the compensation amount or rate, the services you'll provide, and the duration. You can see a sample breakdown in our [buyer agency agreement guide](/buyer-agency-agreement-guide).
+Written buyer agency agreements are required before you can tour homes with a buyer client. These agreements must clearly state the compensation amount or rate, the services you'll provide, and the duration. You can see a sample breakdown in our buyer agency agreement guide.
 
 To do well here, you need to explain exactly what you do for your commission. Prepare a buyer consultation presentation that outlines your market analysis process, your negotiation track record, and how you manage transactions. Agents who show specific, concrete value tend to hold their commission rates. Those who rely on vague "full service" promises often find buyers pushing back on fees.
 
@@ -72,7 +72,7 @@ To do well here, you need to explain exactly what you do for your commission. Pr
 
 **A word of caution:** The new commission setup creates downward pressure on buyer agent fees in some markets, especially in price-sensitive segments below $300,000. Agents working those segments may need to adjust through volume, flat fees, or ancillary services.
 
-For more context on splits and structures, visit our [real estate commission explained](/real-estate-commission-explained) page.
+For more context on splits and structures, visit our [real estate commission explained](/blog/what-is-real-estate-commission/) page.
 
 ---
 
@@ -90,7 +90,7 @@ First-time buyers face median home prices near $420,000 nationally (Source: NAR,
 
 **Real-world example:** An agent in Jacksonville, FL, noticed inventory in her zip code jump 22% between Q1 2025 and Q1 2026. She adjusted her listing presentations to emphasize competitive pricing and staging, telling sellers upfront that multiple-offer bidding wars were over in her market. Her average days on market stayed at 18—well below the local average of 34—because she priced listings accurately from day one.
 
-Read our full [housing market forecast 2026](/housing-market-forecast-2026) for detailed metro-level data.
+Read our full housing market forecast 2026 for detailed metro-level data.
 
 ---
 
@@ -122,7 +122,7 @@ For transaction management, platforms like DocuSign, Dotloop, and SkySlope handl
 
 Your first major decision is choosing a brokerage. Large franchises like Keller Williams—often a 70/30 split capped at approximately $22,000/year as of 2026—and eXp Realty, at an 80/20 split capped at $16,000, offer training infrastructure and name recognition. Boutique brokerages may offer better splits—sometimes 90/10 or even 100% with a flat monthly fee—but less structured training and fewer built-in leads.
 
-Compare at least three options before signing. Ask specifically about cap amounts, technology fees, desk fees, and what training looks like beyond your first month. Our [best real estate brokerages 2026](/best-real-estate-brokerages-2026) comparison covers this in detail.
+Compare at least three options before signing. Ask specifically about cap amounts, technology fees, desk fees, and what training looks like beyond your first month. Our best real estate brokerages 2026 comparison covers this in detail.
 
 ### Start With Your Sphere of Influence
 
@@ -155,7 +155,7 @@ Short-form video is the highest-ROI marketing channel for local agents right now
 
 ### Hyperlocal SEO for Long-Term Lead Generation
 
-Hyperlocal SEO drives long-term organic leads. Create content around specific neighborhoods, school districts, and local amenities. A blog post titled "Best Neighborhoods in [Your City] for Families in 2026" can rank on Google and generate leads for months. The key is specificity—writing about "the 78704 zip code in Austin" outperforms generic "Austin real estate" content for agents targeting local buyers. Check our [real estate marketing ideas](/real-estate-marketing-ideas) page for more tactics.
+Hyperlocal SEO drives long-term organic leads. Create content around specific neighborhoods, school districts, and local amenities. A blog post titled "Best Neighborhoods in [Your City] for Families in 2026" can rank on Google and generate leads for months. The key is specificity—writing about "the 78704 zip code in Austin" outperforms generic "Austin real estate" content for agents targeting local buyers. Check our [real estate marketing ideas](/blog/best-real-estate-marketing-strategies/) page for more tactics.
 
 ### Email and Direct Mail Still Deliver
 
@@ -205,7 +205,7 @@ Some buyer agents now charge a consultation fee of $250–$500, credited toward 
 
 ### Getting Your Broker's License
 
-Getting your broker's license lets you keep a larger share of your commission—or start your own brokerage. In most states, you need 2–3 years of active agent experience and additional coursework, typically 60–90 hours. See our [real estate agent vs. broker](/real-estate-agent-vs-broker) breakdown for details.
+Getting your broker's license lets you keep a larger share of your commission—or start your own brokerage. In most states, you need 2–3 years of active agent experience and additional coursework, typically 60–90 hours. See our real estate agent vs. broker breakdown for details.
 
 ### Luxury, Commercial, and Team Building
 

@@ -45,7 +45,7 @@ Here are the minimum credit score thresholds for major loan types in 2026:
 | VA loans | No official minimum (most lenders require 620) | 0% |
 | USDA loans | 640 (most lenders) | 0% |
 
-For a deeper walkthrough, see our [guide to getting mortgage pre-approval](/how-to-get-mortgage-pre-approval).
+For a deeper walkthrough, see our guide to getting mortgage pre-approval.
 
 ---
 
@@ -57,7 +57,7 @@ Use the **28/36 rule** as a guardrail: spend no more than 28% of your gross mont
 
 Closing costs typically run 2–5% of the purchase price. On a $350,000 home, expect $7,000 to $17,500 at the closing table (Source: CFPB, 2025). Also plan to keep 1–3% of the home's value set aside each year for maintenance and repairs.
 
-Online affordability calculators from Zillow or Realtor.com are useful starting points. But buyers who rely only on these tools often underestimate real costs — special assessments and rising insurance premiums are easy to miss. Verify your numbers with a HUD-approved housing counselor. Their guidance is free. You can find more details in our [understanding closing costs](/understanding-closing-costs) breakdown.
+Online affordability calculators from Zillow or Realtor.com are useful starting points. But buyers who rely only on these tools often underestimate real costs — special assessments and rising insurance premiums are easy to miss. Verify your numbers with a HUD-approved housing counselor. Their guidance is free. You can find more details in our understanding closing costs breakdown.
 
 ---
 
@@ -71,7 +71,7 @@ The tradeoff is real. If you don't sell or refinance before the adjustment perio
 
 **FHA loans** work well if your credit score is between 580 and 620 and you only have 3.5% saved for a down payment. **VA loans** offer eligible veterans and active-duty service members zero down and no PMI — one of the strongest loan products available. **USDA loans** serve buyers in qualifying rural and suburban areas with zero down, though income limits apply.
 
-Many states also offer down payment assistance grants and forgivable loans. Visit [HUD.gov](https://www.hud.gov) or check our [down payment assistance programs by state](/down-payment-assistance-programs-by-state) page.
+Many states also offer down payment assistance grants and forgivable loans. Visit [HUD.gov](https://www.hud.gov) or check our down payment assistance programs by state page.
 
 ### FHA vs. Conventional: 5-Year Cost Comparison
 
@@ -88,7 +88,7 @@ Many states also offer down payment assistance grants and forgivable loans. Visi
 
 **Real-world example:** A couple in Denver compared both options on a $350,000 condo in early 2026. They had a 610 credit score and $15,000 saved. The FHA route was their only path to homeownership at that moment. But by spending six months improving their score to 640 and saving an additional $2,500, they qualified for a conventional loan and saved roughly $7,300 over five years.
 
-For a full breakdown, read our [FHA vs. conventional loan comparison](/fha-vs-conventional-loan-comparison).
+For a full breakdown, read our FHA vs. conventional loan comparison.
 
 ---
 
@@ -116,7 +116,7 @@ When requesting fixes, you generally have two options: ask for a **repair credit
 
 Buyers who skip specialty inspections often discover the most expensive problems after closing, when the seller has no obligation to contribute.
 
-Know your walk-away triggers: active foundation failure, extensive water intrusion or mold behind walls, and major roof damage the seller won't address. Losing your inspection period deposit hurts. But it hurts far less than buying a home with $40,000 in hidden structural problems. Our [home inspection checklist](/home-inspection-checklist) covers every item you should track.
+Know your walk-away triggers: active foundation failure, extensive water intrusion or mold behind walls, and major roof damage the seller won't address. Losing your inspection period deposit hurts. But it hurts far less than buying a home with $40,000 in hidden structural problems. Our home inspection checklist covers every item you should track.
 
 ---
 
@@ -130,7 +130,7 @@ According to a Zillow analysis of seasonal pricing data, buyers who closed in Ja
 
 When you find the right property, ask your lender about a **rate lock** — an agreement that freezes your interest rate, typically for 30 to 60 days — to protect against rate increases while you close. Some lenders offer a **float-down option** that lets you take a lower rate if rates drop during the lock period. There may be a small fee, but it hedges in both directions.
 
-Also consider the cost of waiting. If you're paying $2,000 per month in rent and home prices in your area are appreciating at 3.5% annually, waiting 12 months on a $375,000 home costs you roughly $24,000 in rent plus $13,125 in missed appreciation (Source: Zillow, 2026). These figures vary by market — in slower-appreciation areas the calculus may favor waiting. Check our [mortgage rate trends for 2026](/mortgage-rate-trends-2026) for the latest forecasts.
+Also consider the cost of waiting. If you're paying $2,000 per month in rent and home prices in your area are appreciating at 3.5% annually, waiting 12 months on a $375,000 home costs you roughly $24,000 in rent plus $13,125 in missed appreciation (Source: Zillow, 2026). These figures vary by market — in slower-appreciation areas the calculus may favor waiting. Check our mortgage rate trends for 2026 for the latest forecasts.
 
 ---
 
@@ -147,7 +147,7 @@ Ask prospective agents these questions:
 
 **Watch for red flags.** An agent who pushes you above your stated budget, discourages inspections, or steers you toward their own preferred lender without letting you compare may not be acting in your best interest. Verify credentials through your state's real estate licensing board and confirm NAR membership if that matters to you.
 
-Buyers who interview at least three agents before committing typically report higher satisfaction with the process, according to a 2025 survey by the National Association of Realtors. For more guidance, see our [how to choose a real estate agent](/how-to-choose-a-real-estate-agent) guide.
+Buyers who interview at least three agents before committing typically report higher satisfaction with the process, according to a 2025 survey by the National Association of Realtors. For more guidance, see our how to choose a real estate agent guide.
 
 > **"The best buyer's agents tell you when *not* to buy a house. If your agent never talks you out of a property, question whose interests they're protecting."**
 > — Marcia Delgado, Licensed Buyer's Agent and HUD-Approved Housing Counselor, Austin, TX
@@ -191,7 +191,7 @@ If you plan to stay five or more years, buying typically beats renting even at h
 Keep the financing contingency to protect your earnest money deposit if your loan falls through. The inspection contingency is also critical for uncovering hidden problems. Only waive contingencies if you fully understand the financial risk involved.
 
 ### How do I find down payment assistance programs?
-Visit your state's housing finance agency website or [HUD.gov](https://www.hud.gov) to find programs by zip code. Many offer grants or forgivable loans for first-time buyers within income limits. See our [down payment assistance programs by state](/down-payment-assistance-programs-by-state) page.
+Visit your state's housing finance agency website or [HUD.gov](https://www.hud.gov) to find programs by zip code. Many offer grants or forgivable loans for first-time buyers within income limits. See our down payment assistance programs by state page.
 
 ### What credit score do I need to buy a house in 2026?
 Most conventional loans backed by Fannie Mae or Freddie Mac require a 620 minimum, but a score of 740 or higher typically qualifies you for the best rates. FHA loans accept scores as low as 580 with 3.5% down, or 500 with 10% down.

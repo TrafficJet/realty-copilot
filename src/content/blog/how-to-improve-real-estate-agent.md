@@ -32,7 +32,7 @@ Attend at least one local city council or zoning meeting per quarter. These meet
 
 **Example:** Agent Maria Gonzalez in Austin, TX, identified a neighborhood adjacent to a newly approved light rail stop by attending a city planning session in early 2025. She began farming 400 homes there and captured seven listings in six months as awareness of the transit project spread.
 
-For a deeper dive, see our guide on [real estate farming strategies](/real-estate-farming-strategies).
+For a deeper dive, see our guide on [real estate farming strategies](/blog/ai-tools-for-real-estate-farming/).
 
 ## Upgrade Your Communication and Negotiation Skills
 
@@ -44,7 +44,7 @@ Replace generic status emails with 30-second video texts. Record a quick update 
 
 Learn to read buyer body language during walkthroughs — crossed arms at the kitchen, lingering in the backyard, quick exits from a bedroom — so you can address concerns in real time. You're in the room. Use that.
 
-Check out our full breakdown of [real estate negotiation techniques](/real-estate-negotiation-techniques).
+Check out our full breakdown of [real estate negotiation techniques](/blog/ai-tools-for-real-estate-negotiation/).
 
 ## Build a Technology Stack That Works for You
 
@@ -68,7 +68,7 @@ Track the cost per lead and cost per closing for every source inside your CRM: Z
 
 One limitation to keep in mind: automated sequences feel impersonal when you use templates without customization. Agents who personalize at least the first and third messages in a drip sequence typically see higher response rates than those who automate everything.
 
-For detailed CRM comparisons, read our [best CRM for real estate agents](/best-crm-for-real-estate-agents) guide.
+For detailed CRM comparisons, read our [best CRM for real estate agents](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/) guide.
 
 ## Grow Your Listing Pipeline Consistently
 
@@ -82,7 +82,7 @@ At every closing table, ask for referrals using a simple, direct script: "I love
 
 A tradeoff to consider with geographic farming: the upfront cost of direct mail and digital ads for 500+ homes can run $800–$1,500 per cycle before you see a single listing. Budget for at least six months of consistent farming before evaluating ROI.
 
-For more pipeline tactics, see [how to get more real estate listings](/how-to-get-more-real-estate-listings) and [real estate agent prospecting tips](/real-estate-agent-prospecting-tips).
+For more pipeline tactics, see how to get more real estate listings and real estate agent prospecting tips.
 
 ## Invest in Your Personal Brand and Online Presence
 
@@ -115,7 +115,7 @@ Read one industry book per quarter and commit to implementing at least one idea 
 
 A balanced perspective on designations: earning a designation costs both money and time (CRS requires at least $1,500 in coursework and a production threshold), and the income boost correlates with — but doesn't guarantee — higher production. The real value often comes from the network and referral opportunities within the designation community.
 
-Explore our full list of [real estate designations worth getting](/real-estate-designations-worth-getting).
+Explore our full list of real estate designations worth getting.
 
 ## Manage Your Time and Business Metrics Like a CEO
 
@@ -148,7 +148,7 @@ Check in with past clients every six months with a personalized market value upd
 
 **Case Study:** Agent Derek Williams in Charlotte, NC, doubled his GCI from $142,000 to $291,000 in 12 months by combining geographic farming with a referral network of three divorce attorneys and two estate planners. He sent 500 postcards every six weeks to his farm area and hosted quarterly appreciation dinners for his referral partners and past clients. His referral-sourced transactions jumped from 4 to 14 in a single year.
 
-For a step-by-step playbook, visit [how to build a real estate referral network](/how-to-build-a-real-estate-referral-network).
+For a step-by-step playbook, visit how to build a real estate referral network.
 
 ---
 

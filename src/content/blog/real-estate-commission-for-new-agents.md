@@ -20,7 +20,7 @@ Getting your real estate license is the easy part. Understanding how you actuall
 
 Commission is a percentage of a home's final sale price. It gets paid at closing from the seller's proceeds. You don't pay it out of pocket. It flows through a chain of brokerages before any portion reaches you.
 
-Here's how the chain works. The seller pays a commission to the listing brokerage. If a cooperating buyer-side brokerage is involved, the listing brokerage may share a portion. Or, in the post-[NAR settlement](/nar-settlement-explained) world, the buyer pays their agent's fee separately. Either way, the money passes through brokerages before your cut is calculated.
+Here's how the chain works. The seller pays a commission to the listing brokerage. If a cooperating buyer-side brokerage is involved, the listing brokerage may share a portion. Or, in the post-NAR settlement world, the buyer pays their agent's fee separately. Either way, the money passes through brokerages before your cut is calculated.
 
 One critical change to understand: since August 2024, total commission is no longer a fixed standard. The **NAR settlement** eliminated the practice of listing agents advertising buyer-agent compensation on the **MLS (Multiple Listing Service)**, the shared database agents use to list and search for properties. Now, every commission is individually negotiated.
 
@@ -101,7 +101,7 @@ Most first-year agents close **3 to 5 transactions**. Here's a realistic walkthr
 - **After 50/50 split**: $17,500
 - **After fees (~$2,000 in transaction/E&O fees + $1,500 MLS/NAR dues)**: ~$14,000 net before taxes
 
-There's also a **pipeline lag** you need to plan for. From the day you [get your license](/how-to-get-real-estate-license) to the day your first commission check clears, expect 3 to 6 months. That gap includes time to find clients, get an offer accepted, and wait through a 30–45 day escrow.
+There's also a **pipeline lag** you need to plan for. From the day you get your license to the day your first commission check clears, expect 3 to 6 months. That gap includes time to find clients, get an offer accepted, and wait through a 30–45 day escrow.
 
 Consider a new agent in Phoenix who got licensed in January 2025 and started prospecting right away. She didn't close her first transaction until late April. The check didn't arrive until June. That's nearly six months with zero income from real estate.
 
@@ -121,11 +121,11 @@ Consider a new agent in Phoenix who got licensed in January 2025 and started pro
 
 ## How to Negotiate a Better Split as a New Agent
 
-Your split is not set in stone. Even as a brand-new licensee, you have more room to negotiate than you think—especially if you [interview multiple brokerages](/best-brokerages-for-new-agents) and compare offers side by side.
+Your split is not set in stone. Even as a brand-new licensee, you have more room to negotiate than you think—especially if you interview multiple brokerages and compare offers side by side.
 
 Start by asking about **mentorship programs**. Some brokerages offer a lower initial split (50/50) but pair you with an experienced mentor who hands you leads, reviews your contracts, and coaches you through negotiations. That trade-off is often worth more than a higher split at a brokerage that leaves you on your own.
 
-Another path: **join a team**. A [team leader](/real-estate-team-vs-solo-agent) typically takes 20–40% of your commission but provides leads, marketing, transaction support, and accountability. For a new agent closing zero deals, getting 60% of something beats 100% of nothing.
+Another path: **join a team**. A team leader typically takes 20–40% of your commission but provides leads, marketing, transaction support, and accountability. For a new agent closing zero deals, getting 60% of something beats 100% of nothing.
 
 One honest limitation: teams can cap your long-term earning potential. Agents who stay on teams for more than two to three years sometimes struggle to build an independent client base. The leads and branding belong to the team leader, not to them.
 
@@ -141,7 +141,7 @@ Set aside **25–30% of every commission check** in a separate savings account f
 
 The silver lining is deductions. You can write off mileage, marketing costs, MLS and NAR dues, continuing education, home office expenses, and client gifts (up to $25 per recipient per year per IRS rules). Keep meticulous records from day one.
 
-Hire a **CPA who specializes in real estate agents**. They'll often save you more than their fee in overlooked [deductions and expense strategies](/real-estate-agent-expenses-tax-deductions). For example, an agent in Ohio who drove 18,000 business miles in 2025 at the IRS standard rate of $0.70/mile claimed a $12,600 deduction. That meaningfully reduced their tax liability.
+Hire a **CPA who specializes in real estate agents**. They'll often save you more than their fee in overlooked deductions and expense strategies. For example, an agent in Ohio who drove 18,000 business miles in 2025 at the IRS standard rate of $0.70/mile claimed a $12,600 deduction. That meaningfully reduced their tax liability.
 
 One common mistake: new agents mix personal and business expenses in a single bank account. This makes deductions harder to document and defend during an audit. Open a dedicated business checking account before your first closing.
 
@@ -155,7 +155,7 @@ Waiting for leads to come to you doesn't work. Agents who earn real income in ye
 
 **Open houses** are free lead-generation machines. You don't need your own listing—ask other agents in your brokerage if you can host theirs. Every unrepresented buyer who walks through is a potential client.
 
-Build a [referral network with your sphere of influence](/how-to-build-real-estate-sphere-of-influence): friends, family, former coworkers, neighbors. According to NAR's 2025 Profile of Home Buyers and Sellers, 40% of buyers found their agent through a referral from a friend or family member. Referrals also close at significantly higher rates than cold leads.
+Build a referral network with your sphere of influence: friends, family, former coworkers, neighbors. According to NAR's 2025 Profile of Home Buyers and Sellers, 40% of buyers found their agent through a referral from a friend or family member. Referrals also close at significantly higher rates than cold leads.
 
 Track your **cost per lead** and the return on every marketing dollar from your very first month. If you're spending $500/month on Instagram ads and generating zero closings after 90 days, redirect that budget to direct mail or community events. Agents who track their lead sources consistently outperform those who spend blindly.
 

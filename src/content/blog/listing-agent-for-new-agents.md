@@ -48,19 +48,19 @@ Personal connections convert at five to ten times the rate of cold outreach. Don
 
 Pick a specific area of 300–500 homes and commit to it. Door-knock with a simple script: *"Hi, I'm [name] with [brokerage]. I specialize in this neighborhood — are you or anyone you know thinking about selling?"*
 
-Consistency beats perfection. Show up every two weeks with market updates and you'll become a familiar face. According to the Tom Ferry coaching organization, agents who farm consistently for 12 months typically capture 1–3% of the transactions in their farm area annually. Check out our [real estate farming strategy](/real-estate-farming-strategy) for a detailed plan.
+Consistency beats perfection. Show up every two weeks with market updates and you'll become a familiar face. According to the Tom Ferry coaching organization, agents who farm consistently for 12 months typically capture 1–3% of the transactions in their farm area annually. Check out our [real estate farming strategy](/blog/ai-tools-for-real-estate-farming/) for a detailed plan.
 
 ### Work Expired Listings
 
 Expired listings — properties that didn't sell during their listing period — represent strong opportunities for new agents. These sellers already want to sell. They just need a better plan.
 
-Approach them with empathy, not pressure: *"I noticed your home came off the market. I'd love to share what I'd do differently if you're open to a quick conversation."* One limitation: expired sellers are often contacted by dozens of agents the day their listing expires, so speed and a differentiated approach matter. Our [expired listing scripts for agents](/expired-listing-scripts-for-agents) resource has word-for-word templates.
+Approach them with empathy, not pressure: *"I noticed your home came off the market. I'd love to share what I'd do differently if you're open to a quick conversation."* One limitation: expired sellers are often contacted by dozens of agents the day their listing expires, so speed and a differentiated approach matter. Our expired listing scripts for agents resource has word-for-word templates.
 
 ### Convert For Sale By Owner (FSBO) Sellers
 
 FSBO sellers are trying to avoid paying commission, but many struggle with pricing, marketing, and negotiation. About 10% of homes sold were FSBO in 2025, and those sellers netted a median of $380,000 compared to $435,000 for agent-assisted sales. (Source: National Association of Realtors, 2025 Profile of Home Buyers and Sellers)
 
-Share data like this — not to pressure them, but to show the value a skilled listing agent brings. Our [FSBO conversion guide](/fsbo-conversion-guide) walks through the full approach.
+Share data like this — not to pressure them, but to show the value a skilled listing agent brings. Our FSBO conversion guide walks through the full approach.
 
 ### Partner With a Mentor
 
@@ -82,7 +82,7 @@ Build a presentation deck with these sections:
 - A personal bio
 - Testimonials — even character references work if you don't have client reviews yet
 
-If you want a deeper dive, see our [real estate listing presentation tips](/real-estate-listing-presentation-tips).
+If you want a deeper dive, see our real estate listing presentation tips.
 
 ### Research Before the Appointment
 
@@ -112,7 +112,7 @@ Log into your MLS and search for sold properties matching these criteria:
 - Same number of bedrooms and bathrooms
 - Comparable lot sizes
 
-Also pull active listings — these are the competition your seller will face. For a complete walkthrough, visit our [how to do a comparative market analysis](/how-to-do-a-comparative-market-analysis) guide.
+Also pull active listings — these are the competition your seller will face. For a complete walkthrough, visit our how to do a comparative market analysis guide.
 
 ### Make Adjustments
 
@@ -224,7 +224,7 @@ You don't need a massive budget, but you do need the right tools.
 
 **MLS access** is your most critical resource. Learn every search filter, saved search function, and report feature your MLS offers. Most new agents use roughly 20% of what's available — spending a few hours exploring advanced features pays dividends quickly.
 
-**CRM (Customer Relationship Manager):** For tracking seller leads, consider Follow Up Boss (starting around $69/month as of 2026), kvCORE (often included with certain brokerages), or LionDesk (starting around $25/month as of 2026). Our [best CRM for real estate agents](/best-crm-for-real-estate-agents) breakdown compares pricing and features for 2026.
+**CRM (Customer Relationship Manager):** For tracking seller leads, consider Follow Up Boss (starting around $69/month as of 2026), kvCORE (often included with certain brokerages), or LionDesk (starting around $25/month as of 2026). Our [best CRM for real estate agents](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/) breakdown compares pricing and features for 2026.
 
 **CMA tools:** Free options like CloudCMA or your brokerage's built-in CMA generator work well for new agents. Paid options like HouseCanary offer deeper analytics as your business grows, but they may not be cost-effective until you're closing consistently.
 
@@ -238,7 +238,7 @@ You don't need a massive budget, but you do need the right tools.
 
 **Skipping professional photography.** Saving $200 on photos can cost your seller thousands in final sale price. Pay for the photos. Every single time.
 
-**Not reviewing the listing agreement thoroughly.** Sit down with your seller and explain every clause — the commission structure, the listing term, the cancellation policy, and what happens if they find a buyer themselves. Rushed paperwork leads to disputes. For context on how commission structures have changed, read our [NAR commission changes explained](/nar-commission-changes-2024-explained) article.
+**Not reviewing the listing agreement thoroughly.** Sit down with your seller and explain every clause — the commission structure, the listing term, the cancellation policy, and what happens if they find a buyer themselves. Rushed paperwork leads to disputes. For context on how commission structures have changed, read our NAR commission changes explained article.
 
 **Forgetting to ask for referrals and reviews.** The best time to ask is when your seller is happiest — at closing. Don't let that moment pass without making the request.
 

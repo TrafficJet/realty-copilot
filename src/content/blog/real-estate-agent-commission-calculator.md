@@ -54,7 +54,7 @@ Rates vary a lot by state. Here's a snapshot:
 
 These are metro-area averages. Rural markets within each state often run 0.25–0.5% higher because transaction volumes are lower and fewer agents compete for business.
 
-Flat-fee and **discount brokerages** — firms that offer reduced-rate listing services — like Redfin (as of 2025, typically charging a 1.5% listing fee) and Houwzer charge listing fees at reduced rates. Some charge a flat $3,000–$5,000 instead of a percentage. If you're using one of these services, adjust your calculator inputs to match. [Compare discount real estate brokers →](/discount-real-estate-brokers)
+Flat-fee and **discount brokerages** — firms that offer reduced-rate listing services — like Redfin (as of 2025, typically charging a 1.5% listing fee) and Houwzer charge listing fees at reduced rates. Some charge a flat $3,000–$5,000 instead of a percentage. If you're using one of these services, adjust your calculator inputs to match. Compare discount real estate brokers →
 
 ---
 
@@ -80,7 +80,7 @@ Buyers must now sign a **buyer representation agreement** before an agent can sh
 
 One trend worth watching: some buyer agents report that listings where sellers offer a buyer-side concession still get more showings. This suggests agents steer — consciously or not — toward properties that guarantee their fee. The DOJ has signaled ongoing monitoring of this pattern.
 
-For calculator users, this means sellers now need to enter **whether they are offering a buyer-side concession** and at what rate. If you're not offering one, your total commission cost may only be the listing agent's fee. [Read the full NAR settlement breakdown →](/nar-settlement-explained)
+For calculator users, this means sellers now need to enter **whether they are offering a buyer-side concession** and at what rate. If you're not offering one, your total commission cost may only be the listing agent's fee. Read the full NAR settlement breakdown →
 
 ---
 
@@ -90,7 +90,7 @@ Net proceeds are what you actually walk away with after every cost is paid. The 
 
 **Net Proceeds = Sale Price − Mortgage Payoff − Total Commission − Closing Costs**
 
-Typical **closing costs** for sellers include title insurance, transfer taxes, attorney fees, prorated property taxes, and recording fees. These usually run **1–3% of the sale price** (Source: Bankrate, 2025). [Use our closing costs calculator for a detailed estimate →](/home-sale-closing-costs-calculator)
+Typical **closing costs** for sellers include title insurance, transfer taxes, attorney fees, prorated property taxes, and recording fees. These usually run **1–3% of the sale price** (Source: Bankrate, 2025). Use our closing costs calculator for a detailed estimate →
 
 Here's a comparison for two scenarios:
 
@@ -104,7 +104,7 @@ Here's a comparison for two scenarios:
 
 **Real-world case study:** A seller in Charlotte, NC listed their home at $550,000 in early 2025. They were initially quoted a 5.5% total commission — $30,250. After interviewing three agents and negotiating, they agreed on 4.5% — $24,750. That's **$5,500 saved** without switching to a discount brokerage. The home sold in 11 days. The lesson: getting multiple quotes created enough pressure to cut the rate by a full percentage point.
 
-Calculator results are estimates. Your final numbers depend on the negotiated sale price, exact commission agreement, and local closing costs. Repair credits, home warranty purchases, and seller-paid concessions can reduce net proceeds further. [Get a detailed net proceeds estimate →](/home-seller-net-proceeds-calculator)
+Calculator results are estimates. Your final numbers depend on the negotiated sale price, exact commission agreement, and local closing costs. Repair credits, home warranty purchases, and seller-paid concessions can reduce net proceeds further. Get a detailed net proceeds estimate →
 
 > **Download our free PDF commission comparison worksheet** to model multiple rate scenarios side by side before you list.
 
@@ -126,7 +126,7 @@ But this isn't free money. Financing the commission through a higher purchase pr
 - Ask if the rate decreases if you also sell through the same agent
 - Compare terms from at least two agents before signing a representation agreement
 
-[Read our buyer representation agreement guide →](/buyer-representation-agreement-guide)
+Read our buyer representation agreement guide →
 
 ---
 
@@ -141,11 +141,11 @@ Consider the full spectrum of options:
 - **Flat-fee MLS listing ($300–$500):** You get MLS exposure but handle showings, negotiations, and paperwork yourself
 - **FSBO (For Sale By Owner):** Eliminates the listing agent fee entirely, though you may still offer buyer agent compensation
 
-[Explore our FSBO guide →](/fsbo-guide)
+Explore our FSBO guide →
 
 Use the calculator to run side-by-side scenarios. Model a 5% total commission, then 4.5%, then 4%, and see the dollar difference at your actual sale price. On a $550,000 home, dropping from 5.5% to 4.5% saves you **$5,500**. That's real money.
 
-One caution: agents charging below-market rates may invest less in marketing, photography, or pricing strategy. A 2023 Collateral Analytics study found that FSBO homes sold for roughly 5.5% less on average than agent-listed homes — which in many cases more than wiped out the commission savings. If a lower commission leads to more days on market or a lower sale price, the "savings" can cost you more than you saved. Ask each agent for their average days-on-market and list-to-sale price ratio before deciding. [Find and compare real estate agents →](/how-to-find-a-real-estate-agent)
+One caution: agents charging below-market rates may invest less in marketing, photography, or pricing strategy. A 2023 Collateral Analytics study found that FSBO homes sold for roughly 5.5% less on average than agent-listed homes — which in many cases more than wiped out the commission savings. If a lower commission leads to more days on market or a lower sale price, the "savings" can cost you more than you saved. Ask each agent for their average days-on-market and list-to-sale price ratio before deciding. Find and compare real estate agents →
 
 ---
 
@@ -211,4 +211,4 @@ Yes. A 2025 Clever Real Estate survey found that 57% of sellers who negotiated r
 New agents often start at a 50/50 split with their broker. Experienced agents commonly earn 70–80% of the commission. Some top producers work at a 90/10 or 100% model with a flat desk fee (Source: National Association of Realtors Member Profile, 2025). Your split typically improves as your annual production volume grows.
 
 ### Does a commission calculator work for FSBO sellers?
-Yes. FSBO sellers can set the listing agent side to 0% and enter only the buyer agent concession they're willing to offer, if any. The calculator will show estimated net proceeds without a listing agent fee. Keep in mind that FSBO sellers take on marketing, showings, and negotiation themselves. [Learn more in our FSBO guide →](/fsbo-guide)
+Yes. FSBO sellers can set the listing agent side to 0% and enter only the buyer agent concession they're willing to offer, if any. The calculator will show estimated net proceeds without a listing agent fee. Keep in mind that FSBO sellers take on marketing, showings, and negotiation themselves. Learn more in our FSBO guide →
