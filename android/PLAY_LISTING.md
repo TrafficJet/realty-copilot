@@ -65,7 +65,7 @@ Check each against the wording of the form in Play Console before saving.
 |---|---|
 | Does the app collect or share user data? | Yes, collects |
 | Is all data encrypted in transit? | Yes |
-| Can users request deletion? | Yes, by e-mail to the privacy contact; photos and listings can also be removed in the app |
+| Can users request deletion? | Yes: in the app (Account → Delete my account and data) and on the web at https://realtycopilot.app/delete-account/ |
 | Data shared with third parties | None. Cloudflare, OpenAI and Google act as service providers |
 
 | Data type | Collected | Required | Purpose |
@@ -89,5 +89,5 @@ Check each against the wording of the form in Play Console before saving.
 
 1. **Contact and privacy mailbox.** `realtycopilot.app` has no MX record, so `privacy@` and `hello@` do not receive mail. Play needs a working contact e-mail, and the privacy policy promises deletion by e-mail.
 2. **Play signing key.** The site's `assetlinks.json` carries a temporary test key. Replace it with the app-signing SHA-256 from Play Console before release.
-3. **Account deletion URL.** Play asks for a web address where a user can request deletion; the privacy page section "Your choices and rights" can serve once the mailbox works.
+3. **Account deletion URL.** Done: https://realtycopilot.app/delete-account/ (deletion works in the app and on the web without e-mail).
 4. **Payment.** The paid plan screen only collects e-mails; no payment is wired in.

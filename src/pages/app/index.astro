@@ -67,12 +67,16 @@ import Base from '../../layouts/Base.astro';
         </div>
       </div>
 
-      <div class="rca-card rca-voice">
+      <div class="rca-card">
         <div class="rca-card-h"><h2><span class="rca-n">2</span>Describe it</h2></div>
-        <button id="ed-mic" class="rca-mic" aria-label="Start talking"></button>
-        <p id="ed-mic-title" class="rca-voice-t">Tap and talk</p>
-        <p id="ed-mic-hint" class="rca-dim">Say it the way you would to a client: sale or rent, bedrooms, size, where it is, the price, what is good about it.</p>
-        <p id="ed-heard" class="hidden rca-quote"></p>
+        <div class="rca-comp">
+          <textarea id="ed-notes" rows="4" maxlength="3000" aria-label="Describe the place in your own words" placeholder="Sale or rent, bedrooms, size, where it is, the price, what is good about it."></textarea>
+          <div class="rca-comp-bar">
+            <p id="ed-mic-title" class="rca-comp-say" role="status" aria-live="polite">Type here, or tap the microphone and talk</p>
+            <button id="ed-mic" class="rca-mic" aria-label="Start talking"></button>
+          </div>
+        </div>
+        <button id="ed-fill" class="rca-btn2 mt" disabled>Fill in the listing</button>
       </div>
 
       <details id="ed-details" class="rca-card rca-details">
@@ -94,21 +98,22 @@ import Base from '../../layouts/Base.astro';
             <label class="rca-f" for="ed-baths"><span>Baths</span><input id="ed-baths" inputmode="decimal" maxlength="8" /></label>
           </div>
           <label class="rca-f" for="ed-features"><span>Key features, comma separated</span><input id="ed-features" maxlength="600" placeholder="renovated kitchen, oak floors, deck" /></label>
-          <label class="rca-f last" for="ed-description"><span>Description</span><textarea id="ed-description" rows="6" maxlength="3000" placeholder="Filled in when you talk. You can also type here."></textarea></label>
+          <label class="rca-f last" for="ed-description"><span>Description</span><textarea id="ed-description" rows="6" maxlength="3000" placeholder="Filled in from your words. You can also type or dictate here."></textarea></label>
         </div>
-        <div class="rca-inline"><button id="ed-write" class="rca-btn2 sm">Write it for me</button><span id="ed-write-status" class="rca-status" role="status" aria-live="polite"></span></div>
+        <div class="rca-inline"><button id="ed-write" class="rca-btn2 sm">Write it for me</button><button id="ed-dictate" class="rca-btn2 sm rca-dict"></button><span id="ed-write-status" class="rca-status" role="status" aria-live="polite"></span></div>
       </details>
 
       <div class="rca-card">
         <div class="rca-card-h"><h2><span class="rca-n">3</span>Share</h2></div>
-        <p id="ed-share-draft" class="rca-dim">Publish and you get a page with a link to send to your client.</p>
+        <p id="ed-share-draft" class="rca-dim center">Publish and you get a page with a link to send to your client.</p>
         <div id="ed-share" class="hidden rca-live">
-          <p class="rca-live-h"><span class="rca-dot"></span>Your page is live</p>
+          <p id="ed-live-h" class="rca-live-h"></p>
           <div class="rca-link"><input id="ed-link" readonly aria-label="Link to the listing page" /><button id="ed-copy" class="rca-btn2 sm">Copy</button></div>
+          <label class="rca-row rca-activerow"><span><span class="rca-row-t">Active</span><span id="ed-active-s" class="rca-row-s"></span></span><input id="ed-active" type="checkbox" checked class="rca-sw" /></label>
         </div>
       </div>
 
-      <button id="ed-archive" class="hidden rca-danger">Archive listing</button>
+      <button id="ed-archive" class="hidden rca-danger">Delete listing</button>
 
       <div class="rca-bar"><div class="rca-bar-in">
         <p id="ed-status" class="rca-status center" role="status" aria-live="polite"></p>
@@ -148,6 +153,7 @@ import Base from '../../layouts/Base.astro';
           <p id="pf-status" class="rca-status" role="status" aria-live="polite"></p>
           <p class="rca-dim small">Leave a field empty and it simply does not appear.</p>
         </section>
+        <button id="acct-delete" class="rca-danger">Delete my account and data</button>
       </div>
     </div>
 
@@ -168,9 +174,9 @@ import Base from '../../layouts/Base.astro';
 
     <div id="ap-confirm" class="hidden rca-sheet" role="alertdialog" aria-modal="true" aria-labelledby="cf-h">
       <div class="rca-sheet-in">
-        <h2 id="cf-h" class="rca-sheet-h">Archive this listing?</h2>
-        <p class="rca-dim center">Its page will stop opening. It still counts toward your free listings.</p>
-        <button id="cf-yes" class="rca-btn red mt">Archive</button>
+        <h2 id="cf-h" class="rca-sheet-h">Delete this listing?</h2>
+        <p id="cf-text" class="rca-dim center"></p>
+        <button id="cf-yes" class="rca-btn red mt">Delete</button>
         <button class="rca-btn2 mt" data-close>Cancel</button>
       </div>
     </div>
@@ -201,24 +207,27 @@ import Base from '../../layouts/Base.astro';
     const I = {
       cam: svg('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.2-1.8h6.2L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/>', 34, 1.6),
       plus: svg('<path d="M12 5v14M5 12h14"/>', 26, 2),
-      mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>', 36, 1.8),
-      stop: '<svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
+      mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>', 26, 1.9),
+      micS: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>', 18, 2),
+      stop: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
+      stopS: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
       share: svg('<path d="M12 15V4M8 7.5l4-4 4 4M6 11.5v6A2.5 2.5 0 0 0 8.5 20h7a2.5 2.5 0 0 0 2.5-2.5v-6"/>', 18, 2),
     };
 
     // ---------- sheets ----------
-    let sheetReturn = null;
+    const sheetReturn = [];          // what had the focus before each open sheet
+    let ignorePop = 0;               // Back steps we made ourselves when a sheet was closed by its own button
     function openSheet(id) {
-      sheetReturn = document.activeElement; const sh = $(id); sh.classList.remove('hidden'); document.documentElement.classList.add('rca-lock');
+      sheetReturn.push(document.activeElement); const sh = $(id); sh.classList.remove('hidden'); document.documentElement.classList.add('rca-lock');
       history.pushState({ rc: 'sheet' }, '');     // the phone's Back button closes the sheet
       const f = sh.querySelector('[data-focus]') || sh.querySelector('button'); if (f) f.focus({ preventScroll: true });
     }
     function closeSheet(id, fromBack) {
       if ($(id).classList.contains('hidden')) return;
       $(id).classList.add('hidden');
-      if (!fromBack && history.state && history.state.rc === 'sheet') history.back();
+      if (!fromBack && history.state && history.state.rc === 'sheet') { ignorePop++; history.back(); }
       if (!document.querySelector('.rca-sheet:not(.hidden)')) document.documentElement.classList.remove('rca-lock');
-      if (sheetReturn && sheetReturn.isConnected) sheetReturn.focus({ preventScroll: true }); sheetReturn = null;
+      const back = sheetReturn.pop(); if (back && back.isConnected) back.focus({ preventScroll: true });
     }
     document.querySelectorAll('.rca-sheet').forEach((sh) => sh.addEventListener('click', (e) => { if (e.target === sh || e.target.closest('[data-close]')) closeSheet(sh.id); }));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.rca-sheet:not(.hidden)').forEach((sh) => closeSheet(sh.id)); });
@@ -247,18 +256,25 @@ import Base from '../../layouts/Base.astro';
       $('ap-keep').classList.toggle('hidden', !!S.user.signIn || S.listings.length === 0);
       const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
       $('ap-cards').innerHTML = S.listings.map((l) => {
-        const live = l.status === 'published', title = escapeHtml(l.title || 'Untitled listing');
+        const live = l.status === 'published', on = live && l.active !== false, title = escapeHtml(l.title || 'Untitled listing');
         const sub = [l.deal === 'rent' ? 'For rent' : 'For sale', l.location, l.price].filter(Boolean).map(escapeHtml).join(' · ');
-        return `<article class="rca-lcard">
+        return `<article class="rca-lcard${live && !on ? ' off' : ''}">
           <button class="rca-lmain" data-edit="${l.id}" aria-label="Edit ${title}">
-            <span class="rca-cover">${l.cover ? `<img src="${l.cover}" alt="" loading="lazy" />` : `<span class="rca-nocover">${I.cam}</span>`}<span class="rca-chip ${live ? 'live' : ''}">${live ? 'Live' : 'Draft'}</span></span>
+            <span class="rca-cover">${l.cover ? `<img src="${l.cover}" alt="" loading="lazy" />` : `<span class="rca-nocover">${I.cam}</span>`}<span class="rca-chip ${on ? 'live' : live ? 'off' : ''}">${on ? 'Live' : live ? 'Not active' : 'Draft'}</span></span>
             <span class="rca-lt">${title}</span>
             <span class="rca-ls">${sub}</span>
             <span class="rca-lm">${n(l.photos, 'photo')}${live ? ` · ${n(l.views, 'view')} · ${n(l.leads, 'request')}` : ''}</span>
           </button>
+          ${live ? `<label class="rca-lsw"><span>${on ? 'Active' : 'Not active'}<small>${on ? 'Clients see it as available' : 'The link opens with a “No longer available” note'}</small></span><input type="checkbox" class="rca-sw" data-active="${l.id}"${on ? ' checked' : ''} /></label>` : ''}
           ${live ? `<div class="rca-lact"><button class="rca-btn2 sm" data-share="${l.url}" data-title="${title}">${I.share}Share</button><a class="rca-btn2 sm" href="${l.url}" target="_blank" rel="noopener">Open</a></div>` : ''}
         </article>`; }).join('');
       $('ap-cards').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openEditor(b.dataset.edit)));
+      $('ap-cards').querySelectorAll('[data-active]').forEach((sw) => sw.addEventListener('change', async () => {
+        const l = S.listings.find((x) => x.id === sw.dataset.active), on = sw.checked; sw.disabled = true;
+        const r = await call('/listings/' + l.id, { method: 'PUT', json: { active: on } });
+        if (r.ok) { l.active = on; msg(''); } else msg(r.error || 'Could not change it. Try again.');
+        drawList();
+      }));
       $('ap-cards').querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', () => share(location.origin + b.dataset.share, b.dataset.title, b)));
       for (const k of ['name', 'brokerage', 'phone', 'email', 'license']) $('pf-' + k).value = S.user[k] || '';
       if (S.user.logo) { $('pf-logo-img').src = S.user.logo; $('pf-logo-img').classList.remove('hidden'); }
@@ -326,7 +342,7 @@ import Base from '../../layouts/Base.astro';
     });
 
     // ---------- editor ----------
-    const FIELDS = ['title', 'location', 'ptype', 'price', 'sqft', 'beds', 'baths', 'features', 'description'];
+    const FIELDS = ['title', 'location', 'ptype', 'price', 'sqft', 'beds', 'baths', 'features', 'description', 'notes'];
     function setDeal(d) {
       L.deal = d;
       $('ed-sale').classList.toggle('on', d === 'sale'); $('ed-rent').classList.toggle('on', d === 'rent');
@@ -341,11 +357,11 @@ import Base from '../../layouts/Base.astro';
       if (id) {
         const r = await call('/listings/' + id); if (!r.ok) return msg(r.error || 'Could not open the listing.');
         L = r.listing; P = r.photos.map((p) => ({ ...p, state: 'saved' }));
-      } else { L = { id: null, deal: 'sale', status: 'draft', url: '' }; P = []; }
+      } else { L = { id: null, deal: 'sale', status: 'draft', active: true, url: '' }; P = []; }
       for (const k of FIELDS) $('ed-' + k).value = L[k] || (k === 'ptype' ? 'Single-family home' : '');
       setDeal(L.deal || 'sale');
       status(''); $('ed-photo-status').textContent = ''; $('ed-write-status').textContent = '';
-      $('ed-details').open = !!L.id; $('ed-heard').classList.add('hidden'); micIdle(); drawBar(); drawTitle();
+      $('ed-details').open = !!L.id; micReset(); drawFill(); drawBar(); drawTitle();
       drawPhotos(); drawQuota(); msg(''); show('edit');
     }
     function status(t, keep) {
@@ -360,7 +376,19 @@ import Base from '../../layouts/Base.astro';
       $('ed-save').textContent = live ? 'Save' : 'Save draft';
       $('ed-share').classList.toggle('hidden', !live); $('ed-share-draft').classList.toggle('hidden', live); $('ed-link').value = L.url ? location.origin + L.url : '';
       $('ed-preview').href = L.url || '#'; $('ed-preview').classList.toggle('hidden', !L.id); $('ed-archive').classList.toggle('hidden', !L.id);
+      drawActive();
     }
+    function drawActive() {
+      const on = L.active !== false; $('ed-active').checked = on;
+      $('ed-active-s').textContent = on ? 'Clients see it as available.' : 'The link still opens, with a “No longer available” note.';
+      $('ed-live-h').innerHTML = on ? '<span class="rca-dot"></span>Your page is live' : '<span class="rca-dot off"></span>Shown as no longer available';
+      $('ed-live-h').classList.toggle('off', !on);
+    }
+    $('ed-active').addEventListener('change', async () => {
+      const on = $('ed-active').checked, r = await call('/listings/' + L.id, { method: 'PUT', json: { active: on } });
+      if (!r.ok) { $('ed-active').checked = !on; return status(r.error || 'Could not change it. Try again.', true); }
+      L.active = on; drawActive(); status(on ? 'Shown as available again.' : 'Now shown as no longer available.');
+    });
     const subRows = () => document.querySelectorAll('.rca-subrow').forEach((r) => r.classList.toggle('hidden', !$('ed-tidy').checked));
     $('ed-tidy').addEventListener('change', subRows);
     function drawQuota() {
@@ -397,25 +425,35 @@ import Base from '../../layouts/Base.astro';
     $('ed-copy').addEventListener('click', () => copy($('ed-link').value, $('ed-copy')));
     async function leaveEditor(fromBack) {
       if (busy) { status('Wait for the photos to finish first.'); if (fromBack) history.pushState({ rc: 'edit' }, ''); return; }
-      if (L && (L.id || $('ed-title').value.trim() || $('ed-location').value.trim())) await save();
+      if (rec) { recDrop = true; rec.stop(); }
+      if (L && (L.id || $('ed-title').value.trim() || $('ed-location').value.trim() || $('ed-notes').value.trim())) await save();
       await refresh(); loadLeads(); show('list');
     }
     $('ed-back').addEventListener('click', () => leaveEditor(false));
     window.addEventListener('popstate', () => {
-      const open = document.querySelector('.rca-sheet:not(.hidden)');
+      if (ignorePop) { ignorePop--; return; }
+      const open = [...document.querySelectorAll('.rca-sheet:not(.hidden)')].pop();      // the one on top
       if (open) return closeSheet(open.id, true);
       if (!$('ap-edit').classList.contains('hidden') && !(history.state && history.state.rc === 'edit')) leaveEditor(true);
     });
-    $('ed-archive').addEventListener('click', () => openSheet('ap-confirm'));
-    $('cf-yes').addEventListener('click', async () => {
-      closeSheet('ap-confirm');
-      const r = await call('/listings/' + L.id, { method: 'DELETE' });
-      if (r.ok) { await refresh(); show('list'); } else status(r.error || 'Could not archive.', true);
-    });
+    // one confirmation sheet for everything that cannot be undone
+    let confirmFn = null;
+    function ask(title, text, yes, fn) { $('cf-h').textContent = title; $('cf-text').textContent = text; $('cf-yes').textContent = yes; confirmFn = fn; openSheet('ap-confirm'); }
+    $('cf-yes').addEventListener('click', async () => { closeSheet('ap-confirm'); const fn = confirmFn; confirmFn = null; if (fn) await fn(); });
+    $('ed-archive').addEventListener('click', () => ask('Delete this listing?',
+      'Its page and photos are deleted for good. This cannot be undone. Requests you already received stay in your list, and the listing still counts toward your free listings.', 'Delete listing', async () => {
+        const r = await call('/listings/' + L.id, { method: 'DELETE' });
+        if (r.ok) { await refresh(); loadLeads(); show('list'); msg('The listing was deleted.'); } else status(r.error || 'Could not delete the listing.', true);
+      }));
+    $('acct-delete').addEventListener('click', () => ask('Delete your account and all data?',
+      'All your listings, photos, requests and your details are deleted for good, and the pages you shared stop opening. This cannot be undone.', 'Delete everything', async () => {
+        const r = await call('/account', { method: 'DELETE', json: { confirm: true } });
+        if (r.ok) location.href = '/app/?deleted=1'; else $('pf-status').textContent = r.error || 'Could not delete the account. Try again.';
+      }));
 
     $('ed-write').addEventListener('click', async () => {
       const b = fields(), st = $('ed-write-status');
-      if (!b.location && !b.features && !b.beds) { st.textContent = 'Add a few details first, or tap the microphone.'; return; }
+      if (!b.location && !b.features && !b.beds) { st.textContent = 'Add a few details first, or describe the place in step 2.'; return; }
       st.textContent = 'Writing…';
       const r = await call('/describe', { method: 'POST', json: b });
       if (!r.ok) { st.textContent = r.error || 'Could not write it now. Try again in a minute.'; return; }
@@ -423,44 +461,69 @@ import Base from '../../layouts/Base.astro';
     });
     $('ed-send').addEventListener('click', () => share($('ed-link').value, $('ed-title').value || 'Listing', $('ed-send')));
 
-    // ---------- voice ----------
-    let rec = null, recChunks = [], recTimer = null, recStart = 0;
-    const MAX_TALK = 60;
-    function micState(st, title) {
-      const b = $('ed-mic'); b.className = 'rca-mic' + (st === 'rec' ? ' rec' : st === 'busy' ? ' busy' : '');
-      b.innerHTML = st === 'rec' ? I.stop : st === 'busy' ? '<span class="rca-spin lg"></span>' : I.mic;
-      b.disabled = st === 'busy'; b.setAttribute('aria-label', st === 'rec' ? 'Stop' : 'Start talking');
-      if (title) $('ed-mic-title').textContent = title;
+    // ---------- your words: typed or spoken ----------
+    function applyFields(f) {
+      f = f || {}; let n = 0;
+      for (const k of FIELDS) if (k !== 'notes' && f[k]) { $('ed-' + k).value = f[k]; n++; }
+      if (f.deal === 'sale' || f.deal === 'rent') setDeal(f.deal);
+      drawTitle(); if (n) $('ed-details').open = true;
+      return n;
     }
-    function micIdle() { micState('idle', 'Tap and talk'); }
-    function micSay(t) { $('ed-mic-title').textContent = t; }
-    async function micStart() {
-      if (!navigator.mediaDevices || !window.MediaRecorder) { micSay('The microphone is not available here — type the details below.'); $('ed-details').open = true; return; }
+    const addText = (el, t, sep) => { const v = el.value.trim(); el.value = v ? v + sep + t : t; };
+    const drawFill = () => { $('ed-fill').disabled = $('ed-notes').value.trim().length < 10; };
+    $('ed-notes').addEventListener('input', drawFill);
+    $('ed-fill').addEventListener('click', async () => {
+      const say = $('ed-mic-title'); $('ed-fill').disabled = true; say.textContent = 'Writing your listing…';
+      const r = await call('/draft', { method: 'POST', json: { text: $('ed-notes').value, current: fields() } }); drawFill();
+      if (!r.ok) { say.textContent = r.error || 'Could not write the listing now. Try again in a minute.'; return; }
+      say.textContent = applyFields(r.fields) ? 'Done. Check the details below.' : 'Add a little more about the place and try again.';
+    });
+
+    // One recorder, two places: the notes box (words become the listing) and the description (words are written down as said).
+    const MIC = { notes: { btn: 'ed-mic', say: 'ed-mic-title', idle: 'Type here, or tap the microphone and talk' }, desc: { btn: 'ed-dictate', say: 'ed-write-status', idle: '' } };
+    let rec = null, recChunks = [], recTimer = null, recStart = 0, recFor = 'notes', recDrop = false;
+    const MAX_TALK = 60;
+    function micState(st, text) {
+      const m = MIC[recFor], b = $(m.btn);
+      b.classList.toggle('rec', st === 'rec'); b.classList.toggle('busy', st === 'busy'); b.disabled = st === 'busy';
+      if (recFor === 'notes') { b.innerHTML = st === 'rec' ? I.stop : st === 'busy' ? '<span class="rca-spin"></span>' : I.mic; b.setAttribute('aria-label', st === 'rec' ? 'Stop' : 'Start talking'); }
+      else b.innerHTML = st === 'rec' ? I.stopS + 'Stop' : st === 'busy' ? 'Writing…' : I.micS + 'Dictate';
+      $(MIC[recFor === 'notes' ? 'desc' : 'notes'].btn).disabled = st !== 'idle';      // one recording at a time
+      if (text !== undefined) $(m.say).textContent = text;
+    }
+    function micReset() { for (const k of ['desc', 'notes']) { recFor = k; micState('idle', MIC[k].idle); } }
+    async function micStart(target) {
+      recFor = target; const m = MIC[target];
+      if (!navigator.mediaDevices || !window.MediaRecorder) return micState('idle', 'The microphone is not available here — type instead.');
       let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-      catch { micSay('Microphone access was not given — type the details below.'); $('ed-details').open = true; return; }
-      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      catch { return micState('idle', 'Microphone access was not given — type instead.'); }
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((x) => MediaRecorder.isTypeSupported(x)) || '';
       rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined); recChunks = [];
       rec.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
-      rec.onstop = () => { stream.getTracks().forEach((t) => t.stop()); clearInterval(recTimer); micSend(new Blob(recChunks, { type: rec.mimeType || 'audio/webm' })); rec = null; };
-      rec.start(); recStart = Date.now();
-      micState('rec');
-      const tick = () => { const sec = Math.floor((Date.now() - recStart) / 1000); micSay(`Listening… ${sec}s — tap to finish`); if (sec >= MAX_TALK && rec) rec.stop(); };
+      rec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop()); clearInterval(recTimer);
+        const blob = new Blob(recChunks, { type: rec.mimeType || 'audio/webm' }); rec = null;
+        if (recDrop) { recDrop = false; return micState('idle', m.idle); }
+        micSend(blob);
+      };
+      rec.start(); recStart = Date.now(); micState('rec');
+      const tick = () => { const sec = Math.floor((Date.now() - recStart) / 1000); $(m.say).textContent = `Listening… ${sec}s — tap to finish`; if (sec >= MAX_TALK && rec) rec.stop(); };
       tick(); recTimer = setInterval(tick, 500);
     }
     async function micSend(blob) {
-      micState('busy', 'Writing your listing…');
-      if (blob.size < 2000) { micIdle(); micSay('That was too short — tap and talk again.'); return; }
-      const fd = new FormData(); fd.append('audio', blob, blob.type.includes('mp4') ? 'voice.mp4' : 'voice.webm'); fd.append('current', JSON.stringify(fields()));
-      const r = await call('/voice', { method: 'POST', form: fd }); micIdle();
-      if (!r.ok) { micSay(r.error || 'Could not hear that. Tap and talk again, or type the details.'); return; }
-      const f = r.fields || {};
-      for (const k of FIELDS) if (f[k]) $('ed-' + k).value = f[k];
-      if (f.deal === 'sale' || f.deal === 'rent') setDeal(f.deal);
-      drawTitle();
-      $('ed-heard').textContent = 'We heard: “' + r.transcript + '”'; $('ed-heard').classList.remove('hidden');
-      $('ed-details').open = true; micSay('Done. Check the details below.');
+      const notes = recFor === 'notes';
+      micState('busy', notes ? 'Writing your listing…' : 'Writing down your words…');
+      if (blob.size < 2000) return micState('idle', 'That was too short — tap and talk again.');
+      const fd = new FormData(); fd.append('audio', blob, blob.type.includes('mp4') ? 'voice.mp4' : 'voice.webm');
+      if (notes) { fd.append('current', JSON.stringify(fields())); fd.append('notes', $('ed-notes').value); } else fd.append('mode', 'dictate');
+      const r = await call('/voice', { method: 'POST', form: fd });
+      if (!r.ok) return micState('idle', r.error || 'Could not hear that. Tap and talk again, or type.');
+      if (!notes) { addText($('ed-description'), r.transcript, ' '); return micState('idle', 'Added. Edit it as you like.'); }
+      addText($('ed-notes'), r.transcript, '\n'); drawFill();
+      micState('idle', applyFields(r.fields) ? 'Done. Check the details below.' : 'Your words are written down. Tap “Fill in the listing” to try again.');
     }
-    $('ed-mic').addEventListener('click', () => { if (rec) rec.stop(); else micStart(); });
+    $('ed-mic').addEventListener('click', () => { if (rec) rec.stop(); else micStart('notes'); });
+    $('ed-dictate').addEventListener('click', () => { if (rec) rec.stop(); else micStart('desc'); });
 
     // ---------- photos ----------
     function noteOf(p, i) {
@@ -595,7 +658,8 @@ import Base from '../../layouts/Base.astro';
     // ---------- start ----------
     (async () => {
       // Arriving by a sign-in link: confirm it, then drop the token from the address bar.
-      const token = new URLSearchParams(location.search).get('login');
+      const q = new URLSearchParams(location.search), token = q.get('login'), wasDeleted = q.has('deleted');
+      if (wasDeleted) history.replaceState(null, '', '/app/');
       if (token) {
         history.replaceState(null, '', '/app/');
         const v = await call('/login/verify', { method: 'POST', json: { token } });
@@ -604,6 +668,7 @@ import Base from '../../layouts/Base.astro';
       const r = await call('/start', { method: 'POST' });
       if (!r.ok) { $('ap-usage').textContent = ''; return msg(r.error || 'The cabinet is not reachable right now. Reload the page in a minute.'); }
       S = r; drawList(); loadLeads();
+      if (wasDeleted) msg('Your account and everything in it were deleted. This is a new, empty cabinet.');
       if (token && S.user.signIn) { $('si-status').textContent = 'You are signed in.'; msg('You are signed in as ' + S.user.signIn + '.'); }
     })();
   </script>
@@ -630,7 +695,8 @@ import Base from '../../layouts/Base.astro';
     .rca-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -8px; padding-right: 10px; font-size: 17px; color: var(--ink); }
     .rca-textbtn { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #b4b4bb; }
     .rca-textbtn.strong { font-weight: 700; text-decoration: none; }
-    .rca-title { font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 4px; }
+    .rca-title { font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 4px; text-align: center; }
+    #ap-usage { text-align: center; }
     .rca-title.sm { font-size: 28px; margin-bottom: 2px; overflow-wrap: anywhere; }
     .rca-h2 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 28px 0 10px; }
     .rca-h3 { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
@@ -652,7 +718,7 @@ import Base from '../../layouts/Base.astro';
 
     /* bottom bar */
     .rca-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
-      background: #f2f2f7; border-top: 1px solid rgba(0, 0, 0, .08); }   /* solid on purpose: a blurred bar was sometimes not drawn on Android right after the app opened */
+      background: #f2f2f7; border-top: 1px solid rgba(0, 0, 0, .08); }
     .rca-bar-in { max-width: 608px; margin: 0 auto; }
     .rca-bar .rca-status { margin-bottom: 8px; color: var(--ink); }
     .rca-bar-btns { display: flex; gap: 10px; } .rca-bar-btns .rca-btn2 { width: auto; flex: none; white-space: nowrap; } .rca-bar-btns .rca-btn { flex: 1; }
@@ -664,6 +730,10 @@ import Base from '../../layouts/Base.astro';
     .rca-cover { display: block; position: relative; aspect-ratio: 16 / 10; background: var(--fill); } .rca-cover img { width: 100%; height: 100%; object-fit: cover; }
     .rca-nocover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #b4b4bb; }
     .rca-chip { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--dim); }
+    .rca-chip.off { color: #48484a; } .rca-chip.off::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #8e8e93; display: inline-block; }
+    .rca-lcard.off .rca-cover img { filter: grayscale(1); opacity: .75; }
+    .rca-lsw { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 16px 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 500; cursor: pointer; }
+    .rca-lsw small { display: block; font-size: 13px; font-weight: 400; color: var(--dim); margin-top: 1px; }
     .rca-chip.live { color: var(--green); } .rca-chip.live::before, .rca-dot { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; }
     .rca-lt, .rca-ls, .rca-lm { display: block; padding: 0 16px; }
     .rca-lt { font-size: 18px; font-weight: 700; margin-top: 12px; letter-spacing: -.01em; } .rca-ls { font-size: 15px; color: var(--dim); margin-top: 2px; } .rca-lm { font-size: 14px; color: var(--dim); margin-top: 6px; }
@@ -697,13 +767,16 @@ import Base from '../../layouts/Base.astro';
     .rca-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .2); transition: transform .2s; }
     .rca-sw:checked { background: #16a34a; } .rca-sw:checked::after { transform: translateX(20px); } .rca-sw:disabled { opacity: .4; }
 
-    /* voice */
-    .rca-voice { text-align: center; padding-bottom: 22px; } .rca-voice .rca-card-h { text-align: left; margin-bottom: 14px; }
-    .rca-mic { position: relative; width: 92px; height: 92px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; transition: background .2s, transform .15s; }
-    .rca-mic:active { transform: scale(.96); } .rca-mic.rec { background: var(--red); } .rca-mic.busy { background: var(--fill); color: var(--ink); }
-    .rca-mic.rec::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 3px solid rgba(215, 0, 21, .35); animation: rca-pulse 1.3s ease-out infinite; }
-    .rca-voice-t { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin: 14px 0 4px; }
-    .rca-quote { text-align: left; background: var(--bg); border-radius: 12px; padding: 10px 12px; margin-top: 14px; font-size: 14px; color: var(--dim); }
+    /* your words: a box to type in, with the microphone inside */
+    .rca-comp { background: var(--bg); border-radius: 16px; padding: 12px 12px 10px; } .rca-comp:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
+    .rca-comp textarea, .rca-comp textarea:focus { display: block; width: 100%; min-height: 96px; border: 0; padding: 2px 2px 8px; margin: 0; background: transparent; font: inherit; font-size: 17px; line-height: 1.4; color: var(--ink); outline: none; box-shadow: none; resize: vertical; }
+    .rca-comp textarea::placeholder { color: #6e6e73; }
+    .rca-comp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .rca-comp-say { flex: 1; font-size: 14px; line-height: 1.3; color: var(--dim); }
+    .rca-mic { position: relative; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; transition: background .2s, transform .15s; }
+    .rca-mic:active { transform: scale(.96); } .rca-mic.rec { background: var(--red); } .rca-mic.busy { background: var(--fill); color: var(--ink); } .rca-mic:disabled:not(.busy) { opacity: .4; }
+    .rca-mic.rec::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(215, 0, 21, .35); animation: rca-pulse 1.3s ease-out infinite; }
+    .rca-dict.rec { background: var(--red); color: #fff; }
     .rca-spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(17, 17, 20, .15); border-top-color: var(--ink); animation: rca-spin .8s linear infinite; } .rca-spin.lg { width: 30px; height: 30px; }
 
     /* details and fields */
@@ -724,7 +797,8 @@ import Base from '../../layouts/Base.astro';
     .rca-signed { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 16px; }
 
     /* live card */
-    .rca-live-h { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--green); }
+    .rca-live-h { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--green); } .rca-live-h.off { color: var(--ink); } .rca-dot.off { background: #8e8e93; }
+    .rca-activerow { margin-top: 12px; }
     .rca-link { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .rca-link input { flex: 1; min-width: 0; background: var(--bg); border: 0; border-radius: 11px; padding: 0 12px; height: 40px; font-size: 15px; color: var(--ink); }
 
     /* sheets */
