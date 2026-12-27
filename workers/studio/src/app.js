@@ -1,0 +1,378 @@
+// RealtyCopilot cabinet: accounts, listings, photos, public listing pages.
+// Routes (all on realtycopilot.app):
+//   /api/app/*   JSON API for the cabinet page (/app/)
+//   /l/<slug>    public page of one listing
+//   /m/<key>     photos and logos from the R2 bucket
+// Bindings: DB (D1), MEDIA (R2), COUNTER (Durable Object).
+//
+// Accounts: a visitor gets an account on first use, tied to the browser by a session cookie.
+// Sign-in by a link sent to e-mail is the next step (needs an e-mail sending service); the e-mail field is already stored.
+
+export const FREE_LISTINGS = 3;     // listings ever created on the free plan (archiving one does not give it back)
+export const FREE_EDITS = 30;       // AI tidy-ups on the free plan
+export const MAX_PHOTOS = 20;       // photos per listing
+const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
+const MAX_LOGO_BYTES = 500 * 1024;
+const PLAN_PRICE = 50;              // shown on the "paid plan is coming" screen; no payment is taken yet
+const ORIGINS = ['https://realtycopilot.app', 'http://localhost:4321', 'http://127.0.0.1:4321'];
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, created TEXT, email TEXT, email_verified INTEGER DEFAULT 0,
+     name TEXT, brokerage TEXT, phone TEXT, license TEXT, logo TEXT, org_id TEXT, role TEXT DEFAULT 'owner',
+     plan TEXT DEFAULT 'free', edits_used INTEGER DEFAULT 0, listings_created INTEGER DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user_id TEXT, created TEXT)`,
+  `CREATE TABLE IF NOT EXISTS listings (id TEXT PRIMARY KEY, user_id TEXT, org_id TEXT, slug TEXT UNIQUE, status TEXT,
+     deal TEXT, ptype TEXT, title TEXT, location TEXT, price TEXT, beds TEXT, baths TEXT, sqft TEXT, features TEXT,
+     description TEXT, lang TEXT DEFAULT 'en', created TEXT, updated TEXT, views INTEGER DEFAULT 0, leads INTEGER DEFAULT 0)`,
+  `CREATE INDEX IF NOT EXISTS listings_user ON listings (user_id)`,
+  `CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, listing_id TEXT, user_id TEXT, pos INTEGER, w INTEGER, h INTEGER,
+     has_edit INTEGER DEFAULT 0, use_edit INTEGER DEFAULT 0, verdict TEXT, changed REAL, kind TEXT, created TEXT)`,
+  `CREATE INDEX IF NOT EXISTS photos_listing ON photos (listing_id)`,
+  `CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, listing_id TEXT, user_id TEXT, name TEXT, contact TEXT, message TEXT, created TEXT)`,
+  `CREATE INDEX IF NOT EXISTS leads_user ON leads (user_id)`,
+  `CREATE TABLE IF NOT EXISTS waitlist (id TEXT PRIMARY KEY, user_id TEXT, email TEXT, note TEXT, created TEXT)`,
+  `CREATE TABLE IF NOT EXISTS daily (listing_id TEXT, day TEXT, views INTEGER DEFAULT 0, PRIMARY KEY (listing_id, day))`,
+];
+let schemaReady = null;
+function ensureSchema(env) {
+  if (!schemaReady) schemaReady = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).catch((e) => { schemaReady = null; throw e; });
+  return schemaReady;
+}
+
+// ---------- small helpers ----------
+const json = (o, status = 200, extra = {}) =>
+  new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
+const now = () => new Date().toISOString();
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max);
+function rid(n = 16) {
+  const a = new Uint8Array(n); crypto.getRandomValues(a);
+  return [...a].map((b) => (b % 36).toString(36)).join('');
+}
+async function sha256hex(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function readCookie(req, name) {
+  const m = (req.headers.get('Cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([a-z0-9]+)'));
+  return m ? m[1] : null;
+}
+const slugify = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'home';
+// Requests that change something must come from our own pages.
+const fromOurSite = (req) => ORIGINS.includes(req.headers.get('Origin') || '');
+const isJpeg = async (f) => { const b = new Uint8Array(await f.slice(0, 3).arrayBuffer()); return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff; };
+const isPng = async (f) => { const b = new Uint8Array(await f.slice(0, 4).arrayBuffer()); return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47; };
+
+// ---------- accounts ----------
+export async function currentUser(req, env) {
+  const token = readCookie(req, 'rc_sid');
+  if (!token || !env.DB) return null;
+  await ensureSchema(env);
+  return env.DB.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ?').bind(await sha256hex(token)).first();
+}
+async function newAccount(req, env) {
+  const id = 'u_' + rid(14), token = rid(40), t = now();
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO users (id, created) VALUES (?, ?)').bind(id, t),
+    env.DB.prepare('INSERT INTO sessions (hash, user_id, created) VALUES (?, ?, ?)').bind(await sha256hex(token), id, t),
+  ]);
+  const secure = new URL(req.url).protocol === 'https:' ? ' Secure;' : '';
+  const user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first();
+  return { user, cookie: `rc_sid=${token}; Path=/; Max-Age=31536000; HttpOnly;${secure} SameSite=Lax` };
+}
+// One AI tidy-up on the account. False when the free allowance is used up.
+export async function chargeEdit(env, user) {
+  if (user.plan !== 'free') return true;
+  const r = await env.DB.prepare('UPDATE users SET edits_used = edits_used + 1 WHERE id = ? AND edits_used < ?').bind(user.id, FREE_EDITS).run();
+  return r.meta.changes === 1;
+}
+export async function refundEdit(env, user) {
+  if (user.plan !== 'free') return;
+  await env.DB.prepare('UPDATE users SET edits_used = MAX(edits_used - 1, 0) WHERE id = ?').bind(user.id).run();
+}
+
+const photoView = (p) => ({ id: p.id, pos: p.pos, w: p.w, h: p.h, original: `/m/p/${p.id}-o.jpg`, edited: p.has_edit ? `/m/p/${p.id}-e.jpg` : null,
+  useEdited: !!(p.has_edit && p.use_edit), verdict: p.verdict, changed: p.changed });
+
+async function state(env, user) {
+  const rows = await env.DB.prepare(
+    `SELECT l.id, l.slug, l.status, l.deal, l.title, l.location, l.price, l.views, l.leads, l.updated,
+            (SELECT COUNT(*) FROM photos p WHERE p.listing_id = l.id) AS photos,
+            (SELECT p.id || CASE WHEN p.has_edit AND p.use_edit THEN '-e' ELSE '-o' END FROM photos p WHERE p.listing_id = l.id ORDER BY p.pos LIMIT 1) AS cover
+       FROM listings l WHERE l.user_id = ? AND l.status != 'archived' ORDER BY l.updated DESC`).bind(user.id).all();
+  return {
+    user: { email: user.email || '', name: user.name || '', brokerage: user.brokerage || '', phone: user.phone || '', license: user.license || '',
+      logo: user.logo ? '/m/' + user.logo : null, plan: user.plan },
+    limits: { listings: FREE_LISTINGS, edits: FREE_EDITS, photos: MAX_PHOTOS, price: PLAN_PRICE },
+    usage: { listings: user.listings_created, edits: user.edits_used },
+    listings: rows.results.map((l) => ({ ...l, cover: l.cover ? `/m/p/${l.cover}.jpg` : null, url: `/l/${l.slug}/` })),
+  };
+}
+
+const LISTING_FIELDS = { ptype: 60, title: 120, location: 160, price: 40, beds: 8, baths: 8, sqft: 12, features: 600, description: 3000 };
+function listingInput(b) {
+  const out = {};
+  for (const [k, max] of Object.entries(LISTING_FIELDS)) if (k in b) out[k] = clean(b[k], max);
+  if ('deal' in b) out.deal = b.deal === 'rent' ? 'rent' : 'sale';
+  return out;
+}
+async function ownListing(env, user, id) {
+  return env.DB.prepare("SELECT * FROM listings WHERE id = ? AND user_id = ? AND status != 'archived'").bind(id, user.id).first();
+}
+
+// ---------- API ----------
+async function api(req, env, url, path) {
+  const method = req.method;
+  if (method !== 'GET' && !fromOurSite(req)) return json({ error: 'Not allowed from this site.' }, 403);
+  await ensureSchema(env);
+
+  // public: a buyer leaves a request on a listing page
+  if (path === 'lead' && method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const contact = clean(b.contact, 160), name = clean(b.name, 80), message = clean(b.message, 1000);
+    if (contact.length < 5) return json({ error: 'Leave a phone number or e-mail so the agent can reach you.' }, 400);
+    const l = await env.DB.prepare("SELECT id, user_id FROM listings WHERE slug = ? AND status = 'published'").bind(clean(b.slug, 80)).first();
+    if (!l) return json({ error: 'This listing is no longer available.' }, 404);
+    const ip = req.headers.get('CF-Connecting-IP') || '0';
+    const ok = await env.COUNTER.get(env.COUNTER.idFromName('day:' + now().slice(0, 10))).bump('lead:' + ip, 10);
+    if (!ok) return json({ error: 'Too many requests today. Please call the agent instead.' }, 429);
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO leads (id, listing_id, user_id, name, contact, message, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind('ld_' + rid(12), l.id, l.user_id, name, contact, message, now()),
+      env.DB.prepare('UPDATE listings SET leads = leads + 1 WHERE id = ?').bind(l.id),
+    ]);
+    return json({ ok: true });
+  }
+
+  let user = await currentUser(req, env), setCookie = null;
+  if (path === 'start' && method === 'POST') {
+    if (!user) { const a = await newAccount(req, env); user = a.user; setCookie = a.cookie; }
+    return json({ ok: true, ...(await state(env, user)) }, 200, setCookie ? { 'Set-Cookie': setCookie } : {});
+  }
+  if (!user) return json({ error: 'Open your cabinet first.', code: 'no_session' }, 401);
+
+  if (path === 'me' && method === 'GET') return json({ ok: true, ...(await state(env, user)) });
+
+  if (path === 'profile' && method === 'PUT') {
+    const b = await req.json().catch(() => ({}));
+    const email = clean(b.email, 160);
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
+    await env.DB.prepare('UPDATE users SET name = ?, brokerage = ?, phone = ?, license = ?, email = ? WHERE id = ?')
+      .bind(clean(b.name, 80), clean(b.brokerage, 100), clean(b.phone, 40), clean(b.license, 40), email, user.id).run();
+    return json({ ok: true });
+  }
+  if (path === 'logo' && method === 'POST') {
+    const f = (await req.formData().catch(() => null))?.get('logo');
+    if (!f || typeof f === 'string') return json({ error: 'Attach a logo file.' }, 400);
+    if (f.size > MAX_LOGO_BYTES) return json({ error: 'Logo too large (max 500 KB).' }, 400);
+    const ext = (await isPng(f)) ? 'png' : (await isJpeg(f)) ? 'jpg' : null;
+    if (!ext) return json({ error: 'Logo must be a PNG or JPG file.' }, 400);
+    const key = `logo/${rid(18)}.${ext}`;
+    await env.MEDIA.put(key, f.stream(), { httpMetadata: { contentType: ext === 'png' ? 'image/png' : 'image/jpeg' } });
+    if (user.logo) await env.MEDIA.delete(user.logo).catch(() => {});
+    await env.DB.prepare('UPDATE users SET logo = ? WHERE id = ?').bind(key, user.id).run();
+    return json({ ok: true, logo: '/m/' + key });
+  }
+  if (path === 'waitlist' && method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const email = clean(b.email, 160);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
+    await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), user.id, email, clean(b.note, 300), now()).run();
+    return json({ ok: true });
+  }
+  if (path === 'leads' && method === 'GET') {
+    const r = await env.DB.prepare(`SELECT d.name, d.contact, d.message, d.created, l.title FROM leads d JOIN listings l ON l.id = d.listing_id
+      WHERE d.user_id = ? ORDER BY d.created DESC LIMIT 50`).bind(user.id).all();
+    return json({ ok: true, leads: r.results });
+  }
+
+  if (path === 'listings' && method === 'POST') {
+    // Check-and-count in one statement, so two taps cannot create a fourth free listing.
+    const r = await env.DB.prepare("UPDATE users SET listings_created = listings_created + 1 WHERE id = ? AND (plan != 'free' OR listings_created < ?)").bind(user.id, FREE_LISTINGS).run();
+    if (r.meta.changes !== 1) return json({ error: `The free plan includes ${FREE_LISTINGS} listings.`, code: 'paywall', price: PLAN_PRICE }, 402);
+    const b = listingInput(await req.json().catch(() => ({})));
+    const id = 'l_' + rid(14), t = now(), title = b.title || 'New listing', slug = slugify(title) + '-' + rid(5);
+    await env.DB.prepare(`INSERT INTO listings (id, user_id, org_id, slug, status, deal, ptype, title, location, price, beds, baths, sqft, features, description, created, updated)
+      VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(id, user.id, user.org_id || null, slug, b.deal || 'sale', b.ptype || '', title, b.location || '', b.price || '', b.beds || '', b.baths || '', b.sqft || '', b.features || '', b.description || '', t, t).run();
+    return json({ ok: true, id, url: `/l/${slug}/` });
+  }
+
+  let m = path.match(/^listings\/(l_[a-z0-9]+)$/);
+  if (m) {
+    const l = await ownListing(env, user, m[1]);
+    if (!l) return json({ error: 'Listing not found.' }, 404);
+    if (method === 'GET') {
+      const ph = await env.DB.prepare('SELECT * FROM photos WHERE listing_id = ? ORDER BY pos').bind(l.id).all();
+      return json({ ok: true, listing: { ...l, url: `/l/${l.slug}/` }, photos: ph.results.map(photoView) });
+    }
+    if (method === 'DELETE') {
+      await env.DB.prepare("UPDATE listings SET status = 'archived', updated = ? WHERE id = ?").bind(now(), l.id).run();
+      return json({ ok: true });
+    }
+    if (method === 'PUT') {
+      const b = await req.json().catch(() => ({}));
+      const f = listingInput(b), sets = [], vals = [];
+      for (const [k, v] of Object.entries(f)) { sets.push(`${k} = ?`); vals.push(v); }
+      if (b.status === 'published' || b.status === 'draft') {
+        if (b.status === 'published') {
+          const title = f.title ?? l.title, location = f.location ?? l.location;
+          const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM photos WHERE listing_id = ?').bind(l.id).first();
+          if (!title || !location || !n.n) return json({ error: 'To publish, add a title, a location and at least one photo.' }, 400);
+        }
+        sets.push('status = ?'); vals.push(b.status);
+        // The address is made when the listing is first published, from the title it has by then.
+        if (b.status === 'published' && l.status === 'draft' && /^new-listing-/.test(l.slug)) {
+          l.slug = slugify(f.title ?? l.title) + '-' + rid(5); sets.push('slug = ?'); vals.push(l.slug);
+        }
+      }
+      sets.push('updated = ?'); vals.push(now());
+      const stmts = [env.DB.prepare(`UPDATE listings SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, l.id)];
+      if (Array.isArray(b.order)) b.order.slice(0, MAX_PHOTOS).forEach((pid, i) =>
+        stmts.push(env.DB.prepare('UPDATE photos SET pos = ? WHERE id = ? AND listing_id = ?').bind(i, clean(pid, 40), l.id)));
+      if (b.use && typeof b.use === 'object') for (const [pid, v] of Object.entries(b.use).slice(0, MAX_PHOTOS))
+        stmts.push(env.DB.prepare('UPDATE photos SET use_edit = ? WHERE id = ? AND listing_id = ? AND has_edit = 1').bind(v ? 1 : 0, clean(pid, 40), l.id));
+      await env.DB.batch(stmts);
+      return json({ ok: true, url: `/l/${l.slug}/` });
+    }
+  }
+
+  m = path.match(/^listings\/(l_[a-z0-9]+)\/photos$/);
+  if (m && method === 'POST') {
+    const l = await ownListing(env, user, m[1]);
+    if (!l) return json({ error: 'Listing not found.' }, 404);
+    const c = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(MAX(pos), -1) AS last FROM photos WHERE listing_id = ?').bind(l.id).first();
+    if (c.n >= MAX_PHOTOS) return json({ error: `A listing can hold up to ${MAX_PHOTOS} photos.`, code: 'full' }, 400);
+    const form = await req.formData().catch(() => null);
+    const orig = form?.get('original'), edit = form?.get('edited');
+    if (!orig || typeof orig === 'string' || !(await isJpeg(orig))) return json({ error: 'Send the photo as a JPEG file.' }, 400);
+    if (orig.size > MAX_PHOTO_BYTES) return json({ error: 'Photo too large (max 3 MB).' }, 400);
+    const hasEdit = edit && typeof edit !== 'string' && edit.size <= MAX_PHOTO_BYTES && (await isJpeg(edit));
+    let meta = {}; try { meta = JSON.parse(form.get('meta') || '{}'); } catch { meta = {}; }
+    const id = 'ph' + rid(18), put = { httpMetadata: { contentType: 'image/jpeg' } };
+    await env.MEDIA.put(`p/${id}-o.jpg`, orig.stream(), put);
+    if (hasEdit) await env.MEDIA.put(`p/${id}-e.jpg`, edit.stream(), put);
+    const verdict = ['ok', 'review'].includes(meta.verdict) ? meta.verdict : null;
+    const row = { id, pos: c.last + 1, w: Math.round(Number(meta.w)) || 0, h: Math.round(Number(meta.h)) || 0, has_edit: hasEdit ? 1 : 0,
+      use_edit: hasEdit && meta.useEdited !== false ? 1 : 0, verdict: hasEdit ? verdict : null, changed: hasEdit ? Number(meta.changed) || 0 : null };
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO photos (id, listing_id, user_id, pos, w, h, has_edit, use_edit, verdict, changed, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, l.id, user.id, row.pos, row.w, row.h, row.has_edit, row.use_edit, row.verdict, row.changed, now()),
+      env.DB.prepare('UPDATE listings SET updated = ? WHERE id = ?').bind(now(), l.id),
+    ]);
+    return json({ ok: true, photo: photoView(row) });
+  }
+
+  m = path.match(/^photos\/(ph[a-z0-9]+)$/);
+  if (m && method === 'DELETE') {
+    const p = await env.DB.prepare('SELECT id FROM photos WHERE id = ? AND user_id = ?').bind(m[1], user.id).first();
+    if (!p) return json({ error: 'Photo not found.' }, 404);
+    await env.DB.prepare('DELETE FROM photos WHERE id = ?').bind(p.id).run();
+    await env.MEDIA.delete([`p/${p.id}-o.jpg`, `p/${p.id}-e.jpg`]).catch(() => {});
+    return json({ ok: true });
+  }
+  return json({ error: 'Not found' }, 404);
+}
+
+// ---------- files ----------
+async function media(env, key) {
+  if (!/^(p\/ph[a-z0-9]+-[oe]\.jpg|logo\/[a-z0-9]+\.(png|jpg))$/.test(key)) return new Response('Not found', { status: 404 });
+  const o = await env.MEDIA.get(key);
+  if (!o) return new Response('Not found', { status: 404 });
+  return new Response(o.body, { headers: { 'Content-Type': o.httpMetadata?.contentType || 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
+}
+
+// ---------- public listing page ----------
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse/i;
+
+async function listingPage(req, env, ctx, slug) {
+  await ensureSchema(env);
+  const l = await env.DB.prepare("SELECT * FROM listings WHERE slug = ? AND status != 'archived'").bind(slug).first();
+  const viewer = l ? await currentUser(req, env) : null;
+  const owner = !!(l && viewer && viewer.id === l.user_id);
+  if (!l || (l.status !== 'published' && !owner))
+    return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Listing not found</title><body style="font-family:system-ui;padding:40px;text-align:center"><h1>This listing is not available</h1><p><a href="https://realtycopilot.app/app/">Create your own listing page →</a></p>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  const [ph, agent] = await Promise.all([
+    env.DB.prepare('SELECT * FROM photos WHERE listing_id = ? ORDER BY pos').bind(l.id).all(),
+    env.DB.prepare('SELECT name, brokerage, phone, email, license, logo FROM users WHERE id = ?').bind(l.user_id).first(),
+  ]);
+  if (!owner && req.method === 'GET' && !BOT.test(req.headers.get('User-Agent') || '')) {
+    const day = now().slice(0, 10);
+    ctx.waitUntil(env.DB.batch([
+      env.DB.prepare('UPDATE listings SET views = views + 1 WHERE id = ?').bind(l.id),
+      env.DB.prepare('INSERT INTO daily (listing_id, day, views) VALUES (?, ?, 1) ON CONFLICT (listing_id, day) DO UPDATE SET views = views + 1').bind(l.id, day),
+    ]).catch(() => {}));
+  }
+  return new Response(listingHTML(l, ph.results.map(photoView), agent || {}, owner), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+function listingHTML(l, photos, a, owner) {
+  const rent = l.deal === 'rent';
+  const price = l.price ? esc(l.price) + (rent && !/\/|per|mo/i.test(l.price) ? ' / month' : '') : '';
+  const facts = [l.ptype, l.beds && `${l.beds} bd`, l.baths && `${l.baths} ba`, l.sqft && `${l.sqft} sqft`].filter(Boolean).map(esc).join(' · ');
+  const shot = (p, hero) => {
+    const src = p.useEdited ? p.edited : p.original;
+    return `<figure class="${hero ? 'hero' : 'cell'}"><a href="${src}"><img src="${src}" alt="${esc(l.title)}" loading="${hero ? 'eager' : 'lazy'}"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ''}></a>${
+      p.useEdited ? `<figcaption><span class="tag">Digitally altered</span> <a href="${p.original}">See the original photo</a></figcaption>` : ''}</figure>`;
+  };
+  const altered = photos.some((p) => p.useEdited);
+  const hasAgent = a.name || a.brokerage || a.phone || a.email || a.logo;
+  const desc = esc(l.description).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
+  const feats = (l.features || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20);
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(l.title)}${l.location ? ' — ' + esc(l.location) : ''}</title>
+<meta name="description" content="${esc((l.description || l.title).slice(0, 150))}">
+<meta name="robots" content="noindex,follow">
+<meta property="og:title" content="${esc(l.title)}"><meta property="og:description" content="${esc((l.description || '').slice(0, 150))}">
+${photos[0] ? `<meta property="og:image" content="https://realtycopilot.app${photos[0].useEdited ? photos[0].edited : photos[0].original}">` : ''}
+<link rel="icon" href="/favicon.svg">
+<style>*{box-sizing:border-box}body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#111827;background:#f9fafb;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 64px}a{color:#4338ca}
+.draft{background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:${rent ? '#0369a1' : '#15803d'};border-radius:6px;padding:3px 8px}
+h1{font-size:26px;line-height:1.2;margin:10px 0 2px}.loc{color:#4b5563;font-size:15px}.price{font-size:26px;font-weight:800;color:#4338ca;margin-top:8px}.facts{color:#374151;font-size:15px;margin-top:2px}
+figure{margin:0}img{display:block;width:100%;height:auto;border-radius:14px;background:#e5e7eb}.hero{margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}.cell img{aspect-ratio:4/3;object-fit:cover}
+figcaption{font-size:12px;color:#4b5563;margin-top:4px}.tag{display:inline-block;background:#111827;color:#fff;font-weight:700;font-size:10px;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:2px 6px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;margin-top:16px}h2{font-size:18px;margin:0 0 8px}
+ul.f{margin:0;padding-left:18px;columns:2;font-size:15px}@media(max-width:520px){ul.f{columns:1}}
+.agent{display:flex;gap:14px;align-items:center}.agent img{width:64px;height:64px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid #e5e7eb}
+label{display:block;font-size:14px;font-weight:600;margin-top:10px}input,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:11px 12px;font:inherit;margin-top:4px}
+button{margin-top:12px;background:#4f46e5;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;min-height:44px}button:hover{background:#4338ca}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #4f46e5;outline-offset:2px}
+.note{font-size:12px;color:#6b7280;margin-top:14px}.ok{color:#15803d;font-weight:600}.bad{color:#b91c1c;font-weight:600}
+.foot{text-align:center;font-size:12px;color:#6b7280;margin-top:26px}</style></head><body><main class="wrap">
+${owner && l.status !== 'published' ? '<div class="draft"><strong>Draft.</strong> Only you can see this page. Publish it in your cabinet to share the link.</div>' : ''}
+<span class="badge">${rent ? 'For rent' : 'For sale'}</span>
+<h1>${esc(l.title)}</h1>${l.location ? `<div class="loc">${esc(l.location)}</div>` : ''}
+${price ? `<div class="price">${price}</div>` : ''}${facts ? `<div class="facts">${facts}</div>` : ''}
+${photos[0] ? shot(photos[0], true) : ''}
+${photos.length > 1 ? `<div class="grid">${photos.slice(1).map((p) => shot(p, false)).join('')}</div>` : ''}
+${altered ? '<p class="note">Photos marked “Digitally altered” were tidied with AI: loose clutter and personal items were removed. Nothing about the property itself was changed, and the original of each photo is one tap away.</p>' : ''}
+${desc ? `<section class="card"><h2>About this ${rent ? 'rental' : 'home'}</h2><p>${desc}</p></section>` : ''}
+${feats.length ? `<section class="card"><h2>Features</h2><ul class="f">${feats.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></section>` : ''}
+${hasAgent ? `<section class="card"><h2>Listed by</h2><div class="agent">${a.logo ? `<img src="/m/${esc(a.logo)}" alt="${esc(a.brokerage || a.name || 'Agent')} logo">` : ''}<div>
+${a.name ? `<strong>${esc(a.name)}</strong><br>` : ''}${a.brokerage ? `${esc(a.brokerage)}<br>` : ''}${a.license ? `<span class="loc">Lic. #${esc(a.license)}</span><br>` : ''}
+${a.phone ? `<a href="tel:${esc(a.phone.replace(/[^+\d]/g, ''))}">${esc(a.phone)}</a><br>` : ''}${a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : ''}</div></div></section>` : ''}
+<section class="card"><h2>${rent ? 'Ask about this rental' : 'Ask about this home'}</h2>
+<form id="lead"><label for="ln">Your name</label><input id="ln" autocomplete="name" maxlength="80">
+<label for="lc">Phone or e-mail *</label><input id="lc" required autocomplete="email" maxlength="160">
+<label for="lm">Message</label><textarea id="lm" rows="3" maxlength="1000" placeholder="${rent ? 'When would you like to move in?' : 'When would you like to see it?'}"></textarea>
+<button type="submit">Send request</button> <span id="ls" role="status" aria-live="polite"></span></form></section>
+<p class="foot">Page made with <a href="https://realtycopilot.app/app/">RealtyCopilot</a> — listing pages for agents, free to start.</p>
+</main><script>
+document.getElementById('lead').addEventListener('submit',async function(e){e.preventDefault();var s=document.getElementById('ls');s.className='';s.textContent='Sending…';
+try{var r=await fetch('/api/app/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:${JSON.stringify(l.slug)},name:document.getElementById('ln').value,contact:document.getElementById('lc').value,message:document.getElementById('lm').value})});
+var j=await r.json();if(r.ok){s.className='ok';s.textContent='Sent. The agent will get back to you.';e.target.reset();}else{s.className='bad';s.textContent=j.error||'Could not send. Try again.';}}
+catch(x){s.className='bad';s.textContent='Connection lost. Try again.';}});
+</script></body></html>`;
+}
+
+// ---------- entry ----------
+export async function handleApp(req, env, ctx, url) {
+  const p = url.pathname;
+  if (p.startsWith('/api/app/')) return api(req, env, url, p.slice(9).replace(/\/$/, ''));
+  if (p.startsWith('/m/') && req.method === 'GET') return media(env, p.slice(3));
+  const m = p.match(/^\/l\/([a-z0-9-]{3,80})\/?$/);
+  if (m && (req.method === 'GET' || req.method === 'HEAD')) return listingPage(req, env, ctx, m[1]);
+  return null;
+}
