@@ -1,9 +1,9 @@
 {
-  "name": "RealtyCopilot — AI Listing Studio",
+  "name": "RealtyCopilot — Listings from your phone",
   "short_name": "RealtyCopilot",
-  "description": "Listing copy, virtual staging and live property pages for real estate agents, plus free calculators.",
-  "id": "/ai/",
-  "start_url": "/ai/?source=app",
+  "description": "Snap the rooms, say a few words, share the link. Listing pages for real estate agents, made on the phone.",
+  "id": "/app/",
+  "start_url": "/app/?source=app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
@@ -18,6 +18,7 @@
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
+    { "name": "My listings", "short_name": "Listings", "url": "/app/?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "AI Listing Studio", "short_name": "Studio", "url": "/ai/?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Mortgage Calculator", "short_name": "Mortgage", "url": "/mortgage-calculator/?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]

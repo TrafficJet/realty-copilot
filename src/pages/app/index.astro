@@ -2,133 +2,181 @@
 import Base from '../../layouts/Base.astro';
 ---
 <Base
-  title="My Listings — RealtyCopilot"
-  description="Your listings in one place: tidy the photos, write the description, publish a page for each property and share the link."
+  title="Listings — RealtyCopilot"
+  description="Snap the rooms, say a few words, share the link. Your listings in one place."
   canonical="https://realtycopilot.app/app/"
   noindex={true}
+  bare={true}
+  themeColor="#f2f2f7"
 >
-  <div class="max-w-5xl mx-auto px-4 pb-16">
-    <div class="pt-8 pb-4 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <p class="text-sm font-bold text-indigo-600 uppercase tracking-wide">RealtyCopilot · beta</p>
-        <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">My listings</h1>
-        <p class="text-base font-semibold text-gray-800 mt-1">Snap. Speak. Share. <span class="font-normal text-gray-600">A listing page from your phone in minutes.</span></p>
-        <p id="ap-usage" class="text-sm text-gray-600 mt-1">Opening your cabinet…</p>
+  <div class="rca">
+    <!-- ============ list ============ -->
+    <section id="ap-list" class="rca-view wide">
+      <header class="rca-top">
+        <a href="/" class="rca-brand" aria-label="RealtyCopilot home">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" transform="translate(2 2)"/></svg>
+          RealtyCopilot
+        </a>
+        <button id="ap-acct-open" class="rca-icon" aria-label="Account">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.2a6.6 6.6 0 0 1 11.6 0"/></svg>
+        </button>
+      </header>
+      <h1 class="rca-title">Listings</h1>
+      <p id="ap-usage" class="rca-dim">Opening…</p>
+      <p id="ap-msg" class="hidden rca-note" role="status" aria-live="polite"></p>
+      <button id="ap-keep" class="hidden rca-keep"><span>Keep your listings safe — add your e-mail</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+
+      <div id="ap-cards" class="rca-cards"></div>
+      <div id="ap-empty" class="hidden rca-empty">
+        <p class="rca-empty-h">Snap. Speak. Share.</p>
+        <p class="rca-dim">A listing page from your phone in minutes.</p>
+        <ol class="rca-steps">
+          <li><span>1</span>Take photos of the rooms</li>
+          <li><span>2</span>Say a few words about the place</li>
+          <li><span>3</span>Send the link to your client</li>
+        </ol>
       </div>
-      <button id="ap-new" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-5 py-3">+ New listing</button>
-    </div>
-    <p id="ap-msg" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-sm px-4 py-3 mb-4" role="status" aria-live="polite"></p>
 
-    <!-- list of cards -->
-    <section id="ap-list">
-      <div id="ap-cards" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-      <p id="ap-empty" class="hidden text-gray-600 bg-gray-50 border border-gray-200 rounded-2xl p-6 text-center">No listings yet. Tap <strong>New listing</strong>: add the photos, describe the place, and you get a page to share.</p>
-
-      <section id="ap-signin" class="hidden mt-8 bg-white border border-gray-200 rounded-2xl p-5">
-        <h2 class="font-bold text-gray-900">Open your cabinet on any device</h2>
-        <div id="si-out">
-          <p class="text-sm text-gray-600 mt-1">Right now your listings are kept in this browser only. Confirm your e-mail and you can sign in from your phone or computer with a one-time link — no password.</p>
-          <div class="mt-3 flex flex-col sm:flex-row gap-2"><label class="sr-only" for="si-email">E-mail</label><input id="si-email" type="email" class="rc-in sm:max-w-xs" placeholder="you@example.com" autocomplete="email" /><button id="si-send" class="rc-sb whitespace-nowrap">E-mail me a sign-in link</button></div>
-        </div>
-        <div id="si-in" class="hidden mt-1 flex flex-wrap items-center gap-3 text-sm text-gray-700"><span>Signed in as <strong id="si-who"></strong></span><button id="si-logout" class="rc-sb">Sign out on this device</button></div>
-        <p id="si-status" class="text-sm text-gray-600 mt-2" role="status" aria-live="polite"></p>
+      <section id="ap-leads" class="hidden">
+        <h2 class="rca-h2">Requests</h2>
+        <div id="ap-leads-list" class="rca-card rca-leads"></div>
       </section>
 
-      <details id="ap-profile" class="mt-6 bg-white border border-gray-200 rounded-2xl p-5">
-        <summary class="font-bold text-gray-900 cursor-pointer">Your details on listing pages <span class="font-normal text-gray-500">(optional)</span></summary>
-        <div class="grid sm:grid-cols-2 gap-4 mt-4">
-          <div><label class="rc-lb" for="pf-name">Your name</label><input id="pf-name" class="rc-in" maxlength="80" autocomplete="name" /></div>
-          <div><label class="rc-lb" for="pf-brokerage">Brokerage</label><input id="pf-brokerage" class="rc-in" maxlength="100" /></div>
-          <div><label class="rc-lb" for="pf-phone">Phone</label><input id="pf-phone" class="rc-in" maxlength="40" autocomplete="tel" /></div>
-          <div><label class="rc-lb" for="pf-email">E-mail</label><input id="pf-email" type="email" class="rc-in" maxlength="160" autocomplete="email" /></div>
-          <div><label class="rc-lb" for="pf-license">License number</label><input id="pf-license" class="rc-in" maxlength="40" /></div>
-          <div><label class="rc-lb" for="pf-logo">Logo (PNG or JPG, up to 500 KB)</label><input id="pf-logo" type="file" accept="image/png,image/jpeg" class="block text-sm mt-1" /><img id="pf-logo-img" alt="Your logo" class="hidden mt-2 h-14 w-14 object-contain border border-gray-200 rounded-lg" /></div>
+      <div class="rca-bar"><div class="rca-bar-in">
+        <button id="ap-new" class="hidden rca-btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New listing</button>
+      </div></div>
+    </section>
+
+    <!-- ============ editor ============ -->
+    <section id="ap-edit" class="hidden rca-view">
+      <header class="rca-top">
+        <button id="ed-back" class="rca-back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Listings</button>
+        <a id="ed-preview" class="hidden rca-textbtn" target="_blank" rel="noopener">Preview</a>
+      </header>
+
+      <div class="rca-card">
+        <div class="rca-card-h"><h2>Photos</h2><span id="ed-count" class="rca-dim"></span></div>
+        <input id="ed-files" type="file" accept="image/*" multiple class="sr-only" />
+        <div id="ed-photos" class="rca-grid"></div>
+        <div class="rca-under"><p id="ed-photo-status" class="rca-status" role="status" aria-live="polite"></p><button id="ed-sort" class="hidden rca-textbtn">Sort automatically</button></div>
+        <div class="rca-rows">
+          <label class="rca-row"><span><span class="rca-row-t">Tidy new photos with AI</span><span class="rca-row-s">Clears clutter and personal items. Never changes the property. <span id="ed-quota"></span></span></span><input id="ed-tidy" type="checkbox" checked class="rca-sw" /></label>
+          <label class="rca-row rca-subrow"><span class="rca-row-t">Remove cars and bins out front</span><input id="ed-cars" type="checkbox" class="rca-sw" /></label>
+          <label class="rca-row rca-subrow"><span class="rca-row-t">Balance the light</span><input id="ed-light" type="checkbox" class="rca-sw" /></label>
         </div>
-        <div class="mt-4 flex items-center gap-3"><button id="pf-save" class="rc-sb">Save details</button><span id="pf-status" class="text-sm text-gray-600" role="status" aria-live="polite"></span></div>
-        <p class="text-xs text-gray-500 mt-3">Leave any field empty and it simply does not appear.</p>
+      </div>
+
+      <div class="rca-card rca-voice">
+        <button id="ed-mic" class="rca-mic" aria-label="Start talking"></button>
+        <p id="ed-mic-title" class="rca-voice-t">Tap and talk</p>
+        <p id="ed-mic-hint" class="rca-dim">Say it the way you would to a client: sale or rent, bedrooms, size, where it is, the price, what is good about it.</p>
+        <p id="ed-heard" class="hidden rca-quote"></p>
+      </div>
+
+      <details id="ed-details" class="rca-card rca-details">
+        <summary><span>Details</span><span class="rca-dim rca-sum-s">Check or type by hand</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></summary>
+        <div class="rca-seg" role="group" aria-label="Type of deal">
+          <button id="ed-sale">For sale</button>
+          <button id="ed-rent">For rent</button>
+        </div>
+        <div class="rca-fields">
+          <label class="rca-f" for="ed-title"><span>Title</span><input id="ed-title" maxlength="120" placeholder="Sunny 3-bedroom near the park" /></label>
+          <label class="rca-f" for="ed-location"><span>Neighborhood, city, state</span><input id="ed-location" maxlength="160" placeholder="Maple Grove, Austin TX" /></label>
+          <label class="rca-f" for="ed-ptype"><span>Property type</span><select id="ed-ptype"><option>Single-family home</option><option>Condo</option><option>Townhouse</option><option>Apartment</option><option>Multi-family</option><option>Land</option></select></label>
+          <div class="rca-f2">
+            <label class="rca-f" for="ed-price"><span id="ed-price-lb">Price</span><input id="ed-price" maxlength="40" placeholder="$485,000" /></label>
+            <label class="rca-f" for="ed-sqft"><span>Size, sqft</span><input id="ed-sqft" inputmode="numeric" maxlength="12" /></label>
+          </div>
+          <div class="rca-f2">
+            <label class="rca-f" for="ed-beds"><span>Beds</span><input id="ed-beds" inputmode="decimal" maxlength="8" /></label>
+            <label class="rca-f" for="ed-baths"><span>Baths</span><input id="ed-baths" inputmode="decimal" maxlength="8" /></label>
+          </div>
+          <label class="rca-f" for="ed-features"><span>Key features, comma separated</span><input id="ed-features" maxlength="600" placeholder="renovated kitchen, oak floors, deck" /></label>
+          <label class="rca-f last" for="ed-description"><span>Description</span><textarea id="ed-description" rows="6" maxlength="3000" placeholder="Filled in when you talk. You can also type here."></textarea></label>
+        </div>
+        <div class="rca-inline"><button id="ed-write" class="rca-btn2 sm">Write it for me</button><span id="ed-write-status" class="rca-status" role="status" aria-live="polite"></span></div>
       </details>
 
-      <section id="ap-leads" class="hidden mt-6 bg-white border border-gray-200 rounded-2xl p-5">
-        <h2 class="font-bold text-gray-900">Requests from buyers and renters</h2>
-        <div id="ap-leads-list" class="mt-3 space-y-3 text-sm"></div>
-      </section>
-    </section>
-
-    <!-- editor -->
-    <section id="ap-edit" class="hidden">
-      <button id="ed-back" class="rc-sb mb-4">← All listings</button>
-      <div class="bg-gray-50 border border-gray-200 rounded-2xl p-5 sm:p-7">
-        <h2 class="text-lg font-bold mb-2">1 · Take the photos <span id="ed-count" class="text-sm font-normal text-gray-500"></span></h2>
-        <label class="flex items-start gap-2 text-sm text-gray-800 mb-1"><input id="ed-tidy" type="checkbox" checked class="mt-1 h-4 w-4" /><span><strong>Tidy new photos with AI</strong> — clears clutter and personal items, never changes the property. <span id="ed-quota" class="text-gray-500"></span></span></label>
-        <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-700 mb-3 pl-6">
-          <label class="flex items-center gap-2"><input id="ed-cars" type="checkbox" class="h-4 w-4" />remove cars and bins out front</label>
-          <label class="flex items-center gap-2"><input id="ed-light" type="checkbox" class="h-4 w-4" />balance the light</label>
-        </div>
-        <label for="ed-files" class="block cursor-pointer rounded-xl border-2 border-dashed border-indigo-300 bg-white hover:bg-indigo-50 text-center px-4 py-6">
-          <span class="block font-semibold text-gray-900">📷 Take or choose photos</span>
-          <span class="block text-sm text-gray-500 mt-1">JPG, PNG or WebP · up to <span id="ed-max">20</span> per listing</span>
-        </label>
-        <input id="ed-files" type="file" accept="image/*" multiple class="sr-only" />
-        <div class="mt-2 flex flex-wrap items-center gap-3"><button id="ed-sort" class="rc-sb hidden">↕ Sort photos automatically</button><p id="ed-photo-status" class="text-sm text-gray-600" role="status" aria-live="polite"></p></div>
-        <div id="ed-photos" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3"></div>
-
-        <h2 class="text-lg font-bold mt-7 mb-2">2 · Tell us about the place</h2>
-        <div class="rounded-xl border border-indigo-200 bg-white p-4 flex items-center gap-4">
-          <button id="ed-mic" class="shrink-0 h-16 w-16 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-2xl flex items-center justify-center" aria-label="Start talking">🎙</button>
-          <div class="min-w-0">
-            <p id="ed-mic-title" class="font-semibold text-gray-900">Tap and talk</p>
-            <p id="ed-mic-hint" class="text-sm text-gray-600">Say it the way you would to a client: sale or rent, type, bedrooms, size, where it is, the price, what is good about it.</p>
-          </div>
-        </div>
-        <p id="ed-heard" class="hidden text-sm text-gray-600 mt-2"></p>
-        <details id="ed-details" class="mt-3 rounded-xl border border-gray-200 bg-white p-4">
-          <summary class="font-semibold text-gray-900 cursor-pointer">Details <span class="font-normal text-gray-500">— check or type by hand</span></summary>
-          <div class="mt-4">
-                <div class="inline-flex rounded-lg border border-gray-300 overflow-hidden mb-4" role="group" aria-label="Type of deal">
-          <button id="ed-sale" class="px-4 py-2 text-sm font-semibold">For sale</button>
-          <button id="ed-rent" class="px-4 py-2 text-sm font-semibold border-l border-gray-300">For rent</button>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div class="col-span-2"><label class="rc-lb" for="ed-title">Title *</label><input id="ed-title" class="rc-in" maxlength="120" placeholder="Sunny 3-bedroom near the park" /></div>
-          <div class="col-span-2"><label class="rc-lb" for="ed-location">Neighborhood, city, state *</label><input id="ed-location" class="rc-in" maxlength="160" placeholder="Maple Grove, Austin TX" /></div>
-          <div class="col-span-2"><label class="rc-lb" for="ed-ptype">Property type</label><select id="ed-ptype" class="rc-in"><option>Single-family home</option><option>Condo</option><option>Townhouse</option><option>Apartment</option><option>Multi-family</option><option>Land</option></select></div>
-          <div><label class="rc-lb" for="ed-price"><span id="ed-price-lb">Price</span></label><input id="ed-price" class="rc-in" maxlength="40" placeholder="$485,000" /></div>
-          <div><label class="rc-lb" for="ed-sqft">Size (sqft)</label><input id="ed-sqft" class="rc-in" inputmode="numeric" maxlength="12" /></div>
-          <div><label class="rc-lb" for="ed-beds">Beds</label><input id="ed-beds" class="rc-in" inputmode="decimal" maxlength="8" /></div>
-          <div><label class="rc-lb" for="ed-baths">Baths</label><input id="ed-baths" class="rc-in" inputmode="decimal" maxlength="8" /></div>
-          <div class="col-span-2"><label class="rc-lb" for="ed-features">Key features (comma separated)</label><input id="ed-features" class="rc-in" maxlength="600" placeholder="renovated kitchen, oak floors, deck" /></div>
-        </div>
-
-        <label class="rc-lb mt-4" for="ed-description">Description</label>
-        <textarea id="ed-description" class="rc-in" rows="6" maxlength="3000" placeholder="Filled in when you talk. You can also type here, or let AI draft it from the details above."></textarea>
-        <div class="mt-2 flex items-center gap-3"><button id="ed-write" class="rc-sb">✨ Write it for me</button><span id="ed-write-status" class="text-sm text-gray-600" role="status" aria-live="polite"></span></div>
-          </div>
-        </details>
-
-        <h2 class="text-lg font-bold mt-7 mb-1">3 · Share</h2>
-        <div class="mt-2 flex flex-wrap items-center gap-3">
-          <button id="ed-publish" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-5 py-3">Publish and get the link</button>
-          <button id="ed-save" class="rc-sb">Save draft</button>
-          <a id="ed-preview" class="rc-sb" target="_blank" rel="noopener">Preview</a>
-          <button id="ed-archive" class="rc-sb text-red-700 ml-auto">Archive</button>
-        </div>
-        <p id="ed-status" class="text-sm text-gray-600 mt-3" role="status" aria-live="polite"></p>
-        <div id="ed-share" class="hidden mt-4 rounded-xl border border-green-300 bg-green-50 p-4">
-          <p class="font-semibold text-green-900">Published. Share this link with clients:</p>
-          <div class="mt-2 flex gap-2"><input id="ed-link" readonly class="rc-in" /><button id="ed-copy" class="rc-sb whitespace-nowrap">Copy link</button></div>
-          <button id="ed-send" class="mt-3 w-full sm:w-auto bg-green-700 hover:bg-green-800 text-white font-semibold rounded-lg px-5 py-3">Send to a client</button>
-        </div>
+      <div id="ed-share" class="hidden rca-card rca-live">
+        <p class="rca-live-h"><span class="rca-dot"></span>Your page is live</p>
+        <div class="rca-link"><input id="ed-link" readonly aria-label="Link to the listing page" /><button id="ed-copy" class="rca-btn2 sm">Copy</button></div>
       </div>
+
+      <button id="ed-archive" class="hidden rca-danger">Archive listing</button>
+
+      <div class="rca-bar"><div class="rca-bar-in">
+        <p id="ed-status" class="rca-status center" role="status" aria-live="polite"></p>
+        <div class="rca-bar-btns">
+          <button id="ed-save" class="rca-btn2">Save draft</button>
+          <button id="ed-publish" class="rca-btn">Publish</button>
+          <button id="ed-send" class="hidden rca-btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5l4-4 4 4M6 11.5v6A2.5 2.5 0 0 0 8.5 20h7a2.5 2.5 0 0 0 2.5-2.5v-6"/></svg>Send to a client</button>
+        </div>
+      </div></div>
     </section>
 
-    <!-- paid plan screen -->
-    <div id="ap-pay" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pay-h">
-      <div class="bg-white rounded-2xl max-w-md w-full p-6">
-        <h2 id="pay-h" class="text-xl font-extrabold text-gray-900">You have used your 3 free listings</h2>
-        <p class="text-gray-700 mt-2">The paid plan — <strong>$<span id="pay-price">50</span> a month</strong>, unlimited listings — opens soon. Leave your e-mail and we will tell you the day it does.</p>
-        <label class="rc-lb mt-4" for="pay-email">E-mail</label><input id="pay-email" type="email" class="rc-in" autocomplete="email" />
-        <div class="mt-4 flex items-center gap-3"><button id="pay-send" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-5 py-3">Notify me</button><button id="pay-close" class="rc-sb">Close</button></div>
-        <p id="pay-status" class="text-sm text-gray-600 mt-3" role="status" aria-live="polite"></p>
+    <!-- ============ sheets ============ -->
+    <div id="ap-acct" class="hidden rca-sheet" role="dialog" aria-modal="true" aria-labelledby="acct-h">
+      <div class="rca-sheet-in">
+        <div class="rca-sheet-top"><h2 id="acct-h">Account</h2><button class="rca-textbtn strong" data-close>Done</button></div>
+        <section id="ap-signin" class="hidden rca-card">
+          <h3 class="rca-h3">Your listings on any device</h3>
+          <div id="si-out">
+            <p class="rca-dim">Right now your listings are kept on this device only. Add your e-mail and sign in anywhere with a one-time link — no password.</p>
+            <label class="rca-f last" for="si-email"><span>E-mail</span><input id="si-email" type="email" placeholder="you@example.com" autocomplete="email" /></label>
+            <button id="si-send" class="rca-btn mt">E-mail me a sign-in link</button>
+          </div>
+          <div id="si-in" class="hidden rca-signed"><span>Signed in as <strong id="si-who"></strong></span><button id="si-logout" class="rca-btn2 sm">Sign out</button></div>
+          <p id="si-status" class="rca-status" role="status" aria-live="polite"></p>
+        </section>
+        <section id="ap-profile" class="rca-card">
+          <h3 class="rca-h3">Your details on listing pages <span class="rca-dim">· optional</span></h3>
+          <div class="rca-fields">
+            <label class="rca-f" for="pf-name"><span>Your name</span><input id="pf-name" maxlength="80" autocomplete="name" /></label>
+            <label class="rca-f" for="pf-brokerage"><span>Brokerage</span><input id="pf-brokerage" maxlength="100" /></label>
+            <label class="rca-f" for="pf-phone"><span>Phone</span><input id="pf-phone" maxlength="40" autocomplete="tel" inputmode="tel" /></label>
+            <label class="rca-f" for="pf-email"><span>E-mail</span><input id="pf-email" type="email" maxlength="160" autocomplete="email" /></label>
+            <label class="rca-f last" for="pf-license"><span>License number</span><input id="pf-license" maxlength="40" /></label>
+          </div>
+          <div class="rca-inline"><label for="pf-logo" class="rca-btn2 sm">Choose a logo</label><input id="pf-logo" type="file" accept="image/png,image/jpeg" class="sr-only" /><img id="pf-logo-img" alt="Your logo" class="hidden rca-logo" /><span class="rca-dim">PNG or JPG, up to 500 KB</span></div>
+          <button id="pf-save" class="rca-btn mt">Save details</button>
+          <p id="pf-status" class="rca-status" role="status" aria-live="polite"></p>
+          <p class="rca-dim small">Leave a field empty and it simply does not appear.</p>
+        </section>
+      </div>
+    </div>
+
+    <div id="ph-sheet" class="hidden rca-sheet" role="dialog" aria-modal="true" aria-label="Photo">
+      <div class="rca-sheet-in">
+        <img id="ph-img" alt="" class="rca-ph" />
+        <p id="ph-note" class="rca-dim center"></p>
+        <div class="rca-actions">
+          <button id="ph-use" data-pa="use">Use the original</button>
+          <button id="ph-cover" data-pa="cover">Make it the cover</button>
+          <button id="ph-left" data-pa="left">Move earlier</button>
+          <button id="ph-right" data-pa="right">Move later</button>
+          <button data-pa="del" class="danger">Remove photo</button>
+        </div>
+        <button class="rca-btn2 mt" data-close>Cancel</button>
+      </div>
+    </div>
+
+    <div id="ap-confirm" class="hidden rca-sheet" role="alertdialog" aria-modal="true" aria-labelledby="cf-h">
+      <div class="rca-sheet-in">
+        <h2 id="cf-h" class="rca-sheet-h">Archive this listing?</h2>
+        <p class="rca-dim center">Its page will stop opening. It still counts toward your free listings.</p>
+        <button id="cf-yes" class="rca-btn red mt">Archive</button>
+        <button class="rca-btn2 mt" data-close>Cancel</button>
+      </div>
+    </div>
+
+    <div id="ap-pay" class="hidden rca-sheet" role="dialog" aria-modal="true" aria-labelledby="pay-h">
+      <div class="rca-sheet-in">
+        <h2 id="pay-h" class="rca-sheet-h">You have used your 3 free listings</h2>
+        <p class="rca-dim center">The paid plan — <strong>$<span id="pay-price">50</span> a month</strong>, unlimited listings — opens soon. Leave your e-mail and we will tell you the day it does.</p>
+        <div class="rca-card"><label class="rca-f last" for="pay-email"><span>E-mail</span><input id="pay-email" type="email" autocomplete="email" data-focus /></label></div>
+        <button id="pay-send" class="rca-btn mt">Notify me</button>
+        <button id="pay-close" class="rca-btn2 mt" data-close>Close</button>
+        <p id="pay-status" class="rca-status center" role="status" aria-live="polite"></p>
       </div>
     </div>
   </div>
@@ -142,6 +190,31 @@ import Base from '../../layouts/Base.astro';
     let S = null;                 // cabinet state from the server
     let L = null, P = [];         // listing being edited and its photos
     let busy = 0;                 // photos being processed right now
+    const KIND_LABEL = { exterior: 'Outside', living: 'Living room', kitchen: 'Kitchen', dining: 'Dining', bedroom: 'Bedroom', bathroom: 'Bathroom', office: 'Office', hallway: 'Hallway', laundry: 'Laundry', garage: 'Garage', outdoor: 'Yard', view: 'View' };
+    const svg = (d, size = 24, w = 1.8) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const I = {
+      cam: svg('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.2-1.8h6.2L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/>', 34, 1.6),
+      plus: svg('<path d="M12 5v14M5 12h14"/>', 26, 2),
+      mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>', 36, 1.8),
+      stop: '<svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
+      share: svg('<path d="M12 15V4M8 7.5l4-4 4 4M6 11.5v6A2.5 2.5 0 0 0 8.5 20h7a2.5 2.5 0 0 0 2.5-2.5v-6"/>', 18, 2),
+    };
+
+    // ---------- sheets ----------
+    let sheetReturn = null;
+    function openSheet(id) {
+      sheetReturn = document.activeElement; const sh = $(id); sh.classList.remove('hidden'); document.documentElement.classList.add('rca-lock');
+      const f = sh.querySelector('[data-focus]') || sh.querySelector('button'); if (f) f.focus({ preventScroll: true });
+    }
+    function closeSheet(id) {
+      $(id).classList.add('hidden');
+      if (!document.querySelector('.rca-sheet:not(.hidden)')) document.documentElement.classList.remove('rca-lock');
+      if (sheetReturn && sheetReturn.isConnected) sheetReturn.focus({ preventScroll: true }); sheetReturn = null;
+    }
+    document.querySelectorAll('.rca-sheet').forEach((sh) => sh.addEventListener('click', (e) => { if (e.target === sh || e.target.closest('[data-close]')) closeSheet(sh.id); }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.rca-sheet:not(.hidden)').forEach((sh) => closeSheet(sh.id)); });
+    $('ap-acct-open').addEventListener('click', () => openSheet('ap-acct'));
+    $('ap-keep').addEventListener('click', () => openSheet('ap-acct'));
 
     async function call(path, opt = {}) {
       const o = { method: opt.method || 'GET', headers: {} };
@@ -158,43 +231,49 @@ import Base from '../../layouts/Base.astro';
     function drawList() {
       const u = S.usage, lim = S.limits, free = S.user.plan === 'free';
       $('ap-usage').textContent = free
-        ? `Free plan: ${Math.min(u.listings, lim.listings)} of ${lim.listings} listings used · ${Math.max(0, lim.edits - u.edits)} of ${lim.edits} AI tidy-ups left`
+        ? `Free · ${Math.min(u.listings, lim.listings)} of ${lim.listings} listings · ${Math.max(0, lim.edits - u.edits)} AI tidy-ups left`
         : 'Paid plan';
       $('ap-new').classList.remove('hidden');
       $('ap-empty').classList.toggle('hidden', S.listings.length > 0);
-      $('ap-cards').innerHTML = S.listings.map((l) => `
-        <article class="rounded-2xl border border-gray-200 bg-white overflow-hidden flex flex-col">
-          <div class="bg-gray-100" style="aspect-ratio:4/3">${l.cover ? `<img src="${l.cover}" alt="" class="w-full h-full object-cover" loading="lazy" />` : '<div class="w-full h-full flex items-center justify-center text-gray-400 text-sm">No photos yet</div>'}</div>
-          <div class="p-4 flex-1 flex flex-col">
-            <p class="text-xs font-bold uppercase tracking-wide ${l.status === 'published' ? 'text-green-700' : 'text-amber-700'}">${l.status === 'published' ? 'Published' : 'Draft'} · ${l.deal === 'rent' ? 'For rent' : 'For sale'}</p>
-            <p class="font-semibold text-gray-900 mt-1">${escapeHtml(l.title || 'Untitled listing')}</p>
-            <p class="text-sm text-gray-600">${escapeHtml(l.location || '')}${l.price ? ' · ' + escapeHtml(l.price) : ''}</p>
-            <p class="text-sm text-gray-700 mt-2">${l.photos} photo${l.photos === 1 ? '' : 's'} · <strong>${l.views}</strong> view${l.views === 1 ? '' : 's'} · <strong>${l.leads}</strong> request${l.leads === 1 ? '' : 's'}</p>
-            <div class="flex flex-wrap gap-2 mt-3">
-              <button class="rc-sb" data-edit="${l.id}">Edit</button>
-              ${l.status === 'published' ? `<button class="rc-sb" data-copy="${l.url}">Copy link</button><a class="rc-sb" href="${l.url}" target="_blank" rel="noopener">Open</a>` : ''}
-            </div>
-          </div>
-        </article>`).join('');
+      $('ap-keep').classList.toggle('hidden', !!S.user.signIn || S.listings.length === 0);
+      const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+      $('ap-cards').innerHTML = S.listings.map((l) => {
+        const live = l.status === 'published', title = escapeHtml(l.title || 'Untitled listing');
+        const sub = [l.deal === 'rent' ? 'For rent' : 'For sale', l.location, l.price].filter(Boolean).map(escapeHtml).join(' · ');
+        return `<article class="rca-lcard">
+          <button class="rca-lmain" data-edit="${l.id}" aria-label="Edit ${title}">
+            <span class="rca-cover">${l.cover ? `<img src="${l.cover}" alt="" loading="lazy" />` : `<span class="rca-nocover">${I.cam}</span>`}<span class="rca-chip ${live ? 'live' : ''}">${live ? 'Live' : 'Draft'}</span></span>
+            <span class="rca-lt">${title}</span>
+            <span class="rca-ls">${sub}</span>
+            <span class="rca-lm">${n(l.photos, 'photo')}${live ? ` · ${n(l.views, 'view')} · ${n(l.leads, 'request')}` : ''}</span>
+          </button>
+          ${live ? `<div class="rca-lact"><button class="rca-btn2 sm" data-share="${l.url}" data-title="${title}">${I.share}Share</button><a class="rca-btn2 sm" href="${l.url}" target="_blank" rel="noopener">Open</a></div>` : ''}
+        </article>`; }).join('');
       $('ap-cards').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openEditor(b.dataset.edit)));
-      $('ap-cards').querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(location.origin + b.dataset.copy, b)));
+      $('ap-cards').querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', () => share(location.origin + b.dataset.share, b.dataset.title, b)));
       for (const k of ['name', 'brokerage', 'phone', 'email', 'license']) $('pf-' + k).value = S.user[k] || '';
       if (S.user.logo) { $('pf-logo-img').src = S.user.logo; $('pf-logo-img').classList.remove('hidden'); }
       $('ap-signin').classList.remove('hidden');
       $('si-out').classList.toggle('hidden', !!S.user.signIn); $('si-in').classList.toggle('hidden', !S.user.signIn); $('si-who').textContent = S.user.signIn || '';
     }
     async function copy(text, btn) {
-      try { await navigator.clipboard.writeText(text); const t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => (btn.textContent = t), 1500); }
-      catch { prompt('Copy this link:', text); }
+      try { await navigator.clipboard.writeText(text); const t = btn.innerHTML; btn.textContent = 'Copied'; setTimeout(() => (btn.innerHTML = t), 1500); }
+      catch { msg('Copy this link: ' + text); }
+    }
+    async function share(url, title, btn) {
+      if (navigator.share) { try { await navigator.share({ title, url }); } catch { /* closed by the person */ } return; }
+      copy(url, btn);
     }
     async function refresh() { const r = await call('/me'); if (r.ok) { S = r; drawList(); } return r.ok; }
     async function loadLeads() {
       const r = await call('/leads'); if (!r.ok || !r.leads.length) return;
       $('ap-leads').classList.remove('hidden');
-      $('ap-leads-list').innerHTML = r.leads.map((d) => `<div class="border-b border-gray-100 pb-2"><p><strong>${escapeHtml(d.name || 'No name')}</strong> · ${escapeHtml(d.contact)} <span class="text-gray-500">· ${escapeHtml(d.title)} · ${escapeHtml(String(d.created).slice(0, 10))}</span></p>${d.message ? `<p class="text-gray-700">${escapeHtml(d.message)}</p>` : ''}</div>`).join('');
+      $('ap-leads-list').innerHTML = r.leads.map((d) => {
+        const c = String(d.contact || ''), href = /@/.test(c) ? 'mailto:' + c : /^[+\d][\d\s().-]{5,}$/.test(c) ? 'tel:' + c.replace(/[^+\d]/g, '') : '';
+        return `<div class="rca-lead"><p><strong>${escapeHtml(d.name || 'No name')}</strong> · ${href ? `<a href="${escapeHtml(href)}">${escapeHtml(c)}</a>` : escapeHtml(c)}</p>${d.message ? `<p>${escapeHtml(d.message)}</p>` : ''}<p class="rca-dim small">${escapeHtml(d.title)} · ${escapeHtml(String(d.created).slice(0, 10))}</p></div>`; }).join('');
     }
     function show(view) { $('ap-list').classList.toggle('hidden', view !== 'list'); $('ap-edit').classList.toggle('hidden', view !== 'edit'); $('ap-new').classList.toggle('hidden', view !== 'list'); window.scrollTo(0, 0); }
-    function paywall(price) { $('pay-price').textContent = String(price || S.limits.price || 50); $('pay-email').value = S.user.email || ''; $('ap-pay').classList.remove('hidden'); $('pay-email').focus(); }
+    function paywall(price) { $('pay-price').textContent = String(price || S.limits.price || 50); $('pay-email').value = S.user.email || ''; $('pay-status').textContent = ''; openSheet('ap-pay'); }
 
     // A listing is counted only when something is saved in it, not when the form is opened.
     $('ap-new').addEventListener('click', () => {
@@ -227,19 +306,16 @@ import Base from '../../layouts/Base.astro';
     $('si-logout').addEventListener('click', async () => { await call('/logout', { method: 'POST' }); location.href = '/app/'; });
 
     // ---------- paid plan screen ----------
-    $('pay-close').addEventListener('click', () => $('ap-pay').classList.add('hidden'));
     $('pay-send').addEventListener('click', async () => {
       const r = await call('/waitlist', { method: 'POST', json: { email: $('pay-email').value, note: 'paid plan' } });
       $('pay-status').textContent = r.ok ? 'Thank you. We will write to you when the paid plan opens.' : (r.error || 'Could not save. Try again.');
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('ap-pay').classList.add('hidden'); });
 
     // ---------- editor ----------
     const FIELDS = ['title', 'location', 'ptype', 'price', 'sqft', 'beds', 'baths', 'features', 'description'];
     function setDeal(d) {
       L.deal = d;
-      $('ed-sale').className = 'px-4 py-2 text-sm font-semibold ' + (d === 'sale' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700');
-      $('ed-rent').className = 'px-4 py-2 text-sm font-semibold border-l border-gray-300 ' + (d === 'rent' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700');
+      $('ed-sale').classList.toggle('on', d === 'sale'); $('ed-rent').classList.toggle('on', d === 'rent');
       $('ed-sale').setAttribute('aria-pressed', String(d === 'sale')); $('ed-rent').setAttribute('aria-pressed', String(d === 'rent'));
       $('ed-price-lb').textContent = d === 'rent' ? 'Rent per month' : 'Price';
       $('ed-price').placeholder = d === 'rent' ? '$2,400' : '$485,000';
@@ -254,55 +330,65 @@ import Base from '../../layouts/Base.astro';
       } else { L = { id: null, deal: 'sale', status: 'draft', url: '' }; P = []; }
       for (const k of FIELDS) $('ed-' + k).value = L[k] || (k === 'ptype' ? 'Single-family home' : '');
       setDeal(L.deal || 'sale');
-      $('ed-max').textContent = String(S.limits.photos);
-      $('ed-preview').href = L.url || '#'; $('ed-preview').classList.toggle('hidden', !L.id); $('ed-archive').classList.toggle('hidden', !L.id);
-      $('ed-status').textContent = ''; $('ed-photo-status').textContent = ''; $('ed-write-status').textContent = '';
-      $('ed-share').classList.toggle('hidden', L.status !== 'published'); $('ed-link').value = location.origin + L.url;
-      $('ed-publish').textContent = L.status === 'published' ? 'Save changes' : 'Publish and get the link';
-      $('ed-details').open = !!L.id; $('ed-heard').classList.add('hidden'); micIdle();
+      status(''); $('ed-photo-status').textContent = ''; $('ed-write-status').textContent = '';
+      $('ed-details').open = !!L.id; $('ed-heard').classList.add('hidden'); micIdle(); drawBar();
       drawPhotos(); drawQuota(); msg(''); show('edit');
     }
+    function status(t, keep) {
+      const st = $('ed-status'); st.textContent = t; clearTimeout(status.timer);
+      if (t && !keep) status.timer = setTimeout(() => (st.textContent = ''), 4000);
+    }
+    function drawBar() {
+      const live = L.status === 'published';
+      $('ed-publish').classList.toggle('hidden', live); $('ed-send').classList.toggle('hidden', !live);
+      $('ed-save').textContent = live ? 'Save' : 'Save draft';
+      $('ed-share').classList.toggle('hidden', !live); $('ed-link').value = L.url ? location.origin + L.url : '';
+      $('ed-preview').href = L.url || '#'; $('ed-preview').classList.toggle('hidden', !L.id); $('ed-archive').classList.toggle('hidden', !L.id);
+    }
+    const subRows = () => document.querySelectorAll('.rca-subrow').forEach((r) => r.classList.toggle('hidden', !$('ed-tidy').checked));
+    $('ed-tidy').addEventListener('change', subRows);
     function drawQuota() {
       const left = Math.max(0, S.limits.edits - S.usage.edits);
-      $('ed-quota').textContent = S.user.plan === 'free' ? `(${left} of ${S.limits.edits} free left)` : '';
+      $('ed-quota').textContent = S.user.plan === 'free' ? `${left} of ${S.limits.edits} free left.` : '';
       if (S.user.plan === 'free' && left === 0) { $('ed-tidy').checked = false; $('ed-tidy').disabled = true; }
+      subRows();
     }
     function fields() { const b = { deal: L.deal }; for (const k of FIELDS) b[k] = $('ed-' + k).value; return b; }
     async function ensureListing() {
       if (L.id) return true;
       const r = await call('/listings', { method: 'POST', json: fields() });
       if (r.code === 'paywall') { paywall(r.price); return false; }
-      if (!r.ok) { $('ed-status').textContent = r.error || 'Could not create the listing.'; return false; }
-      L.id = r.id; L.url = r.url; S.usage.listings++;
-      $('ed-preview').href = L.url; $('ed-preview').classList.remove('hidden'); $('ed-archive').classList.remove('hidden');
+      if (!r.ok) { status(r.error || 'Could not create the listing.', true); return false; }
+      L.id = r.id; L.url = r.url; S.usage.listings++; drawBar();
       return true;
     }
-    async function save(status) {
-      if (busy) { $('ed-status').textContent = 'Wait for the photos to finish first.'; return false; }
+    async function save(to) {
+      if (busy) { status('Wait for the photos to finish first.'); return false; }
       if (!(await ensureListing())) return false;
-      const b = fields(); if (status) b.status = status;
+      const b = fields(); if (to) b.status = to;
       b.order = P.filter((p) => p.id).map((p) => p.id);
       const r = await call('/listings/' + L.id, { method: 'PUT', json: b });
-      if (!r.ok) { $('ed-status').textContent = r.error || 'Could not save.'; if (status === 'published') $('ed-details').open = true; return false; }
-      if (status) L.status = status;
-      if (r.url) { L.url = r.url; $('ed-preview').href = r.url; $('ed-link').value = location.origin + r.url; }
-      $('ed-status').textContent = 'Saved.';
+      if (!r.ok) { status(r.error || 'Could not save.', true); if (to === 'published') $('ed-details').open = true; return false; }
+      if (to) L.status = to;
+      if (r.url) L.url = r.url;
+      drawBar(); status('Saved.');
       return true;
     }
     $('ed-save').addEventListener('click', () => save(L.status === 'published' ? undefined : 'draft'));
     $('ed-publish').addEventListener('click', async () => {
-      if (await save('published')) { $('ed-share').classList.remove('hidden'); $('ed-publish').textContent = 'Save changes'; $('ed-status').textContent = 'Published.'; $('ed-share').scrollIntoView({ block: 'nearest' }); }
+      if (await save('published')) { status('Published. Send the link to your client.'); $('ed-share').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     });
     $('ed-copy').addEventListener('click', () => copy($('ed-link').value, $('ed-copy')));
     $('ed-back').addEventListener('click', async () => {
-      if (busy) { $('ed-status').textContent = 'Wait for the photos to finish first.'; return; }
+      if (busy) { status('Wait for the photos to finish first.'); return; }
       if (L && (L.id || $('ed-title').value.trim() || $('ed-location').value.trim())) await save();
       await refresh(); loadLeads(); show('list');
     });
-    $('ed-archive').addEventListener('click', async () => {
-      if (!confirm('Archive this listing? Its page will stop opening. It still counts toward your free listings.')) return;
+    $('ed-archive').addEventListener('click', () => openSheet('ap-confirm'));
+    $('cf-yes').addEventListener('click', async () => {
+      closeSheet('ap-confirm');
       const r = await call('/listings/' + L.id, { method: 'DELETE' });
-      if (r.ok) { await refresh(); show('list'); } else $('ed-status').textContent = r.error || 'Could not archive.';
+      if (r.ok) { await refresh(); show('list'); } else status(r.error || 'Could not archive.', true);
     });
 
     $('ed-write').addEventListener('click', async () => {
@@ -313,16 +399,18 @@ import Base from '../../layouts/Base.astro';
       if (!r.ok) { st.textContent = r.error || 'Could not write it now. Try again in a minute.'; return; }
       $('ed-description').value = r.description; st.textContent = 'Draft ready — edit it as you like.';
     });
-    $('ed-send').addEventListener('click', async () => {
-      const url = $('ed-link').value, title = $('ed-title').value || 'Listing';
-      if (navigator.share) { try { await navigator.share({ title, text: title, url }); } catch { /* closed by the person */ } }
-      else copy(url, $('ed-send'));
-    });
+    $('ed-send').addEventListener('click', () => share($('ed-link').value, $('ed-title').value || 'Listing', $('ed-send')));
 
     // ---------- voice ----------
     let rec = null, recChunks = [], recTimer = null, recStart = 0;
     const MAX_TALK = 60;
-    function micIdle() { $('ed-mic').textContent = '🎙'; $('ed-mic').className = 'shrink-0 h-16 w-16 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-2xl flex items-center justify-center'; $('ed-mic').setAttribute('aria-label', 'Start talking'); $('ed-mic').disabled = false; $('ed-mic-title').textContent = 'Tap and talk'; }
+    function micState(st, title) {
+      const b = $('ed-mic'); b.className = 'rca-mic' + (st === 'rec' ? ' rec' : st === 'busy' ? ' busy' : '');
+      b.innerHTML = st === 'rec' ? I.stop : st === 'busy' ? '<span class="rca-spin lg"></span>' : I.mic;
+      b.disabled = st === 'busy'; b.setAttribute('aria-label', st === 'rec' ? 'Stop' : 'Start talking');
+      if (title) $('ed-mic-title').textContent = title;
+    }
+    function micIdle() { micState('idle', 'Tap and talk'); }
     function micSay(t) { $('ed-mic-title').textContent = t; }
     async function micStart() {
       if (!navigator.mediaDevices || !window.MediaRecorder) { micSay('The microphone is not available here — type the details below.'); $('ed-details').open = true; return; }
@@ -333,12 +421,12 @@ import Base from '../../layouts/Base.astro';
       rec.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
       rec.onstop = () => { stream.getTracks().forEach((t) => t.stop()); clearInterval(recTimer); micSend(new Blob(recChunks, { type: rec.mimeType || 'audio/webm' })); rec = null; };
       rec.start(); recStart = Date.now();
-      $('ed-mic').textContent = '■'; $('ed-mic').className = 'shrink-0 h-16 w-16 rounded-full bg-red-600 hover:bg-red-700 text-white text-2xl flex items-center justify-center animate-pulse'; $('ed-mic').setAttribute('aria-label', 'Stop');
+      micState('rec');
       const tick = () => { const sec = Math.floor((Date.now() - recStart) / 1000); micSay(`Listening… ${sec}s — tap to finish`); if (sec >= MAX_TALK && rec) rec.stop(); };
       tick(); recTimer = setInterval(tick, 500);
     }
     async function micSend(blob) {
-      $('ed-mic').disabled = true; $('ed-mic').classList.remove('animate-pulse'); micSay('Writing your listing…');
+      micState('busy', 'Writing your listing…');
       if (blob.size < 2000) { micIdle(); micSay('That was too short — tap and talk again.'); return; }
       const fd = new FormData(); fd.append('audio', blob, blob.type.includes('mp4') ? 'voice.mp4' : 'voice.webm'); fd.append('current', JSON.stringify(fields()));
       const r = await call('/voice', { method: 'POST', form: fd }); micIdle();
@@ -347,38 +435,59 @@ import Base from '../../layouts/Base.astro';
       for (const k of FIELDS) if (f[k]) $('ed-' + k).value = f[k];
       if (f.deal === 'sale' || f.deal === 'rent') setDeal(f.deal);
       $('ed-heard').textContent = 'We heard: “' + r.transcript + '”'; $('ed-heard').classList.remove('hidden');
-      $('ed-details').open = true; micSay('Done — check the details below. Tap to add more.');
+      $('ed-details').open = true; micSay('Done. Check the details below.');
     }
     $('ed-mic').addEventListener('click', () => { if (rec) rec.stop(); else micStart(); });
 
     // ---------- photos ----------
-    function drawPhotos() {
-      $('ed-count').textContent = `(${P.length} of ${S.limits.photos})`;
-      $('ed-sort').classList.toggle('hidden', P.filter((p) => p.state === 'saved').length < 2);
+    function noteOf(p, i) {
       const label = { reading: 'Reading…', tidying: 'Tidying…', saving: 'Saving…', failed: 'Not added' };
-      $('ed-photos').innerHTML = P.map((p, i) => {
-        const src = p.useEdited && p.edited ? p.edited : p.original || p.localUrl;
-        const note = p.state !== 'saved' ? (p.note || label[p.state] || '')
-          : (p.kind && KIND_LABEL[p.kind] ? KIND_LABEL[p.kind] + ' · ' : '') + (p.edited ? (p.useEdited ? 'Tidied ✓' : p.verdict === 'review' ? 'Tidied — please compare' : 'Using original') : (p.note || 'Original'));
-        return `<figure class="rounded-xl border border-gray-200 bg-white overflow-hidden">
-          <div class="relative bg-gray-100" style="aspect-ratio:4/3">${src ? `<img src="${src}" alt="Photo ${i + 1}" class="w-full h-full object-cover" />` : ''}
-            ${p.useEdited && p.edited ? '<span class="absolute left-1 bottom-1 bg-black/70 text-white text-[10px] font-bold tracking-wide rounded px-1.5 py-0.5">DIGITALLY ALTERED</span>' : ''}
-            ${['reading', 'tidying', 'saving'].includes(p.state) ? '<span class="absolute inset-0 flex items-center justify-center bg-white/50"><span class="h-7 w-7 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin"></span></span>' : ''}</div>
-          <figcaption class="p-2">
-            <p class="text-xs ${p.state === 'failed' ? 'text-red-700' : 'text-gray-600'}">${i === 0 && p.state === 'saved' ? '<strong>Cover</strong> · ' : ''}${escapeHtml(note)}</p>
-            ${p.state === 'saved' ? `<div class="flex flex-wrap gap-1 mt-1.5">
-              <button class="rc-xb" data-a="left" data-i="${i}" aria-label="Move photo ${i + 1} earlier" ${i === 0 ? 'disabled' : ''}>←</button>
-              <button class="rc-xb" data-a="right" data-i="${i}" aria-label="Move photo ${i + 1} later" ${i === P.length - 1 ? 'disabled' : ''}>→</button>
-              ${p.edited ? `<button class="rc-xb" data-a="use" data-i="${i}">${p.useEdited ? 'Use original' : 'Use tidied'}</button>` : ''}
-              <button class="rc-xb text-red-700" data-a="del" data-i="${i}" aria-label="Remove photo ${i + 1}">Remove</button></div>` : ''}
-            ${p.state === 'failed' ? `<button class="rc-xb mt-1.5" data-a="drop" data-i="${i}">Dismiss</button>` : ''}
-          </figcaption></figure>`;
-      }).join('');
-      $('ed-photos').querySelectorAll('button[data-a]').forEach((b) => b.addEventListener('click', () => photoAct(b.dataset.a, Number(b.dataset.i))));
+      if (p.state !== 'saved') return p.note || label[p.state] || '';
+      return (i === 0 ? 'Cover · ' : '') + (p.kind && KIND_LABEL[p.kind] ? KIND_LABEL[p.kind] + ' · ' : '')
+        + (p.edited ? (p.useEdited ? 'Tidied ✓' : p.verdict === 'review' ? 'Tidied — please compare' : 'Using original') : (p.note || 'Original'));
     }
+    function drawPhotos() {
+      $('ed-count').textContent = P.length ? `${P.length} of ${S.limits.photos}` : '';
+      $('ed-sort').classList.toggle('hidden', P.filter((p) => p.state === 'saved').length < 2);
+      const room = P.filter((p) => p.state !== 'failed').length < S.limits.photos;
+      const tiles = P.map((p, i) => {
+        const src = p.useEdited && p.edited ? p.edited : p.original || p.localUrl, note = noteOf(p, i), work = ['reading', 'tidying', 'saving'].includes(p.state);
+        const chips = (i === 0 && p.state === 'saved' ? '<span class="rca-tchip tl">Cover</span>' : '')
+          + (p.state === 'saved' && p.edited ? `<span class="rca-tchip bl ${p.useEdited ? '' : p.verdict === 'review' ? 'warn' : 'off'}">${p.useEdited ? 'Tidied' : p.verdict === 'review' ? 'Compare' : 'Original'}</span>` : '');
+        return `<button class="rca-tile${p.state === 'failed' ? ' bad' : ''}" data-i="${i}" data-note="${escapeHtml(note)}" aria-label="Photo ${i + 1}: ${escapeHtml(note)}"${work ? ' disabled' : ''}>
+          ${src ? `<img src="${src}" alt="" />` : ''}${chips}
+          ${work ? `<span class="rca-tover"><span class="rca-spin"></span><span>${escapeHtml(note)}</span></span>` : ''}
+          ${p.state === 'failed' ? `<span class="rca-tover bad"><span>${escapeHtml(note)}</span><span>Tap to dismiss</span></span>` : ''}
+        </button>`;
+      }).join('');
+      const add = !P.length
+        ? `<label for="ed-files" class="rca-add big">${I.cam}<span class="rca-add-t">Take or choose photos</span><span class="rca-dim">Up to ${S.limits.photos} per listing</span></label>`
+        : room ? `<label for="ed-files" class="rca-add">${I.plus}<span>Add</span></label>` : '';
+      $('ed-photos').innerHTML = tiles + add;
+      $('ed-photos').querySelectorAll('.rca-tile').forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.i); if (P[i] && P[i].state === 'failed') photoAct('drop', i); else openPhoto(i);
+      }));
+      if (!$('ph-sheet').classList.contains('hidden')) drawPhotoSheet();
+    }
+    // one photo: bigger view and what can be done with it
+    let phId = null;
+    const phIndex = () => P.findIndex((p) => p.id && p.id === phId);
+    function openPhoto(i) { const p = P[i]; if (!p || p.state !== 'saved') return; phId = p.id; openSheet('ph-sheet'); drawPhotoSheet(); }
+    function drawPhotoSheet() {
+      const i = phIndex(), p = P[i]; if (!p) return closeSheet('ph-sheet');
+      $('ph-img').src = p.useEdited && p.edited ? p.edited : p.original; $('ph-note').textContent = noteOf(p, i);
+      $('ph-use').classList.toggle('hidden', !p.edited); $('ph-use').textContent = p.useEdited ? 'Use the original' : 'Use the tidied photo';
+      $('ph-cover').classList.toggle('hidden', i === 0); $('ph-left').classList.toggle('hidden', i === 0); $('ph-right').classList.toggle('hidden', i === P.length - 1);
+    }
+    $('ph-sheet').querySelectorAll('[data-pa]').forEach((b) => b.addEventListener('click', () => {
+      const a = b.dataset.pa, i = phIndex(); if (i < 0) return closeSheet('ph-sheet');
+      if (a !== 'use') closeSheet('ph-sheet');
+      photoAct(a, i);
+    }));
     async function photoAct(a, i) {
       const p = P[i]; if (!p) return;
       if (a === 'drop') { P.splice(i, 1); return drawPhotos(); }
+      if (a === 'cover') { P.splice(i, 1); P.unshift(p); drawPhotos(); await call('/listings/' + L.id, { method: 'PUT', json: { order: P.filter((x) => x.id).map((x) => x.id) } }); return; }
       if (a === 'left' || a === 'right') {
         const j = a === 'left' ? i - 1 : i + 1; if (j < 0 || j >= P.length) return;
         [P[i], P[j]] = [P[j], P[i]]; drawPhotos();
@@ -388,7 +497,6 @@ import Base from '../../layouts/Base.astro';
       if (a === 'del') { P.splice(i, 1); drawPhotos(); await call('/photos/' + p.id, { method: 'DELETE' }); }
     }
 
-    const KIND_LABEL = { exterior: 'Outside', living: 'Living room', kitchen: 'Kitchen', dining: 'Dining', bedroom: 'Bedroom', bathroom: 'Bathroom', office: 'Office', hallway: 'Hallway', laundry: 'Laundry', garage: 'Garage', outdoor: 'Yard', view: 'View' };
     async function sortPhotos(quiet) {
       if (busy || !L.id) return;
       const st = $('ed-photo-status'), before = st.textContent; st.textContent = 'Putting the photos in order…'; $('ed-sort').disabled = true;
@@ -397,7 +505,7 @@ import Base from '../../layouts/Base.astro';
       const rank = new Map(r.order.map((id, i) => [id, i]));
       P.sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 999) - (rank.has(b.id) ? rank.get(b.id) : 999));
       for (const p of P) if (p.id && r.kinds[p.id]) p.kind = r.kinds[p.id];
-      drawPhotos(); st.textContent = 'Photos sorted: outside first, then living areas, kitchen, bedrooms, baths, yard. Use the arrows to change the order.';
+      drawPhotos(); st.textContent = 'Photos sorted. Tap a photo to move it.';
     }
     $('ed-sort').addEventListener('click', () => sortPhotos(false));
 
@@ -467,23 +575,148 @@ import Base from '../../layouts/Base.astro';
       if (token) {
         history.replaceState(null, '', '/app/');
         const v = await call('/login/verify', { method: 'POST', json: { token } });
-        if (!v.ok) msg(v.error || 'This sign-in link did not work. Ask for a new one below.');
+        if (!v.ok) msg(v.error || 'This sign-in link did not work. Ask for a new one in Account.');
       }
       const r = await call('/start', { method: 'POST' });
       if (!r.ok) { $('ap-usage').textContent = ''; return msg(r.error || 'The cabinet is not reachable right now. Reload the page in a minute.'); }
       S = r; drawList(); loadLeads();
-      if (token && S.user.signIn) $('si-status').textContent = 'You are signed in.';
+      if (token && S.user.signIn) { $('si-status').textContent = 'You are signed in.'; msg('You are signed in as ' + S.user.signIn + '.'); }
     })();
   </script>
 
   <style is:global>
-    .rc-lb { display: block; font-size: 0.8125rem; font-weight: 600; color: #374151; margin-bottom: 0.25rem; }
-    .rc-in { width: 100%; border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 0.625rem 0.75rem; font-size: 0.9375rem; background: #fff; }
-    .rc-sb { display: inline-flex; align-items: center; font-size: 0.8125rem; font-weight: 600; border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 0.5rem 0.75rem; background: #fff; color: #111827; min-height: 40px; }
-    .rc-sb:hover { background: #f3f4f6; }
-    .rc-xb { font-size: 0.75rem; font-weight: 600; border: 1px solid #d1d5db; border-radius: 0.375rem; padding: 0.3rem 0.5rem; background: #fff; min-height: 32px; min-width: 32px; }
-    .rc-xb:disabled { opacity: 0.35; }
-    .rc-in:focus, .rc-sb:focus-visible, .rc-xb:focus-visible, #ap-new:focus-visible, #ed-publish:focus-visible, #pay-send:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
-    #ed-files:focus-visible + *, label[for="ed-files"]:focus-within { outline: 2px solid #4f46e5; outline-offset: 2px; }
+    body { background: #f2f2f7 !important; }
+    html.rca-lock { overflow: hidden; }
+    .rca { --ink: #111114; --dim: #636366; --bg: #f2f2f7; --card: #fff; --line: #e5e5ea; --fill: #e9e9ee; --green: #15803d; --red: #d70015;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif; color: var(--ink); background: var(--bg);
+      min-height: 100vh; min-height: 100dvh; -webkit-font-smoothing: antialiased; font-size: 17px; line-height: 1.35; -webkit-tap-highlight-color: transparent; }
+    .rca .hidden { display: none !important; }
+    .rca button, .rca a, .rca label { touch-action: manipulation; }
+    .rca-view { max-width: 640px; margin: 0 auto; padding: 0 16px 150px; }
+    .rca-view.wide { max-width: 1040px; }
+    .rca-dim { color: var(--dim); font-size: 15px; } .rca-dim.small, .rca .small { font-size: 13px; } .rca .center { text-align: center; }
+    .rca-status { color: var(--dim); font-size: 14px; min-height: 0; } .rca-status:empty { display: none; }
+
+    /* top bar */
+    .rca-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 52px; margin: 0 -16px; padding: 0 16px;
+      background: rgba(242, 242, 247, .86); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+    .rca-brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 16px; color: var(--ink); } .rca-brand svg { color: #16a34a; }
+    @media (display-mode: standalone) { .rca-brand { pointer-events: none; } }
+    .rca-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -9px; border-radius: 50%; color: var(--ink); }
+    .rca-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -8px; padding-right: 10px; font-size: 17px; color: var(--ink); }
+    .rca-textbtn { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #b4b4bb; }
+    .rca-textbtn.strong { font-weight: 700; text-decoration: none; }
+    .rca-title { font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 4px; }
+    .rca-h2 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 28px 0 10px; }
+    .rca-h3 { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
+    .rca-note { background: var(--card); border-radius: 14px; padding: 12px 14px; font-size: 15px; margin-top: 12px; }
+    .rca-keep { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: var(--card); border-radius: 14px; padding: 13px 14px; margin-top: 12px; font-size: 15px; font-weight: 500; }
+    .rca-keep svg { color: #b4b4bb; flex: none; }
+
+    /* buttons */
+    .rca-btn, .rca-btn2 { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 20px; border-radius: 14px; font-size: 17px; font-weight: 600; text-align: center; cursor: pointer; transition: opacity .15s, transform .15s; }
+    .rca-btn { background: var(--ink); color: #fff; } .rca-btn.red { background: var(--red); }
+    .rca-btn2 { background: var(--fill); color: var(--ink); }
+    .rca-btn2.sm { width: auto; min-height: 40px; padding: 0 14px; border-radius: 11px; font-size: 15px; gap: 6px; }
+    .rca-btn:active, .rca-btn2:active, .rca-lmain:active, .rca-tile:active, .rca-add:active { opacity: .7; }
+    .rca-btn:disabled, .rca-btn2:disabled { opacity: .4; }
+    .rca .mt { margin-top: 10px; }
+    .rca-danger { display: block; margin: 22px auto 0; min-height: 44px; padding: 0 16px; font-size: 16px; color: var(--red); }
+    .rca :is(button, a, summary, .rca-sw):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    #ed-files:focus-visible + #ed-photos .rca-add, #pf-logo:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    /* bottom bar */
+    .rca-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(242, 242, 247, .86); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid rgba(0, 0, 0, .06); }
+    .rca-bar-in { max-width: 608px; margin: 0 auto; }
+    .rca-bar .rca-status { margin-bottom: 8px; color: var(--ink); }
+    .rca-bar-btns { display: flex; gap: 10px; } .rca-bar-btns .rca-btn2 { width: auto; flex: none; white-space: nowrap; } .rca-bar-btns .rca-btn { flex: 1; }
+
+    /* list */
+    .rca-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+    .rca-lcard { background: var(--card); border-radius: 20px; overflow: hidden; }
+    .rca-lmain { display: block; width: 100%; text-align: left; padding: 0 0 14px; }
+    .rca-cover { display: block; position: relative; aspect-ratio: 16 / 10; background: var(--fill); } .rca-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .rca-nocover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #b4b4bb; }
+    .rca-chip { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--dim); }
+    .rca-chip.live { color: var(--green); } .rca-chip.live::before, .rca-dot { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; }
+    .rca-lt, .rca-ls, .rca-lm { display: block; padding: 0 16px; }
+    .rca-lt { font-size: 18px; font-weight: 700; margin-top: 12px; letter-spacing: -.01em; } .rca-ls { font-size: 15px; color: var(--dim); margin-top: 2px; } .rca-lm { font-size: 14px; color: var(--dim); margin-top: 6px; }
+    .rca-lact { display: flex; gap: 8px; padding: 0 16px 16px; } .rca-lact .rca-btn2 { flex: 1; }
+    .rca-empty { text-align: center; padding: 48px 8px 8px; }
+    .rca-empty-h { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+    .rca-steps { text-align: left; max-width: 320px; margin: 26px auto 0; display: grid; gap: 14px; }
+    .rca-steps li { display: flex; align-items: center; gap: 14px; font-size: 17px; }
+    .rca-steps span { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--card); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
+    .rca-leads { padding: 4px 16px; } .rca-lead { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; } .rca-lead:last-child { border-bottom: 0; } .rca-lead a { text-decoration: underline; text-underline-offset: 3px; }
+
+    /* cards in the editor */
+    .rca-card { background: var(--card); border-radius: 20px; padding: 16px; margin-top: 14px; }
+    .rca-card-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; } .rca-card-h h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+    .rca-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (min-width: 560px) { .rca-grid { grid-template-columns: repeat(4, 1fr); } }
+    .rca-tile, .rca-add { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--fill); display: block; width: 100%; }
+    .rca-tile img { width: 100%; height: 100%; object-fit: cover; }
+    .rca-tchip { position: absolute; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(17, 17, 20, .78); color: #fff; }
+    .rca-tchip.tl { top: 6px; left: 6px; background: rgba(255, 255, 255, .94); color: var(--ink); } .rca-tchip.bl { bottom: 6px; left: 6px; } .rca-tchip.warn { background: #b45309; } .rca-tchip.off { background: rgba(17, 17, 20, .5); }
+    .rca-tover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; background: rgba(255, 255, 255, .72); font-size: 12px; font-weight: 600; text-align: center; color: var(--ink); }
+    .rca-tover.bad { background: rgba(215, 0, 21, .9); color: #fff; }
+    .rca-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .rca-add.big { grid-column: 1 / -1; aspect-ratio: auto; min-height: 176px; gap: 6px; border-radius: 16px; } .rca-add-t { font-size: 18px; font-weight: 700; }
+    .rca-under { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 12px; margin-top: 6px; } .rca-under .rca-textbtn { margin-left: auto; white-space: nowrap; font-size: 15px; }
+    .rca-rows { margin-top: 6px; }
+    .rca-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+    .rca-row-t { display: block; font-size: 16px; font-weight: 500; } .rca-row-s { display: block; font-size: 13px; color: var(--dim); margin-top: 2px; }
+    .rca-sw { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 51px; height: 31px; border-radius: 999px; background: #b4b4bb; transition: background .2s; cursor: pointer; }
+    .rca-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .2); transition: transform .2s; }
+    .rca-sw:checked { background: #16a34a; } .rca-sw:checked::after { transform: translateX(20px); } .rca-sw:disabled { opacity: .4; }
+
+    /* voice */
+    .rca-voice { text-align: center; padding: 26px 20px 22px; }
+    .rca-mic { position: relative; width: 92px; height: 92px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; transition: background .2s, transform .15s; }
+    .rca-mic:active { transform: scale(.96); } .rca-mic.rec { background: var(--red); } .rca-mic.busy { background: var(--fill); color: var(--ink); }
+    .rca-mic.rec::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 3px solid rgba(215, 0, 21, .35); animation: rca-pulse 1.3s ease-out infinite; }
+    .rca-voice-t { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin: 14px 0 4px; }
+    .rca-quote { text-align: left; background: var(--bg); border-radius: 12px; padding: 10px 12px; margin-top: 14px; font-size: 14px; color: var(--dim); }
+    .rca-spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(17, 17, 20, .15); border-top-color: var(--ink); animation: rca-spin .8s linear infinite; } .rca-spin.lg { width: 30px; height: 30px; }
+
+    /* details and fields */
+    .rca-details > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 28px; cursor: pointer; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+    .rca-details > summary::-webkit-details-marker { display: none; } .rca-sum-s { margin-left: auto; font-weight: 400; } .rca-details > summary svg { color: #b4b4bb; transition: transform .2s; flex: none; }
+    .rca-details[open] > summary svg { transform: rotate(90deg); } .rca-details[open] > summary { margin-bottom: 14px; }
+    .rca-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; background: var(--fill); border-radius: 11px; }
+    .rca-seg button { min-height: 36px; border-radius: 9px; font-size: 15px; font-weight: 600; color: var(--ink); } .rca-seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+    .rca-fields { margin-top: 6px; }
+    .rca-f { display: block; padding: 10px 0 8px; border-bottom: 1px solid var(--line); } .rca-f.last { border-bottom: 0; }
+    .rca-f > span { display: block; font-size: 13px; color: var(--dim); }
+    .rca-f input, .rca-f select, .rca-f textarea { display: block; width: 100%; border: 0; padding: 3px 0; margin: 0; background: transparent; font: inherit; font-size: 17px; color: var(--ink); outline: none; box-shadow: none; border-radius: 0; }
+    .rca-f textarea { resize: vertical; line-height: 1.4; } .rca-f ::placeholder { color: #a1a1a8; }
+    .rca-f:focus-within { border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); } .rca-f:focus-within > span { color: var(--ink); }
+    .rca-f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .rca-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .rca-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 10px; background: var(--bg); }
+    .rca-signed { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 16px; }
+
+    /* live card */
+    .rca-live-h { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--green); }
+    .rca-link { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .rca-link input { flex: 1; min-width: 0; background: var(--bg); border: 0; border-radius: 11px; padding: 0 12px; height: 40px; font-size: 15px; color: var(--ink); }
+
+    /* sheets */
+    .rca-sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .4); animation: rca-fade .2s ease-out; }
+    .rca-sheet-in { position: relative; width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; overflow: auto; background: var(--bg); border-radius: 22px 22px 0 0; padding: 22px 16px calc(18px + env(safe-area-inset-bottom)); animation: rca-up .28s cubic-bezier(.2, .8, .2, 1); }
+    .rca-sheet-in::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: #c7c7cc; }
+    @media (min-width: 640px) { .rca-sheet { align-items: center; padding: 24px; } .rca-sheet-in { border-radius: 22px; } .rca-sheet-in::before { display: none; } }
+    .rca-sheet-top { display: flex; align-items: center; justify-content: space-between; } .rca-sheet-top h2 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+    .rca-sheet-h { font-size: 22px; font-weight: 800; letter-spacing: -.01em; text-align: center; margin: 6px 0 6px; }
+    .rca-ph { display: block; width: 100%; max-height: 46vh; object-fit: contain; border-radius: 14px; background: #000; margin-bottom: 8px; }
+    .rca-actions { background: var(--card); border-radius: 14px; margin-top: 10px; overflow: hidden; }
+    .rca-actions button { display: block; width: 100%; min-height: 52px; font-size: 17px; text-align: center; border-top: 1px solid var(--line); } .rca-actions button:first-child, .rca-actions button.hidden + button:not(.hidden):first-of-type { border-top: 0; }
+    .rca-actions .danger { color: var(--red); }
+
+    @keyframes rca-spin { to { transform: rotate(360deg); } }
+    @keyframes rca-pulse { from { transform: scale(.92); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+    @keyframes rca-up { from { transform: translateY(100%); } to { transform: none; } }
+    @keyframes rca-fade { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .rca *, .rca *::before, .rca *::after { animation: none !important; transition: none !important; } }
   </style>
 </Base>
