@@ -23,7 +23,17 @@ import Base from '../../layouts/Base.astro';
       <div id="ap-cards" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       <p id="ap-empty" class="hidden text-gray-600 bg-gray-50 border border-gray-200 rounded-2xl p-6 text-center">No listings yet. Tap <strong>New listing</strong>: add the photos, describe the place, and you get a page to share.</p>
 
-      <details id="ap-profile" class="mt-8 bg-white border border-gray-200 rounded-2xl p-5">
+      <section id="ap-signin" class="hidden mt-8 bg-white border border-gray-200 rounded-2xl p-5">
+        <h2 class="font-bold text-gray-900">Open your cabinet on any device</h2>
+        <div id="si-out">
+          <p class="text-sm text-gray-600 mt-1">Right now your listings are kept in this browser only. Confirm your e-mail and you can sign in from your phone or computer with a one-time link — no password.</p>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2"><label class="sr-only" for="si-email">E-mail</label><input id="si-email" type="email" class="rc-in sm:max-w-xs" placeholder="you@example.com" autocomplete="email" /><button id="si-send" class="rc-sb whitespace-nowrap">E-mail me a sign-in link</button></div>
+        </div>
+        <div id="si-in" class="hidden mt-1 flex flex-wrap items-center gap-3 text-sm text-gray-700"><span>Signed in as <strong id="si-who"></strong></span><button id="si-logout" class="rc-sb">Sign out on this device</button></div>
+        <p id="si-status" class="text-sm text-gray-600 mt-2" role="status" aria-live="polite"></p>
+      </section>
+
+      <details id="ap-profile" class="mt-6 bg-white border border-gray-200 rounded-2xl p-5">
         <summary class="font-bold text-gray-900 cursor-pointer">Your details on listing pages <span class="font-normal text-gray-500">(optional)</span></summary>
         <div class="grid sm:grid-cols-2 gap-4 mt-4">
           <div><label class="rc-lb" for="pf-name">Your name</label><input id="pf-name" class="rc-in" maxlength="80" autocomplete="name" /></div>
@@ -34,7 +44,7 @@ import Base from '../../layouts/Base.astro';
           <div><label class="rc-lb" for="pf-logo">Logo (PNG or JPG, up to 500 KB)</label><input id="pf-logo" type="file" accept="image/png,image/jpeg" class="block text-sm mt-1" /><img id="pf-logo-img" alt="Your logo" class="hidden mt-2 h-14 w-14 object-contain border border-gray-200 rounded-lg" /></div>
         </div>
         <div class="mt-4 flex items-center gap-3"><button id="pf-save" class="rc-sb">Save details</button><span id="pf-status" class="text-sm text-gray-600" role="status" aria-live="polite"></span></div>
-        <p class="text-xs text-gray-500 mt-3">Leave any field empty and it simply does not appear. Your cabinet is tied to this browser for now; sign-in by e-mail link on other devices is coming.</p>
+        <p class="text-xs text-gray-500 mt-3">Leave any field empty and it simply does not appear.</p>
       </details>
 
       <section id="ap-leads" class="hidden mt-6 bg-white border border-gray-200 rounded-2xl p-5">
@@ -154,6 +164,8 @@ import Base from '../../layouts/Base.astro';
       $('ap-cards').querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(location.origin + b.dataset.copy, b)));
       for (const k of ['name', 'brokerage', 'phone', 'email', 'license']) $('pf-' + k).value = S.user[k] || '';
       if (S.user.logo) { $('pf-logo-img').src = S.user.logo; $('pf-logo-img').classList.remove('hidden'); }
+      $('ap-signin').classList.remove('hidden');
+      $('si-out').classList.toggle('hidden', !!S.user.signIn); $('si-in').classList.toggle('hidden', !S.user.signIn); $('si-who').textContent = S.user.signIn || '';
     }
     async function copy(text, btn) {
       try { await navigator.clipboard.writeText(text); const t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => (btn.textContent = t), 1500); }
@@ -188,6 +200,14 @@ import Base from '../../layouts/Base.astro';
       $('pf-status').textContent = r.ok ? 'Logo saved.' : (r.error || 'Could not save the logo.');
       if (r.ok) { $('pf-logo-img').src = r.logo; $('pf-logo-img').classList.remove('hidden'); S.user.logo = r.logo; }
     });
+
+    // ---------- sign-in by e-mail link ----------
+    $('si-send').addEventListener('click', async () => {
+      const st = $('si-status'); st.textContent = 'Sending…';
+      const r = await call('/login', { method: 'POST', json: { email: $('si-email').value } });
+      st.textContent = r.ok ? 'Check your inbox: the link works once, for 20 minutes. Open it on the device where you want your cabinet.' : (r.error || 'Could not send the link. Try again.');
+    });
+    $('si-logout').addEventListener('click', async () => { await call('/logout', { method: 'POST' }); location.href = '/app/'; });
 
     // ---------- paid plan screen ----------
     $('pay-close').addEventListener('click', () => $('ap-pay').classList.add('hidden'));
@@ -372,9 +392,17 @@ import Base from '../../layouts/Base.astro';
 
     // ---------- start ----------
     (async () => {
+      // Arriving by a sign-in link: confirm it, then drop the token from the address bar.
+      const token = new URLSearchParams(location.search).get('login');
+      if (token) {
+        history.replaceState(null, '', '/app/');
+        const v = await call('/login/verify', { method: 'POST', json: { token } });
+        if (!v.ok) msg(v.error || 'This sign-in link did not work. Ask for a new one below.');
+      }
       const r = await call('/start', { method: 'POST' });
       if (!r.ok) { $('ap-usage').textContent = ''; return msg(r.error || 'The cabinet is not reachable right now. Reload the page in a minute.'); }
       S = r; drawList(); loadLeads();
+      if (token && S.user.signIn) $('si-status').textContent = 'You are signed in.';
     })();
   </script>
 

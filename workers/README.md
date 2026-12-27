@@ -18,7 +18,8 @@ The browser side is `src/pages/studio/index.astro` with the before/after check i
 ### Cabinet (`src/app.js`, page `src/pages/app/index.astro`)
 - Routes: `realtycopilot.app/api/app/*` (JSON API), `/l/<slug>/` (public listing page, `noindex`), `/m/<key>` (photos and logos from R2).
 - Storage: D1 database `realtycopilot` (binding `DB`; tables are created on first request, see `SCHEMA`), R2 bucket `realtycopilot-media` (binding `MEDIA`, private).
-- Accounts: created on first visit to `/app/`, tied to the browser by the `rc_sid` cookie (only its SHA-256 is stored). Sign-in by e-mail link is not built yet: it needs an e-mail sending service.
+- Accounts: created on first visit to `/app/`, tied to the browser by the `rc_sid` cookie (only its SHA-256 is stored).
+- Sign-in on another device: `POST /api/app/login` e-mails a one-time link (`/app/?login=<token>`, 20 minutes, stored as a hash); the page posts the token to `/api/app/login/verify`. Mail goes through Cloudflare Email Sending (binding `EMAIL`, sender `login@realtycopilot.app`; needs the Workers Paid plan to reach any address). Limits: 5 links a day per address, 8 per visitor. Local runs: `--var DEV_LOG_LINKS:1` prints the link to the log instead of sending.
 - Free plan: 3 listings ever created, 30 AI tidy-ups, 20 photos per listing. The fourth listing shows a "paid plan is coming" screen and stores the e-mail in `waitlist`. No payment is taken.
 - A listing is counted when something is first saved in it. Drafts open only for their owner. Views are counted for published pages, skipping the owner and bots.
 - `users.org_id` / `users.role` and `listings.org_id` are reserved for team accounts.

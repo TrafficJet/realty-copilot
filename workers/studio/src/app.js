@@ -6,13 +6,15 @@
 // Bindings: DB (D1), MEDIA (R2), COUNTER (Durable Object).
 //
 // Accounts: a visitor gets an account on first use, tied to the browser by a session cookie.
-// Sign-in by a link sent to e-mail is the next step (needs an e-mail sending service); the e-mail field is already stored.
+// Sign-in on another device: a one-time link sent to e-mail (binding EMAIL, Cloudflare Email Sending).
 
 export const FREE_LISTINGS = 3;     // listings ever created on the free plan (archiving one does not give it back)
 export const FREE_EDITS = 30;       // AI tidy-ups on the free plan
 export const MAX_PHOTOS = 20;       // photos per listing
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 const MAX_LOGO_BYTES = 500 * 1024;
+const LOGIN_MINUTES = 20;           // how long a sign-in link works
+const LOGIN_FROM = 'RealtyCopilot <login@realtycopilot.app>';
 const PLAN_PRICE = 50;              // shown on the "paid plan is coming" screen; no payment is taken yet
 const ORIGINS = ['https://realtycopilot.app', 'http://localhost:4321', 'http://127.0.0.1:4321'];
 
@@ -32,6 +34,9 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS leads_user ON leads (user_id)`,
   `CREATE TABLE IF NOT EXISTS waitlist (id TEXT PRIMARY KEY, user_id TEXT, email TEXT, note TEXT, created TEXT)`,
   `CREATE TABLE IF NOT EXISTS daily (listing_id TEXT, day TEXT, views INTEGER DEFAULT 0, PRIMARY KEY (listing_id, day))`,
+  // sign-in by a link sent to e-mail: `logins` holds confirmed addresses, `login_tokens` the one-time links (only their hash)
+  `CREATE TABLE IF NOT EXISTS logins (email TEXT PRIMARY KEY, user_id TEXT, created TEXT)`,
+  `CREATE TABLE IF NOT EXISTS login_tokens (hash TEXT PRIMARY KEY, email TEXT, user_id TEXT, created TEXT, used INTEGER DEFAULT 0)`,
 ];
 let schemaReady = null;
 function ensureSchema(env) {
@@ -70,16 +75,65 @@ export async function currentUser(req, env) {
   await ensureSchema(env);
   return env.DB.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ?').bind(await sha256hex(token)).first();
 }
-async function newAccount(req, env) {
-  const id = 'u_' + rid(14), token = rid(40), t = now();
-  await env.DB.batch([
-    env.DB.prepare('INSERT INTO users (id, created) VALUES (?, ?)').bind(id, t),
-    env.DB.prepare('INSERT INTO sessions (hash, user_id, created) VALUES (?, ?, ?)').bind(await sha256hex(token), id, t),
-  ]);
-  const secure = new URL(req.url).protocol === 'https:' ? ' Secure;' : '';
-  const user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first();
-  return { user, cookie: `rc_sid=${token}; Path=/; Max-Age=31536000; HttpOnly;${secure} SameSite=Lax` };
+const cookieFor = (req, token, age = 31536000) =>
+  `rc_sid=${token}; Path=/; Max-Age=${age}; HttpOnly;${new URL(req.url).protocol === 'https:' ? ' Secure;' : ''} SameSite=Lax`;
+async function newSession(req, env, userId) {
+  const token = rid(40);
+  await env.DB.prepare('INSERT INTO sessions (hash, user_id, created) VALUES (?, ?, ?)').bind(await sha256hex(token), userId, now()).run();
+  return cookieFor(req, token);
 }
+async function newAccount(req, env) {
+  const id = 'u_' + rid(14);
+  await env.DB.prepare('INSERT INTO users (id, created) VALUES (?, ?)').bind(id, now()).run();
+  const cookie = await newSession(req, env, id);
+  return { user: await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first(), cookie };
+}
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+// Step 1 of sign-in: send a one-time link. The answer is the same whether or not the address is known.
+async function loginRequest(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const email = clean(b.email, 160).toLowerCase();
+  if (!EMAIL_RE.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
+  const ip = req.headers.get('CF-Connecting-IP') || '0', day = env.COUNTER.get(env.COUNTER.idFromName('day:' + now().slice(0, 10)));
+  if (!(await day.bump('login:ip:' + ip, 8)) || !(await day.bump('login:to:' + email, 5)))
+    return json({ error: 'Too many sign-in links today. Try again tomorrow.' }, 429);
+  const token = rid(40), link = `${new URL(req.url).origin}/app/?login=${token}`;
+  await env.DB.prepare('INSERT INTO login_tokens (hash, email, user_id, created) VALUES (?, ?, ?, ?)').bind(await sha256hex(token), email, user ? user.id : null, now()).run();
+  if (!env.EMAIL || env.DEV_LOG_LINKS) { console.log('DEV sign-in link for', email, link); return json({ ok: true, dev: true }); }   // local runs: the link goes to the log, no mail is sent
+  try {
+    await env.EMAIL.send({
+      to: email, from: LOGIN_FROM, subject: 'Your RealtyCopilot sign-in link',
+      text: `Open this link to sign in to your RealtyCopilot cabinet:\n\n${link}\n\nIt works once, for ${LOGIN_MINUTES} minutes. If you did not ask for it, ignore this e-mail.`,
+      html: `<p>Open this link to sign in to your RealtyCopilot cabinet:</p><p><a href="${link}" style="display:inline-block;background:#4f46e5;color:#fff;font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none">Sign in to RealtyCopilot</a></p><p style="color:#6b7280;font-size:13px">It works once, for ${LOGIN_MINUTES} minutes. If you did not ask for it, ignore this e-mail.</p>`,
+    });
+  } catch (e) {
+    console.log('sign-in mail failed', e && e.code, String(e).slice(0, 200));
+    return json({ error: 'We could not send the e-mail right now. Try again in a few minutes.', code: 'mail' }, 502);
+  }
+  return json({ ok: true });
+}
+// Step 2: the cabinet page posts the token from the link. Posting (not opening) keeps mail scanners from using it up.
+async function loginVerify(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const hash = await sha256hex(clean(b.token, 80));
+  const used = await env.DB.prepare('UPDATE login_tokens SET used = 1 WHERE hash = ? AND used = 0 AND created > ?')
+    .bind(hash, new Date(Date.now() - LOGIN_MINUTES * 60000).toISOString()).run();
+  if (used.meta.changes !== 1) return json({ error: 'This sign-in link has expired or was already used. Ask for a new one.', code: 'expired' }, 400);
+  const t = await env.DB.prepare('SELECT email, user_id FROM login_tokens WHERE hash = ?').bind(hash).first();
+  const known = await env.DB.prepare('SELECT user_id FROM logins WHERE email = ?').bind(t.email).first();
+  let userId = known && known.user_id;
+  if (!userId) {
+    // First confirmation of this address: it becomes the sign-in of the cabinet that asked for the link (or of a new one).
+    const asker = t.user_id && (await env.DB.prepare('SELECT u.id FROM users u LEFT JOIN logins g ON g.user_id = u.id WHERE u.id = ? AND g.email IS NULL').bind(t.user_id).first());
+    userId = asker ? asker.id : 'u_' + rid(14);
+    const stmts = [env.DB.prepare('INSERT INTO logins (email, user_id, created) VALUES (?, ?, ?)').bind(t.email, userId, now())];
+    if (!asker) stmts.unshift(env.DB.prepare('INSERT INTO users (id, created) VALUES (?, ?)').bind(userId, now()));
+    await env.DB.batch(stmts);
+  }
+  return json({ ok: true }, 200, { 'Set-Cookie': await newSession(req, env, userId) });
+}
+
 // One AI tidy-up on the account. False when the free allowance is used up.
 export async function chargeEdit(env, user) {
   if (user.plan !== 'free') return true;
@@ -95,6 +149,7 @@ const photoView = (p) => ({ id: p.id, pos: p.pos, w: p.w, h: p.h, original: `/m/
   useEdited: !!(p.has_edit && p.use_edit), verdict: p.verdict, changed: p.changed });
 
 async function state(env, user) {
+  const login = await env.DB.prepare('SELECT email FROM logins WHERE user_id = ?').bind(user.id).first();
   const rows = await env.DB.prepare(
     `SELECT l.id, l.slug, l.status, l.deal, l.title, l.location, l.price, l.views, l.leads, l.updated,
             (SELECT COUNT(*) FROM photos p WHERE p.listing_id = l.id) AS photos,
@@ -102,7 +157,7 @@ async function state(env, user) {
        FROM listings l WHERE l.user_id = ? AND l.status != 'archived' ORDER BY l.updated DESC`).bind(user.id).all();
   return {
     user: { email: user.email || '', name: user.name || '', brokerage: user.brokerage || '', phone: user.phone || '', license: user.license || '',
-      logo: user.logo ? '/m/' + user.logo : null, plan: user.plan },
+      logo: user.logo ? '/m/' + user.logo : null, plan: user.plan, signIn: login ? login.email : null },
     limits: { listings: FREE_LISTINGS, edits: FREE_EDITS, photos: MAX_PHOTOS, price: PLAN_PRICE },
     usage: { listings: user.listings_created, edits: user.edits_used },
     listings: rows.results.map((l) => ({ ...l, cover: l.cover ? `/m/p/${l.cover}.jpg` : null, url: `/l/${l.slug}/` })),
@@ -144,6 +199,13 @@ async function api(req, env, url, path) {
   }
 
   let user = await currentUser(req, env), setCookie = null;
+  if (path === 'login' && method === 'POST') return loginRequest(req, env, user);
+  if (path === 'login/verify' && method === 'POST') return loginVerify(req, env);
+  if (path === 'logout' && method === 'POST') {
+    const token = readCookie(req, 'rc_sid');
+    if (token) await env.DB.prepare('DELETE FROM sessions WHERE hash = ?').bind(await sha256hex(token)).run();
+    return json({ ok: true }, 200, { 'Set-Cookie': cookieFor(req, 'x', 0) });
+  }
   if (path === 'start' && method === 'POST') {
     if (!user) { const a = await newAccount(req, env); user = a.user; setCookie = a.cookie; }
     return json({ ok: true, ...(await state(env, user)) }, 200, setCookie ? { 'Set-Cookie': setCookie } : {});
@@ -155,7 +217,7 @@ async function api(req, env, url, path) {
   if (path === 'profile' && method === 'PUT') {
     const b = await req.json().catch(() => ({}));
     const email = clean(b.email, 160);
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
+    if (email && !EMAIL_RE.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
     await env.DB.prepare('UPDATE users SET name = ?, brokerage = ?, phone = ?, license = ?, email = ? WHERE id = ?')
       .bind(clean(b.name, 80), clean(b.brokerage, 100), clean(b.phone, 40), clean(b.license, 40), email, user.id).run();
     return json({ ok: true });
@@ -175,7 +237,7 @@ async function api(req, env, url, path) {
   if (path === 'waitlist' && method === 'POST') {
     const b = await req.json().catch(() => ({}));
     const email = clean(b.email, 160);
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
+    if (!EMAIL_RE.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
     await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), user.id, email, clean(b.note, 300), now()).run();
     return json({ ok: true });
   }
