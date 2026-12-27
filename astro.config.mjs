@@ -6,6 +6,6 @@ const SITE_URL = process.env.SITE_URL || 'https://realtycopilot.app';
 
 export default defineConfig({
   site: SITE_URL,
-  integrations: [sitemap({ filter: (page) => !page.includes('/offline/') }), tailwind()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/offline/') && !page.includes('/studio/') }), tailwind()],
   output: 'static',
 });
