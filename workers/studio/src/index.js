@@ -112,7 +112,7 @@ async function handleEdit(req, env) {
   fd.append('output_format', 'jpeg');
   fd.append('output_compression', '90');
   fd.append('n', '1');
-  fd.append('store', 'false');            // ask the image service not to keep the photo for follow-up edits
+  // Note: the multipart form of this endpoint rejects `store` ("Unknown parameter"); opting out of stored edits needs the JSON form.
 
   const base = env.OPENAI_BASE || 'https://api.openai.com';
   let r;
