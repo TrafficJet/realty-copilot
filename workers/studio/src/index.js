@@ -106,7 +106,9 @@ async function handleEdit(req, env) {
 
   // Count before the call: a request that reaches the image model costs money even if the visitor leaves.
   // A visitor with a cabinet spends the account's free allowance; without one, only the daily limits apply.
-  const user = await currentUser(req, env);
+  // If the accounts database is unreachable, the studio keeps working for the visitor as if they had no cabinet.
+  let user = null;
+  try { user = await currentUser(req, env); } catch (e) { console.log('studio edit: account lookup failed', String(e).slice(0, 200)); }
   if (user && !(await chargeEdit(env, user)))
     return json({ error: `Your ${FREE_EDITS} free AI tidy-ups are used. You can still add photos as they are.`, code: 'quota' }, 402, h);
   const ip = req.headers.get('CF-Connecting-IP') || '0';
