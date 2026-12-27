@@ -3,7 +3,7 @@ title: "Best AI Tools for Real Estate Agents in 2026"
 slug: "best-ai-for-real-estate-agent"
 pubDate: 2026-04-26
 description: "Discover the top AI tools for real estate agents in 2026. Compare lead generation, listing copy, and market analysis tools with pricing and integrations."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["best ai for real estate agent"]
 seoTitle: "Best AI for Real Estate Agents in 2026 | Realty Copilot"
 ---

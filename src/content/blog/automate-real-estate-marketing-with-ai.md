@@ -3,7 +3,7 @@ title: "Automate Real Estate Marketing with AI in 2026"
 slug: "automate-real-estate-marketing-with-ai"
 pubDate: 2026-04-30
 description: "Learn how to automate real estate marketing with AI in 2026. Discover tools, workflows, and budgets for solo agents and brokerages."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["automate real estate marketing with ai"]
 seoTitle: "Automate Real Estate Marketing with AI | Realty Copilot"
 ---

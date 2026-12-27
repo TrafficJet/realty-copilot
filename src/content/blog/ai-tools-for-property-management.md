@@ -3,7 +3,7 @@ title: "Best AI Tools for Property Management in 2026"
 slug: "ai-tools-for-property-management"
 pubDate: 2026-04-26
 description: "Compare the best AI property management tools in 2026. Automate tenant screening, maintenance, rent collection & more. Find the right platform for your portfolio."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["ai tools for property management"]
 seoTitle: "AI Tools for Property Management 2026 | Realty Copilot"
 heroImage: "/images/ai-tools-for-property-management/hero.jpg"

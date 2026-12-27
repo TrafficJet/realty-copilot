@@ -3,7 +3,7 @@ title: "Buyer Agent AI Assistant: Find Homes Smarter in 2026"
 slug: "buyer-agent-ai-assistant"
 pubDate: 2026-04-29
 description: "Discover how a buyer agent AI assistant streamlines home search, CMAs, and offers. Compare tools and learn best practices for 2026 home buying."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["buyer agent ai assistant"]
 seoTitle: "Buyer Agent AI Assistant: Find Homes Smarter in 2026 | Realty Copilot"
 ---

@@ -3,7 +3,7 @@ title: "ChatGPT for Home Valuation: What It Can & Can't Do"
 slug: "chatgpt-for-home-valuation"
 pubDate: 2026-05-02
 description: "Learn what ChatGPT can actually do for home valuation, practical prompts, and when to use AVMs instead. Expert guide on AI limitations in real estate pricing."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["chatgpt for home valuation"]
 seoTitle: "ChatGPT for Home Valuation: What It Can & Can't Do | Realty Copilot"
 heroImage: "/images/chatgpt-for-home-valuation/hero.jpg"

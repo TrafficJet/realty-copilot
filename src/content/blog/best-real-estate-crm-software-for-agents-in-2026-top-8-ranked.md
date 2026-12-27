@@ -3,7 +3,7 @@ title: "Best Real Estate CRM Software for Agents in 2026"
 slug: "best-real-estate-crm-software-for-agents-in-2026-top-8-ranked"
 pubDate: 2026-04-20
 description: "Compare the top 8 real estate CRM platforms for agents in 2026. Pricing, features, and expert rankings to stop losing deals. Find the right CRM for your team."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["Best Real Estate CRM Software for Agents in 2026: Top 8 Ranked"]
 seoTitle: "Best Real Estate CRM Software for Agents in 2026: Top 8 Ranked | Realty Copilot"
 heroImage: "/images/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/hero.jpg"

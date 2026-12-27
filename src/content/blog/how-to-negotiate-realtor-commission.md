@@ -3,7 +3,7 @@ title: "How to Negotiate Realtor Commission in 2026"
 slug: "how-to-negotiate-realtor-commission"
 pubDate: 2026-04-23
 description: "Learn how to negotiate realtor commission and save thousands. Practical scripts, data, and strategies for US home sellers and buyers in 2026."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["how to negotiate realtor commission"]
 seoTitle: "How to Negotiate Realtor Commission in 2026"
 ---

@@ -3,7 +3,7 @@ title: "Real Estate Commission for New Agents: What to Expect"
 slug: "real-estate-commission-for-new-agents"
 pubDate: 2026-05-05
 description: "Learn how real estate commission works for new agents, typical splits, brokerage fees, and realistic first-year earnings. Complete breakdown inside."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["real estate commission for new agents"]
 seoTitle: "Real Estate Commission for New Agents: What to Expect in 2025–2026"
 heroImage: "/images/real-estate-commission-for-new-agents/hero.jpg"

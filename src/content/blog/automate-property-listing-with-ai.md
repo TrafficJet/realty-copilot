@@ -3,7 +3,7 @@ title: "Automate Property Listings with AI: 2026 Guide"
 slug: "automate-property-listing-with-ai"
 pubDate: 2026-04-28
 description: "Learn how to automate property listings with AI in 2026. Save 40-60% time per listing with tools, MLS syncing, and Fair Housing compliance. Start today."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["automate property listing with ai"]
 seoTitle: "Automate Property Listings with AI | 2026 Guide | Realty Copilot"
 heroImage: "/images/automate-property-listing-with-ai/hero.jpg"

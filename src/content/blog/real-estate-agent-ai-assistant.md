@@ -3,7 +3,7 @@ title: "Real Estate Agent AI Assistant: Top Tools for 2026"
 slug: "real-estate-agent-ai-assistant"
 pubDate: 2026-04-26
 description: "Discover the best AI assistant tools for real estate agents in 2026. Compare Lofty, Follow Up Boss, kvCORE & more to automate leads, listings & follow-up."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["real estate agent ai assistant"]
 seoTitle: "Real Estate Agent AI Assistant: Top Tools for 2026 | Realty Copilot"
 heroImage: "/images/real-estate-agent-ai-assistant/hero.jpg"

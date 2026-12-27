@@ -3,7 +3,7 @@ title: "Real Estate CRM AI Assistant: Top Picks for 2026"
 slug: "real-estate-crm-ai-assistant"
 pubDate: 2026-05-03
 description: "Compare top real estate CRM AI assistants for 2026. See how AI lead scoring, instant response & intelligent follow-up save agents 5+ hours per week."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["real estate crm ai assistant"]
 seoTitle: "Real Estate CRM AI Assistant: Top Platforms for 2026 | Realty Copilot"
 heroImage: "/images/real-estate-crm-ai-assistant/hero.jpg"

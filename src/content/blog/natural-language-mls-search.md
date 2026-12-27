@@ -3,7 +3,7 @@ title: "Natural Language MLS Search: Find Homes by Talking"
 slug: "natural-language-mls-search"
 pubDate: 2026-04-25
 description: "Search MLS listings using plain English instead of filters. Learn how AI-powered natural language search finds homes faster. Explore top platforms in 2026."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["natural language mls search"]
 seoTitle: "Natural Language MLS Search: Find Homes by Talking | Realty Copilot"
 heroImage: "/images/natural-language-mls-search/hero.jpg"

@@ -3,7 +3,7 @@ title: "Best AI for Real Estate Leads in 2026"
 slug: "best-ai-for-real-estate-leads"
 pubDate: 2026-04-30
 description: "Compare the best AI tools for real estate leads in 2026. Discover lead scoring, automation, and CRM integration features to boost conversions."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["best ai for real estate leads"]
 seoTitle: "Best AI for Real Estate Leads 2026 | Top 7 Tools Reviewed"
 heroImage: "/images/best-ai-for-real-estate-leads/hero.jpg"

@@ -3,7 +3,7 @@ title: "AI Real Estate Farming Software: Top Tools for 2026"
 slug: "ai-real-estate-farming-software"
 pubDate: 2026-05-04
 description: "Discover the best AI real estate farming software for 2026. Compare predictive tools, pricing, and strategies to generate seller leads efficiently."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["ai real estate farming software"]
 seoTitle: "AI Real Estate Farming Software: Top Tools for 2026 | Realty Copilot"
 heroImage: "/images/ai-real-estate-farming-software/hero.jpg"

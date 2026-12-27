@@ -3,7 +3,7 @@ title: "AI Property Valuation Tools: 2026 Buyer's Guide"
 slug: "ai-property-valuation-tools"
 pubDate: 2026-04-23
 description: "Compare top AI property valuation tools (Zillow, Redfin, CoreLogic, HouseCanary) with accuracy rates, features, and when to use professional appraisers."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["ai property valuation tools"]
 seoTitle: "AI Property Valuation Tools 2026 | Buyer's Guide & Comparison"
 heroImage: "/images/ai-property-valuation-tools/hero.jpg"

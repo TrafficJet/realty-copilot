@@ -3,7 +3,7 @@ title: "How to Use AI for Real Estate Commission in 2026"
 slug: "how-to-use-ai-for-real-estate-commission"
 pubDate: 2026-04-27
 description: "Learn 5 practical steps to use AI tools for setting, benchmarking, and negotiating real estate commissions after the NAR settlement."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["how to use ai for real estate commission"]
 seoTitle: "How to Use AI for Real Estate Commission in 2026 | Realty Copilot"
 heroImage: "/images/how-to-use-ai-for-real-estate-commission/hero.jpg"

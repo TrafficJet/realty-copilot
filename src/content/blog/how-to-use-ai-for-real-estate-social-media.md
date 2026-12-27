@@ -3,7 +3,7 @@ title: "How to Use AI for Real Estate Social Media in 2026"
 slug: "how-to-use-ai-for-real-estate-social-media"
 pubDate: 2026-05-03
 description: "Master AI tools for real estate social media: write captions, create visuals, edit video, schedule posts & capture leads faster. Step-by-step guide for agents."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["how to use ai for real estate social media"]
 seoTitle: "How to Use AI for Real Estate Social Media in 2026 | Realty Copilot"
 heroImage: "/images/how-to-use-ai-for-real-estate-social-media/hero.jpg"

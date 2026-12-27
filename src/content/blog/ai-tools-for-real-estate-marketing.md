@@ -3,7 +3,7 @@ title: "AI Tools for Real Estate Marketing in 2026"
 slug: "ai-tools-for-real-estate-marketing"
 pubDate: 2026-04-29
 description: "72% of agents now use AI for marketing. Discover the best AI tools for listings, virtual staging, lead scoring, and ad campaigns in 2026."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["ai tools for real estate marketing"]
 seoTitle: "AI Tools for Real Estate Marketing 2026 | Realty Copilot"
 heroImage: "/images/ai-tools-for-real-estate-marketing/hero.jpg"

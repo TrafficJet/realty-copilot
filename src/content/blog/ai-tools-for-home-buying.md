@@ -3,7 +3,7 @@ title: "AI Tools for Home Buying: Best Picks in 2026"
 slug: "ai-tools-for-home-buying"
 pubDate: 2026-04-27
 description: "Discover the best AI tools for home buying in 2026. Compare Zillow, Redfin, Rocket Mortgage & more. Find homes faster with smart search & price predictions."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["ai tools for home buying"]
 seoTitle: "AI Tools for Home Buying 2026 | Best Platforms Compared"
 heroImage: "/images/ai-tools-for-home-buying/hero.jpg"

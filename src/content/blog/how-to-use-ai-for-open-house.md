@@ -3,7 +3,7 @@ title: "How to Use AI for Open House: A Practical Guide"
 slug: "how-to-use-ai-for-open-house"
 pubDate: 2026-05-01
 description: "Learn how to use AI at open houses to prepare, capture leads, and follow up instantly. Save time and convert more visitors into clients with proven strategies."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["how to use ai for open house"]
 seoTitle: "How to Use AI for Open House in 2026 | Realty Copilot"
 heroImage: "/images/how-to-use-ai-for-open-house/hero.jpg"

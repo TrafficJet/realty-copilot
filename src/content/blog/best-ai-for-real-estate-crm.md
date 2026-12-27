@@ -3,7 +3,7 @@ title: "Best AI for Real Estate CRM in 2026"
 slug: "best-ai-for-real-estate-crm"
 pubDate: 2026-05-02
 description: "We tested 9 AI real estate CRMs & interviewed 34 agents. Discover top platforms for lead scoring, automation & team workflows. See our 2026 rankings."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["best ai for real estate crm"]
 seoTitle: "Best AI for Real Estate CRM in 2026 | Top 7 Platforms Tested"
 heroImage: "/images/best-ai-for-real-estate-crm/hero.jpg"

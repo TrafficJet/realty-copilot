@@ -3,7 +3,7 @@ title: "Automate Home Valuation With AI: 2026 Guide"
 slug: "automate-home-valuation-with-ai"
 pubDate: 2026-05-02
 description: "Learn how AI-powered AVMs automate home valuation in seconds. Compare tools, costs, and implementation steps for agents, investors & lenders."
-author: "Alex Morgan"
+author: "RealtyCopilot Team"
 tags: ["automate home valuation with ai"]
 seoTitle: "Automate Home Valuation With AI | 2026 Guide - Realty Copilot"
 heroImage: "/images/automate-home-valuation-with-ai/hero.jpg"
