@@ -210,10 +210,13 @@ import Base from '../../layouts/Base.astro';
     let sheetReturn = null;
     function openSheet(id) {
       sheetReturn = document.activeElement; const sh = $(id); sh.classList.remove('hidden'); document.documentElement.classList.add('rca-lock');
+      history.pushState({ rc: 'sheet' }, '');     // the phone's Back button closes the sheet
       const f = sh.querySelector('[data-focus]') || sh.querySelector('button'); if (f) f.focus({ preventScroll: true });
     }
-    function closeSheet(id) {
+    function closeSheet(id, fromBack) {
+      if ($(id).classList.contains('hidden')) return;
       $(id).classList.add('hidden');
+      if (!fromBack && history.state && history.state.rc === 'sheet') history.back();
       if (!document.querySelector('.rca-sheet:not(.hidden)')) document.documentElement.classList.remove('rca-lock');
       if (sheetReturn && sheetReturn.isConnected) sheetReturn.focus({ preventScroll: true }); sheetReturn = null;
     }
@@ -278,7 +281,12 @@ import Base from '../../layouts/Base.astro';
         const c = String(d.contact || ''), href = /@/.test(c) ? 'mailto:' + c : /^[+\d][\d\s().-]{5,}$/.test(c) ? 'tel:' + c.replace(/[^+\d]/g, '') : '';
         return `<div class="rca-lead"><p><strong>${escapeHtml(d.name || 'No name')}</strong> · ${href ? `<a href="${escapeHtml(href)}">${escapeHtml(c)}</a>` : escapeHtml(c)}</p>${d.message ? `<p>${escapeHtml(d.message)}</p>` : ''}<p class="rca-dim small">${escapeHtml(d.title)} · ${escapeHtml(String(d.created).slice(0, 10))}</p></div>`; }).join('');
     }
-    function show(view) { $('ap-list').classList.toggle('hidden', view !== 'list'); $('ap-edit').classList.toggle('hidden', view !== 'edit'); $('ap-new').classList.toggle('hidden', view !== 'list'); window.scrollTo(0, 0); }
+    function show(view) {
+      $('ap-list').classList.toggle('hidden', view !== 'list'); $('ap-edit').classList.toggle('hidden', view !== 'edit'); $('ap-new').classList.toggle('hidden', view !== 'list'); window.scrollTo(0, 0);
+      const st = history.state && history.state.rc;
+      if (view === 'edit' && st !== 'edit') history.pushState({ rc: 'edit' }, '');   // so the phone's Back button returns to the list
+      if (view === 'list' && st === 'edit') history.back();
+    }
     function paywall(price) { $('pay-price').textContent = String(price || S.limits.price || 50); $('pay-email').value = S.user.email || ''; $('pay-status').textContent = ''; openSheet('ap-pay'); }
 
     // A listing is counted only when something is saved in it, not when the form is opened.
@@ -387,10 +395,16 @@ import Base from '../../layouts/Base.astro';
       if (await save('published')) { status('Published. Send the link to your client.'); $('ed-share').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     });
     $('ed-copy').addEventListener('click', () => copy($('ed-link').value, $('ed-copy')));
-    $('ed-back').addEventListener('click', async () => {
-      if (busy) { status('Wait for the photos to finish first.'); return; }
+    async function leaveEditor(fromBack) {
+      if (busy) { status('Wait for the photos to finish first.'); if (fromBack) history.pushState({ rc: 'edit' }, ''); return; }
       if (L && (L.id || $('ed-title').value.trim() || $('ed-location').value.trim())) await save();
       await refresh(); loadLeads(); show('list');
+    }
+    $('ed-back').addEventListener('click', () => leaveEditor(false));
+    window.addEventListener('popstate', () => {
+      const open = document.querySelector('.rca-sheet:not(.hidden)');
+      if (open) return closeSheet(open.id, true);
+      if (!$('ap-edit').classList.contains('hidden') && !(history.state && history.state.rc === 'edit')) leaveEditor(true);
     });
     $('ed-archive').addEventListener('click', () => openSheet('ap-confirm'));
     $('cf-yes').addEventListener('click', async () => {
