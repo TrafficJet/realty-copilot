@@ -15,6 +15,14 @@ The website itself is a static Astro build on Cloudflare Pages. Two Workers answ
 
 The browser side is `src/pages/studio/index.astro` with the before/after check in `src/lib/photoCheck.js`.
 
+### Cabinet (`src/app.js`, page `src/pages/app/index.astro`)
+- Routes: `realtycopilot.app/api/app/*` (JSON API), `/l/<slug>/` (public listing page, `noindex`), `/m/<key>` (photos and logos from R2).
+- Storage: D1 database `realtycopilot` (binding `DB`; tables are created on first request, see `SCHEMA`), R2 bucket `realtycopilot-media` (binding `MEDIA`, private).
+- Accounts: created on first visit to `/app/`, tied to the browser by the `rc_sid` cookie (only its SHA-256 is stored). Sign-in by e-mail link is not built yet: it needs an e-mail sending service.
+- Free plan: 3 listings ever created, 30 AI tidy-ups, 20 photos per listing. The fourth listing shows a "paid plan is coming" screen and stores the e-mail in `waitlist`. No payment is taken.
+- A listing is counted when something is first saved in it. Drafts open only for their owner. Views are counted for published pages, skipping the owner and bots.
+- `users.org_id` / `users.role` and `listings.org_id` are reserved for team accounts.
+
 ## realtycopilot-ai (NOT in this repository)
 - Routes: `realtycopilot.app/api/*` and `realtycopilot.app/p*`. Edited in the Cloudflare dashboard editor, about 240 lines.
 - `POST /api/kit`, `/api/page`, `/api/chat`, `/api/lead`, `/api/stage`; `GET /p/<slug>/` renders a property page from KV (`page:<slug>`, 45 days).
