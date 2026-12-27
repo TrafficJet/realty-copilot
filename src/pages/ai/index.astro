@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 ---
 <Base
   title="AI Listing Studio — Virtual Staging, Listing Copy & Property Pages"
-  description="Free AI toolkit for real estate agents: virtual staging (furnish or declutter any room photo), MLS-ready descriptions, social posts, buyer emails, and live property pages with a 24/7 AI assistant that collects leads."
+  description="Free AI toolkit for agents: MLS descriptions, social posts, buyer emails, virtual staging and a live property page with a 24/7 AI assistant."
   canonical="https://realtycopilot.app/ai/"
 >
   <div class="max-w-4xl mx-auto px-4">
@@ -53,7 +53,7 @@ import Base from '../../layouts/Base.astro';
     <!-- Virtual Staging -->
     <div class="mt-12 bg-amber-50 border border-amber-200 rounded-2xl p-6 sm:p-8">
       <h2 class="text-xl font-bold mb-1">3 · Virtual staging <span class="text-xs font-bold text-amber-700 bg-amber-100 border border-amber-300 rounded px-2 py-0.5 align-middle">BETA</span></h2>
-      <p class="text-sm text-gray-600 mb-4">Upload a room photo → get it <strong>furnished</strong> (empty room, meet the buyer's imagination) or <strong>decluttered</strong> (furniture removed). Virtual staging services charge $30–40 per photo; here it's free, 2 photos/day. Every image is stamped “Virtually Staged”.</p>
+      <p class="text-sm text-gray-600 mb-4">Upload a room photo → get it <strong>furnished</strong> (empty room, meet the buyer's imagination) or <strong>decluttered</strong> (furniture removed). Virtual staging services charge $30–40 per photo; here it's free, 2 photos/day. Every image is stamped “Virtually Staged” or “Digitally Altered”.</p>
       <div class="grid sm:grid-cols-3 gap-4 items-end">
         <div class="sm:col-span-2">
           <label for="st-file" class="rc-lb">Room photo (JPG/PNG, max 8MB)</label>
@@ -65,7 +65,7 @@ import Base from '../../layouts/Base.astro';
         </div>
       </div>
       <button id="btn-stage" class="mt-4 w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg px-6 py-2.5 transition">Stage this photo 🪄</button>
-      <p class="text-xs text-gray-500 mt-2">We only add or remove furniture and decor. Walls, floors, windows, views and any defects stay exactly as they are — honest photos, Fair-Housing-safe marketing.</p>
+      <p class="text-xs text-gray-500 mt-2">We only add or remove furniture and decor. Walls, floors, windows, views and any defects stay exactly as they are — honest photos, Fair-Housing-safe marketing. Always show the original photo next to the edited one: California (AB 723, since Jan 2026) and many MLSs require the label and access to the unaltered image.</p>
       <p id="st-status" class="text-sm mt-3 hidden"></p>
       <div id="st-out" class="hidden mt-5 grid sm:grid-cols-2 gap-4">
         <div><p class="rc-lb">Before</p><img id="st-before" class="rounded-xl border border-gray-200 w-full" alt="Original room photo"></div>
@@ -111,7 +111,21 @@ import Base from '../../layouts/Base.astro';
       b.addEventListener('click', () => { navigator.clipboard.writeText(text); b.textContent = '✓ Copied'; setTimeout(() => b.textContent = 'Copy', 1500); });
       return b;
     }
+    // The model sometimes returns an object ({subject, body}, {platform, text}) instead of a string: always show readable text.
+    function asText(v) {
+      if (v == null) return '';
+      if (typeof v === 'string') return v.trim();
+      if (Array.isArray(v)) return v.map(asText).filter(Boolean).join('\n\n');
+      if (typeof v === 'object') {
+        return Object.entries(v).map(([k, val]) => {
+          const t = asText(val); if (!t) return '';
+          return /^(text|body|content|post|copy|caption|message|description)$/i.test(k) ? t : k.replace(/[_-]+/g, ' ').replace(/^./, c => c.toUpperCase()) + ': ' + t;
+        }).filter(Boolean).join('\n');
+      }
+      return String(v);
+    }
     function kitCard(title, text) {
+      text = asText(text);
       const d = document.createElement('div');
       d.className = 'bg-white border border-gray-200 rounded-xl p-5';
       const h = document.createElement('div'); h.className = 'flex items-center justify-between mb-2';
@@ -131,10 +145,10 @@ import Base from '../../layouts/Base.astro';
         const d = await r.json();
         if (!d.ok) return say(d.error || 'Try again.', true);
         const out = $('kit-out'); out.innerHTML = '<h2 class="text-2xl font-bold">Your marketing kit</h2>'; out.classList.remove('hidden');
-        out.appendChild(kitCard('MLS description', d.kit.mls || ''));
-        (d.kit.social || []).forEach((s, i) => out.appendChild(kitCard('Social post ' + (i + 1), s)));
-        out.appendChild(kitCard('Buyer email', d.kit.email || ''));
-        out.appendChild(kitCard('Flyer copy', d.kit.flyer || ''));
+        out.appendChild(kitCard('MLS description', d.kit.mls));
+        (Array.isArray(d.kit.social) ? d.kit.social : [d.kit.social]).filter(Boolean).forEach((s, i) => out.appendChild(kitCard('Social post ' + (i + 1), s)));
+        out.appendChild(kitCard('Buyer email', d.kit.email));
+        out.appendChild(kitCard('Flyer copy', d.kit.flyer));
         say('Done! Scroll down — every block has a Copy button.');
         out.scrollIntoView({ behavior: 'smooth' });
       } catch { say('Network error — try again.', true); }
@@ -174,7 +188,9 @@ import Base from '../../layouts/Base.astro';
       try {
         const fd = new FormData();
         fd.append('photo', f);
-        fd.append('mode', $('st-mode').value);
+        const stMode = $('st-mode').value;
+        fd.append('mode', stMode);
+        const stamp = stMode === 'declutter' ? 'DIGITALLY ALTERED' : 'VIRTUALLY STAGED';
         const r = await fetch('/api/stage', { method: 'POST', body: fd });
         const d = await r.json();
         if (!d.ok) return stSay(d.error || 'Try again.', true);
@@ -186,14 +202,15 @@ import Base from '../../layouts/Base.astro';
           // обязательный штамп "VIRTUALLY STAGED"
           const fs = Math.max(18, Math.round(img.width / 32));
           x.font = '700 ' + fs + 'px Inter, Arial, sans-serif';
-          const pad = Math.round(fs * 0.6), tw = x.measureText('VIRTUALLY STAGED').width;
+          const pad = Math.round(fs * 0.6), tw = x.measureText(stamp).width;
           x.fillStyle = 'rgba(17,24,39,.72)';
           x.fillRect(img.width - tw - pad * 2 - 14, img.height - fs - pad * 2 - 14, tw + pad * 2, fs + pad * 2);
           x.fillStyle = '#fff';
-          x.fillText('VIRTUALLY STAGED', img.width - tw - pad - 14, img.height - pad - 18);
+          x.fillText(stamp, img.width - tw - pad - 14, img.height - pad - 18);
           $('st-out').classList.remove('hidden');
           $('st-dl').href = c.toDataURL('image/png');
-          stSay('Done! Compare below — download includes the “Virtually Staged” stamp.');
+          $('st-dl').download = stMode === 'declutter' ? 'digitally-altered.png' : 'staged-virtually.png';
+          stSay('Done! Compare below — the download carries the “' + (stMode === 'declutter' ? 'Digitally Altered' : 'Virtually Staged') + '” stamp. Post the original photo next to it.');
           $('st-out').scrollIntoView({ behavior: 'smooth' });
         };
         img.src = 'data:image/png;base64,' + d.image;
