@@ -145,7 +145,7 @@ export async function refundEdit(env, user) {
   await env.DB.prepare('UPDATE users SET edits_used = MAX(edits_used - 1, 0) WHERE id = ?').bind(user.id).run();
 }
 
-const photoView = (p) => ({ id: p.id, pos: p.pos, w: p.w, h: p.h, original: `/m/p/${p.id}-o.jpg`, edited: p.has_edit ? `/m/p/${p.id}-e.jpg` : null,
+const photoView = (p) => ({ id: p.id, pos: p.pos, w: p.w, h: p.h, kind: p.kind || null, original: `/m/p/${p.id}-o.jpg`, edited: p.has_edit ? `/m/p/${p.id}-e.jpg` : null,
   useEdited: !!(p.has_edit && p.use_edit), verdict: p.verdict, changed: p.changed });
 
 async function state(env, user) {
@@ -173,6 +173,34 @@ function listingInput(b) {
 }
 async function ownListing(env, user, id) {
   return env.DB.prepare("SELECT * FROM listings WHERE id = ? AND user_id = ? AND status != 'archived'").bind(id, user.id).first();
+}
+
+// ---------- automatic photo order ----------
+// The order buyers expect in a listing: outside first, then living areas, kitchen, bedrooms, baths, the rest, outdoors last.
+const KINDS = ['exterior', 'living', 'kitchen', 'dining', 'bedroom', 'bathroom', 'office', 'hallway', 'laundry', 'garage', 'outdoor', 'view', 'other'];
+async function autoOrder(env, user, l) {
+  const ph = (await env.DB.prepare('SELECT id, pos FROM photos WHERE listing_id = ? ORDER BY pos').bind(l.id).all()).results;
+  if (ph.length < 2) return json({ ok: true, order: ph.map((p) => p.id), kinds: {} });
+  if (!env.OPENAI_KEY) return json({ error: 'Automatic order is not switched on yet.', code: 'not_ready' }, 503);
+  if (!(await env.COUNTER.get(env.COUNTER.idFromName('day:' + now().slice(0, 10))).bump('sort:' + user.id, 20)))
+    return json({ error: 'Automatic order was used many times today. Use the arrows, or try tomorrow.' }, 429);
+  const origin = env.PUBLIC_ORIGIN || 'https://realtycopilot.app';
+  const content = [{ type: 'text', text: `You are sorting ${ph.length} real estate listing photos. For each photo, in the order given, name what it mainly shows using exactly one of: ${KINDS.join(', ')}. "exterior" is the front or outside of the building; "outdoor" is a yard, garden, patio, balcony, pool or carport; "view" is a view from the property. Answer with JSON only: {"kinds": ["...", "..."]} with exactly ${ph.length} items.` },
+    ...ph.map((p) => ({ type: 'image_url', image_url: { url: `${origin}/m/p/${p.id}-o.jpg`, detail: 'low' } }))];
+  let kinds = null;
+  try {
+    const r = await fetch((env.OPENAI_BASE || 'https://api.openai.com') + '/v1/chat/completions', {
+      method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: env.VISION_MODEL || 'gpt-4o-mini', messages: [{ role: 'user', content }], response_format: { type: 'json_object' }, max_tokens: 400, temperature: 0 }),
+    });
+    if (!r.ok) console.log('auto order error', r.status, (await r.text()).slice(0, 300));
+    else kinds = JSON.parse((await r.json()).choices[0].message.content).kinds;
+  } catch (e) { console.log('auto order failed', String(e).slice(0, 200)); }
+  if (!Array.isArray(kinds) || kinds.length !== ph.length) return json({ error: 'Could not sort the photos now. Use the arrows, or try again in a minute.', code: 'engine' }, 502);
+  const rows = ph.map((p, i) => ({ id: p.id, pos: p.pos, kind: KINDS.includes(kinds[i]) ? kinds[i] : 'other' }));
+  rows.sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.pos - b.pos);
+  await env.DB.batch(rows.map((r, i) => env.DB.prepare('UPDATE photos SET pos = ?, kind = ? WHERE id = ?').bind(i, r.kind, r.id)));
+  return json({ ok: true, order: rows.map((r) => r.id), kinds: Object.fromEntries(rows.map((r) => [r.id, r.kind])) });
 }
 
 // ---------- API ----------
@@ -296,6 +324,13 @@ async function api(req, env, url, path) {
       await env.DB.batch(stmts);
       return json({ ok: true, url: `/l/${l.slug}/` });
     }
+  }
+
+  m = path.match(/^listings\/(l_[a-z0-9]+)\/sort$/);
+  if (m && method === 'POST') {
+    const l = await ownListing(env, user, m[1]);
+    if (!l) return json({ error: 'Listing not found.' }, 404);
+    return autoOrder(env, user, l);
   }
 
   m = path.match(/^listings\/(l_[a-z0-9]+)\/photos$/);
