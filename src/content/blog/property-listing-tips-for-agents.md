@@ -30,7 +30,7 @@ Agents who follow a documented, repeatable listing system consistently outperfor
 
 ## Step 1: Price It Right From Day One — Because Overpricing Costs More Than Underpricing
 
-Pricing is where most listings succeed or fail before they ever hit the Multiple Listing Service (MLS — the shared database agents use to publish and search active listings). Build a tight Comparative Market Analysis (CMA) using closed comps within a 0.5-mile radius from the last 90 days. If you're unfamiliar with the process, check out our [comparative market analysis guide](/comparative-market-analysis-guide) for a deeper walkthrough.
+Pricing is where most listings succeed or fail before they ever hit the Multiple Listing Service (MLS — the shared database agents use to publish and search active listings). Build a tight Comparative Market Analysis (CMA) using closed comps within a 0.5-mile radius from the last 90 days. If you're unfamiliar with the process, check out our comparative market analysis guide for a deeper walkthrough.
 
 The most common mistake? Letting sellers overprice to "leave room to negotiate." The data shows the opposite works. Overpriced homes sell for 5–10% less than their market value after sitting for extended periods. Competitively priced homes often attract multiple offers (NAR, 2025). Explain price-per-square-foot benchmarks using a simple visual — a one-page chart comparing their home to three recent comps makes the conversation concrete instead of abstract.
 
@@ -42,7 +42,7 @@ Set repricing triggers before the listing goes live. Zero showing requests withi
 
 ## Step 2: Prepare and Stage the Property — High-ROI Improvements That Cost Under $500
 
-The highest-ROI pre-listing improvements are also the simplest: fresh neutral paint, curb appeal cleanup, deep cleaning, and aggressive decluttering. These four actions typically cost under $500 combined for an average-sized home. They directly affect how a property photographs and shows. For a full breakdown, read our [home staging tips for sellers](/home-staging-tips-for-sellers).
+The highest-ROI pre-listing improvements are also the simplest: fresh neutral paint, curb appeal cleanup, deep cleaning, and aggressive decluttering. These four actions typically cost under $500 combined for an average-sized home. They directly affect how a property photographs and shows. For a full breakdown, read our home staging tips for sellers.
 
 Staged homes sell 73% faster on average compared to non-staged homes (NAR Profile of Home Staging, 2025). Physical staging works best for vacant properties and luxury listings. Virtual staging — where furniture and décor are digitally added to photos — is a cost-effective alternative for occupied homes or lower price points. It typically runs $25–$75 per room as of 2025. One limitation: virtual staging can backfire if buyers feel misled when they visit in person. Always label virtually staged photos clearly in the MLS.
 
@@ -65,7 +65,7 @@ Building relationships with certified home stagers also creates a referral pipel
 
 ## Step 3: Professional Photography, Video, and 3D Tours Drive 61% More Views
 
-Professional photography is non-negotiable. Listings with professional photos receive 61% more online views than those shot on a phone (Redfin, 2025). At $150–$400 per shoot as of 2025, it's the single highest-ROI investment you make on any listing. Our [real estate photography guide](/real-estate-photography-guide) covers how to hire and brief a photographer.
+Professional photography is non-negotiable. Listings with professional photos receive 61% more online views than those shot on a phone (Redfin, 2025). At $150–$400 per shoot as of 2025, it's the single highest-ROI investment you make on any listing. Our real estate photography guide covers how to hire and brief a photographer.
 
 **Your ideal shot list should include:** front exterior (golden hour if possible), kitchen from two angles, primary suite, all bathrooms, main living areas, backyard or outdoor space, and any unique features like a home office or pool. That's a minimum of 25–35 edited photos for a standard 3-bedroom home.
 
@@ -73,7 +73,7 @@ Drone photography adds significant value for properties with large lots, waterfr
 
 Matterport 3D virtual tours have become standard for listings above $400K. They reduce wasted showings by letting buyers "walk" through the property online before scheduling a visit. Agents who use 3D tours report roughly 20% fewer unqualified showings (Matterport, 2025). The tradeoff: Matterport scans cost $200–$500 per property and require specialized equipment, so they may not pencil out for every listing.
 
-Short-form video is your organic traffic engine. A 30–60 second walkthrough filmed vertically and posted as an Instagram Reel or TikTok drives reach far beyond your follower count. You don't need a production crew — a gimbal-stabilized smartphone shot with natural light and a clear voiceover works. Learn more in our [real estate social media marketing guide](/real-estate-social-media-marketing).
+Short-form video is your organic traffic engine. A 30–60 second walkthrough filmed vertically and posted as an Instagram Reel or TikTok drives reach far beyond your follower count. You don't need a production crew — a gimbal-stabilized smartphone shot with natural light and a clear voiceover works. Learn more in our real estate social media marketing guide.
 
 **📸 Side-by-side comparison to show sellers why professional photography matters:**
 
@@ -88,7 +88,7 @@ Short-form video is your organic traffic engine. A 30–60 second walkthrough fi
 
 ## Step 4: Write MLS Descriptions That Drive Showings — Your First Sentence Does All the Work
 
-Your opening line has one job: stop the scroll. Lead with the property's single strongest feature — not the address, not your name, and definitely not "Welcome home." Most MLS platforms display only the first 150–200 characters before truncating. Every word in that first sentence must earn its place. See our [MLS description writing guide](/how-to-write-mls-description) for more templates.
+Your opening line has one job: stop the scroll. Lead with the property's single strongest feature — not the address, not your name, and definitely not "Welcome home." Most MLS platforms display only the first 150–200 characters before truncating. Every word in that first sentence must earn its place. See our [MLS description writing guide](/blog/how-to-write-mls-listing-description-ai/) for more templates.
 
 Use specific, sensory language. "Charming" and "cozy" are vague filler words that tell buyers nothing. According to a Zillow analysis of listing language (2023), they're actually associated with lower sale prices because buyers read them as code for "small." Instead of "charming kitchen," write "white quartz countertops, soft-close cabinets, and a 6-burner gas range." Specifics create mental images. Vague adjectives create doubt.
 
@@ -112,7 +112,7 @@ Once your listing hits the MLS, it syndicates automatically to Zillow, Realtor.c
 
 Post the listing on Facebook Marketplace the same day it goes live. Marketplace reaches local buyers who may not be actively searching on MLS-fed platforms. Instagram carousel posts with your professional photos and a strong caption generate organic engagement, especially when you tag the neighborhood and use location stickers.
 
-Your Google Business Profile is an overlooked distribution channel. Post the listing as a Google Business Profile update with photos, price, and a link — it can surface in local search results when buyers search "[neighborhood] homes for sale." Explore more tactics in our [real estate social media marketing guide](/real-estate-social-media-marketing).
+Your Google Business Profile is an overlooked distribution channel. Post the listing as a Google Business Profile update with photos, price, and a link — it can surface in local search results when buyers search "[neighborhood] homes for sale." Explore more tactics in our real estate social media marketing guide.
 
 For paid reach, Facebook and Instagram ads targeting in-market movers by zip code and life events (recently engaged, new job, etc.) consistently deliver the lowest cost-per-lead for residential listings (Meta Business Suite Data, 2025). Budget $50–$150 per listing for a 7-day campaign. Also send a dedicated email blast to your buyer pipeline the day the listing goes active — not buried in a newsletter, but a standalone email with photos and a showing link.
 
@@ -122,7 +122,7 @@ For paid reach, Facebook and Instagram ads targeting in-market movers by zip cod
 
 ## Step 6: Run Open Houses and Showings That Generate Offers and Leads
 
-An open house isn't just a showing — it's a lead generation event. Start marketing it 5 days in advance with Nextdoor posts, yard signs at major intersections, and personal invitations to neighbors. Neighbors typically know someone who wants to move into their area. Read our [real estate open house checklist](/real-estate-open-house-checklist) for a complete rundown.
+An open house isn't just a showing — it's a lead generation event. Start marketing it 5 days in advance with Nextdoor posts, yard signs at major intersections, and personal invitations to neighbors. Neighbors typically know someone who wants to move into their area. Read our real estate open house checklist for a complete rundown.
 
 Don't skip the broker open house. A midweek broker open (Tuesday or Wednesday, 11 AM–1 PM with lunch) puts your listing in front of buyer's agents who may have a qualified client right now. Agent-to-agent referrals still drive a significant percentage of showings, especially in markets where inventory is tight.
 
@@ -140,7 +140,7 @@ Active listing management separates top producers from average agents. Set a wee
 
 When you need to discuss a price reduction, lead with data. Show the seller their DOM compared to the neighborhood average, share showing analytics, and reference specific buyer feedback. A seller who sees the numbers in writing is far more likely to agree to a reduction than one who hears "we should probably lower the price."
 
-If a listing expires, don't just relist it the next day. Wait at least 30 days, then relist with a new MLS number, new photos, and a revised price and description. A new MLS entry resets the DOM counter. That removes the stigma of a stale listing. This approach has limitations — savvy buyers and their agents can often find the listing history — but it does improve first impressions in search results. Our [expired listing scripts guide](/expired-listing-scripts-for-agents) can help you navigate these conversations.
+If a listing expires, don't just relist it the next day. Wait at least 30 days, then relist with a new MLS number, new photos, and a revised price and description. A new MLS entry resets the DOM counter. That removes the stigma of a stale listing. This approach has limitations — savvy buyers and their agents can often find the listing history — but it does improve first impressions in search results. Our expired listing scripts guide can help you navigate these conversations.
 
 Use transaction management software like Dotloop or SkySlope to track deadlines, collect signatures, and reduce errors. Missing a contingency deadline or filing incorrect paperwork can kill a deal and your reputation. Dotloop pricing starts at $31.99/month for individual agents as of 2025, and most brokerages offer it at a discount or included in desk fees. Active management — not set-and-forget — is what keeps deals on track from accepted offer to closing table.
 
@@ -150,7 +150,7 @@ Use transaction management software like Dotloop or SkySlope to track deadlines,
 
 Document every step of your listing process as a standard operating procedure (SOP — a step-by-step document that any team member can follow to complete a task consistently). If you can't hand your listing checklist to a new team member or assistant and have them execute 80% of it without you, your system isn't repeatable yet.
 
-Create a master listing launch checklist that covers all seven steps above. Store it in your CRM so it auto-generates tasks at each milestone: photography scheduled at contract signing, MLS entry by day 2, social media posts by day 3, first seller update by day 7. If you need CRM recommendations, check out our [best real estate CRM for agents](/best-real-estate-crm-for-agents) guide.
+Create a master listing launch checklist that covers all seven steps above. Store it in your CRM so it auto-generates tasks at each milestone: photography scheduled at contract signing, MLS entry by day 2, social media posts by day 3, first seller update by day 7. If you need CRM recommendations, check out our [best real estate CRM for agents](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/) guide.
 
 Track your personal metrics quarterly: average DOM, list-to-sale price ratio, showings per listing, and leads generated per listing. These numbers tell you exactly where your system is strong and where it leaks. According to Tom Ferry's 2025 Production Report, the top 10% of agents by volume track at least four listing performance metrics monthly — the bottom 50% track zero.
 

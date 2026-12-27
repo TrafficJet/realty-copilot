@@ -111,7 +111,7 @@ Use ChatGPT or Rechat's built-in AI writer to draft personalized showing request
 
 ### Set Up AI Drip Campaigns for Long-Term Leads
 
-Not every visitor is ready to buy today. For longer-term leads, set up AI-powered drip campaigns through Homebot or your CRM. These campaigns automatically send monthly home value updates, local market reports, and new listing alerts — keeping you top of mind without manual effort. For more strategies, check out our guide on [real estate email marketing tips](/real-estate-email-marketing-tips).
+Not every visitor is ready to buy today. For longer-term leads, set up AI-powered drip campaigns through Homebot or your CRM. These campaigns automatically send monthly home value updates, local market reports, and new listing alerts — keeping you top of mind without manual effort. For more strategies, check out our guide on real estate email marketing tips.
 
 ## AI-Generated Content Ideas to Market Your Open House
 
@@ -119,7 +119,7 @@ Not every visitor is ready to buy today. For longer-term leads, set up AI-powere
 
 Use AI video tools like Runway or Synthesia to create neighborhood highlight reels. Film 30 seconds of the street, local parks, and nearby shops, then let AI edit the footage into a polished clip with captions and music.
 
-For vacant properties, AI virtual staging tools add furniture, rugs, and décor to empty rooms so buyers can picture themselves living there. According to the National Association of Realtors (2024), staged homes sold for 1–5% more on average than non-staged comparable properties. See our roundup of [virtual staging tools for realtors](/virtual-staging-tools-for-realtors) for specific recommendations.
+For vacant properties, AI virtual staging tools add furniture, rugs, and décor to empty rooms so buyers can picture themselves living there. According to the National Association of Realtors (2024), staged homes sold for 1–5% more on average than non-staged comparable properties. See our roundup of virtual staging tools for realtors for specific recommendations.
 
 ### Social Media Ad Copy
 
@@ -129,7 +129,7 @@ Agents who A/B test AI-generated ad copy often find that shorter, question-based
 
 ### Blog Posts and Newsletters
 
-Generate blog posts about local market trends — "Q2 2026 Housing Prices in Phoenix: What Buyers Need to Know" — using AI and your own MLS data. Send these as email newsletters to your contact list before the open house. Useful market data positions you as a knowledgeable local expert and drives attendance. For more ideas, visit our guide on [how to generate real estate leads](/how-to-generate-real-estate-leads).
+Generate blog posts about local market trends — "Q2 2026 Housing Prices in Phoenix: What Buyers Need to Know" — using AI and your own MLS data. Send these as email newsletters to your contact list before the open house. Useful market data positions you as a knowledgeable local expert and drives attendance. For more ideas, visit our guide on how to generate real estate leads.
 
 ### Repurpose Open House Footage Into a Week of Content
 
@@ -149,7 +149,7 @@ Record your open house walkthrough on your phone. Upload the footage to an AI ed
 
 Pricing changes frequently. Verify current rates on each tool's website before committing.
 
-**A note on compliance:** NAR recommends that agents disclose when buyers are interacting with AI-generated content or chatbots (NAR, 2026). Add a brief disclosure to your chatbot greeting and any AI-generated marketing materials. For a deeper look at CRM options, read our [best CRM for real estate agents](/best-crm-for-real-estate-agents) guide.
+**A note on compliance:** NAR recommends that agents disclose when buyers are interacting with AI-generated content or chatbots (NAR, 2026). Add a brief disclosure to your chatbot greeting and any AI-generated marketing materials. For a deeper look at CRM options, read our [best CRM for real estate agents](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/) guide.
 
 ## Common Mistakes to Avoid When Using AI at Open Houses
 
@@ -161,7 +161,7 @@ Pricing changes frequently. Verify current rates on each tool's website before c
 
 **Using generic copy.** If your AI follow-up email could apply to any house in any city, it's not good enough. Feed the AI specific property details, visitor notes, and local context. Personalization is the entire point.
 
-**Forgetting to train on local data.** AI tools produce better comps and market insights when you connect them to your local MLS data. Without that connection, the tool may pull outdated or out-of-area comparables. Spend time upfront integrating your MLS feed with HouseCanary, Homebot, or your CRM. For a full breakdown of AI-powered real estate platforms, see our [AI tools for real estate agents](/ai-tools-for-real-estate-agents) resource.
+**Forgetting to train on local data.** AI tools produce better comps and market insights when you connect them to your local MLS data. Without that connection, the tool may pull outdated or out-of-area comparables. Spend time upfront integrating your MLS feed with HouseCanary, Homebot, or your CRM. For a full breakdown of AI-powered real estate platforms, see our [AI tools for real estate agents](/blog/best-ai-for-real-estate-agent/) resource.
 
 ## Frequently Asked Questions
 

@@ -30,7 +30,7 @@ Underpricing carries its own risks. In slower markets without strong buyer deman
 
 **Real-world example:** A seller in suburban Denver listed a 3-bedroom ranch at $525,000 — $40,000 above the CMA range. After 45 days and zero offers, they dropped the price to $489,000 and eventually sold for $480,000. If they'd listed at $490,000 initially, their agent estimated they would have sold for $485,000–$495,000 within three weeks. Merchants of real estate — like merchants in e-commerce — find that the launch price sets the trajectory for everything that follows.
 
-For a deeper breakdown, see our guide on [what is a comparative market analysis](/what-is-a-comparative-market-analysis).
+For a deeper breakdown, see our guide on what is a comparative market analysis.
 
 ## Mistake 2: Amateur Photos and Missing Virtual Tours Kill Buyer Interest Before a Showing
 
@@ -42,7 +42,7 @@ Modern smartphone cameras can produce decent results in good lighting. But they 
 
 **Before/after example:** A seller in Charlotte, NC initially posted 8 smartphone photos of their townhouse. After hiring a professional photographer who delivered 30 images plus a Matterport tour, their Zillow listing views jumped from 120 per week to over 900, and they received three offers within 10 days. The photography cost: $350.
 
-Check out our full guide on [real estate photography tips](/real-estate-photography-tips).
+Check out our full guide on real estate photography tips.
 
 ## Mistake 3: Vague or Non-Compliant Listing Descriptions Lose Buyers and Invite Legal Risk
 
@@ -68,7 +68,7 @@ Full professional staging in 2026 typically costs $1,500–$5,000 depending on h
 
 **Real-world example:** A vacant condo in Phoenix sat for 38 days with no staging. After investing $400 in virtual staging for 5 key rooms and adding potted plants to the patio, the seller received two offers within 12 days. Total investment: under $500.
 
-For more, read our [home staging tips for sellers](/home-staging-tips-for-sellers).
+For more, read our home staging tips for sellers.
 
 ## Mistake 5: Skipping a Pre-Listing Inspection Hands Buyers Negotiating Leverage
 
@@ -82,7 +82,7 @@ One limitation to note: a pre-listing inspection won't catch every issue. Inspec
 
 > **Expert insight:** "The biggest legal exposure sellers face isn't the defect itself — it's the failure to disclose a known defect. A $2,000 foundation crack becomes a $50,000 lawsuit when a seller conceals it." — Licensed real estate attorney, Texas
 
-Learn more in our [pre-listing home inspection guide](/pre-listing-home-inspection-guide).
+Learn more in our pre-listing home inspection guide.
 
 ## Mistake 6: Restricted Showing Access Drives Qualified Buyers to Competing Listings
 
@@ -112,7 +112,7 @@ This comparison has a caveat: the NAR's 23% figure includes all FSBO sales, some
 
 **A middle-ground option in 2026:** Flat-fee MLS services charge $100–$400 to place your listing on the MLS without a full-service agent. You get the syndication benefit to Zillow, Redfin, and Realtor.com, but you handle showings, negotiations, and closing paperwork yourself. This works best for experienced sellers who understand contract law and have time to manage the process.
 
-For a full comparison, see our guides on [how to choose a real estate agent](/how-to-choose-a-real-estate-agent) and [FSBO pros and cons](/fsbo-pros-and-cons).
+For a full comparison, see our guides on how to choose a real estate agent and FSBO pros and cons.
 
 ## Quick Checklist: Property Listing Must-Dos Before You Go Live
 

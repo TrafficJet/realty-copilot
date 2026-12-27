@@ -52,7 +52,7 @@ An AI commission calculator removes guesswork from pricing your services. You en
 
 **Sample scenario:** You're listing a $450,000 single-family home in the Dallas–Fort Worth metro. You enter the address and price into an AI calculator pulling recent comps from your MLS feed. Based on 127 comparable transactions in the past 90 days, the tool suggests a listing agent commission between 2.25% and 2.75%, with 2.5% as the median for full-service representation. That translates to $10,125–$12,375.
 
-Keller Williams added an AI-powered commission benchmarking feature to their internal KW Command platform in late 2025 that does exactly this for their agents (Source: Keller Williams, 2025). If your brokerage doesn't offer one, standalone tools and [real estate commission calculators](/real-estate-commission-calculator) are available online.
+Keller Williams added an AI-powered commission benchmarking feature to their internal KW Command platform in late 2025 that does exactly this for their agents (Source: Keller Williams, 2025). If your brokerage doesn't offer one, standalone tools and [real estate commission calculators](/blog/real-estate-agent-commission-calculator/) are available online.
 
 Always cross-check AI output against your own knowledge of local norms. A tool pulling national data might miss hyperlocal factors — like a seller's market in a specific subdivision where agents consistently command higher rates because of demand.
 
@@ -64,9 +64,9 @@ Setting a rate is one thing. Defending it with evidence is another. AI benchmark
 
 Agents who present this data directly to clients during listing presentations consistently report stronger conversion rates. Instead of saying, "Trust me, 2.5% is fair," you show a chart: "Here are the average listing agent commissions for 200 closed transactions in your zip code over the last six months." Data builds trust faster than persuasion.
 
-Buyers benefit from benchmarking too. Before signing a buyer-broker agreement — now mandatory under post-2024 [NAR settlement](/nar-settlement-explained) rules — you can use AI tools to see what buyer agents in your area typically charge. Average buyer agent commission rates in major US metros now range from 2% to 2.75% (Source: Redfin, 2026), down from the long-standing 2.5%–3% norm.
+Buyers benefit from benchmarking too. Before signing a buyer-broker agreement — now mandatory under post-2024 NAR settlement rules — you can use AI tools to see what buyer agents in your area typically charge. Average buyer agent commission rates in major US metros now range from 2% to 2.75% (Source: Redfin, 2026), down from the long-standing 2.5%–3% norm.
 
-If you're a buyer, check out our [buyer-broker agreement guide](/buyer-broker-agreement-guide) to understand what you're signing.
+If you're a buyer, check out our buyer-broker agreement guide to understand what you're signing.
 
 ---
 
@@ -84,7 +84,7 @@ This is where a general-purpose tool like ChatGPT becomes genuinely useful. You 
 
 You can customize scripts by seller persona (first-time seller, investor, relocating family), price range, and service package. A script for a $1.2 million luxury listing in Scottsdale will sound different from one for a $280,000 starter home in Ohio. AI handles this context-switching well when you give it specific details in the prompt.
 
-**A word of caution:** Never use AI-generated scripts verbatim without reviewing them for compliance with your state's real estate regulations. Some states have specific rules about what agents can and cannot say regarding commission comparisons. Colorado, for instance, restricts certain comparative claims that Texas does not. Our guide on [how to negotiate real estate commission](/how-to-negotiate-real-estate-commission) covers state-specific considerations.
+**A word of caution:** Never use AI-generated scripts verbatim without reviewing them for compliance with your state's real estate regulations. Some states have specific rules about what agents can and cannot say regarding commission comparisons. Colorado, for instance, restricts certain comparative claims that Texas does not. Our guide on [how to negotiate real estate commission](/blog/how-to-negotiate-realtor-commission/) covers state-specific considerations.
 
 ---
 
@@ -99,7 +99,7 @@ Listing agreements and buyer-broker agreements contain commission language that 
 - **Cooperative compensation terms** that describe what (if anything) the seller is offering to a buyer's agent
 - **Cancellation penalties** tied to the commission structure
 
-Tools like Harvey AI and DocuSign Insight are built for legal document analysis and can parse real estate contracts effectively. You can also paste contract language into ChatGPT and ask it to explain each clause in plain English — useful for consumers reviewing a [buyer-broker agreement](/buyer-broker-agreement-guide) for the first time.
+Tools like Harvey AI and DocuSign Insight are built for legal document analysis and can parse real estate contracts effectively. You can also paste contract language into ChatGPT and ask it to explain each clause in plain English — useful for consumers reviewing a buyer-broker agreement for the first time.
 
 AI is not a substitute for a licensed real estate attorney. If a tool flags a clause as unusual, get a professional review before you sign. This matters especially in states like New York and Illinois, which have additional commission disclosure requirements beyond federal standards.
 
@@ -127,7 +127,7 @@ One limitation: auto-populated closing cost estimates can lag behind recent chan
 
 *"Once I started showing AI-generated net sheets in every listing appointment, my conversion rate jumped from about 40% to 60% in three months. Sellers don't argue about commission when they can see the whole picture."* — Anonymous agent, RE/MAX team in Phoenix, AZ (interview, 2026)
 
-Download our [seller net sheet template](/seller-net-sheet-template) to get started.
+Download our seller net sheet template to get started.
 
 ---
 
@@ -142,7 +142,7 @@ Here are six tools worth evaluating for commission-related work (pricing as of 2
 - **Perplexity AI** — Quick market research with cited sources. Useful for pulling recent commission trend data on the fly. Free tier available; Pro plan at $20/month.
 - **Custom Brokerage GPTs** — Several large brokerages (including Compass and eXp Realty) have built proprietary GPT models trained on their transaction data and compliance guidelines (Source: Inman News, 2025). Access is typically limited to affiliated agents.
 
-For a deeper dive, see our roundup of the [best AI tools for real estate agents](/best-ai-tools-for-real-estate-agents).
+For a deeper dive, see our roundup of the [best AI tools for real estate agents](/blog/best-ai-for-real-estate-agent/).
 
 ---
 

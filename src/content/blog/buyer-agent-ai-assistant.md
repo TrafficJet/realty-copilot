@@ -188,7 +188,7 @@ Follow these steps to avoid wasting time on the wrong tool.
 
 5. **Pair the AI with a licensed buyer's agent for offer and closing stages.** Even the best AI can't replace a professional when it's time to negotiate and sign.
 
-Ready to take the next step? Check out our [guide to choosing a buyer's agent](/how-to-choose-a-buyers-agent) and our [mortgage pre-approval guide](/mortgage-pre-approval-guide) to prepare for your home search.
+Ready to take the next step? Check out our guide to choosing a buyer's agent and our mortgage pre-approval guide to prepare for your home search.
 
 ---
 

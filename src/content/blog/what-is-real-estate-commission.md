@@ -54,7 +54,7 @@ Each agent then splits their share with their brokerage firm. A newer agent on a
 
 Under MLS rule changes effective August 2024, listing agents can no longer advertise buyer-agent compensation offers on the MLS. Buyer-agent fees are now negotiated separately between buyers and their agents.
 
-This has opened the door wider for flat-fee brokerages and discount brokers. They charge a fixed amount — sometimes as low as $3,000 to $5,000 — instead of a percentage. You can [learn more about discount real estate brokers](/discount-real-estate-brokers) to see if that model fits your situation.
+This has opened the door wider for flat-fee brokerages and discount brokers. They charge a fixed amount — sometimes as low as $3,000 to $5,000 — instead of a percentage. You can learn more about discount real estate brokers to see if that model fits your situation.
 
 ## The 2024 NAR Settlement: What Changed and What It Means in 2026
 
@@ -64,7 +64,7 @@ The biggest shake-up to real estate commissions in decades started with the **Si
 
 **1. No more buyer-agent compensation on the MLS.** Before the settlement, sellers listed a specific commission offer — for example, "2.5% to buyer's agent" — directly on the MLS. That practice is now prohibited. Sellers can still offer concessions, but through other channels: listing descriptions, direct agent communication, or marketing materials.
 
-**2. Mandatory written buyer-agency agreements.** Buyers must sign a written agreement with their agent before touring homes. This agreement spells out exactly what the buyer's agent will be paid and who pays it. It defines the scope of services, the agent's compensation, and the duration of the relationship. If you're unfamiliar with these forms, [check out our guide on what a buyer's agent does](/what-is-a-buyers-agent).
+**2. Mandatory written buyer-agency agreements.** Buyers must sign a written agreement with their agent before touring homes. This agreement spells out exactly what the buyer's agent will be paid and who pays it. It defines the scope of services, the agent's compensation, and the duration of the relationship. If you're unfamiliar with these forms, check out our guide on what a buyer's agent does.
 
 **3. Commission is fully decoupled.** Sellers negotiate their listing agent's fee independently. Buyers negotiate their agent's fee independently. The two sides of the transaction are no longer contractually linked through the MLS.
 
@@ -87,7 +87,7 @@ Here's how to negotiate effectively:
 - **Ask about volume discounts.** If you're buying and selling at the same time, some agents will reduce their fee for handling both transactions.
 - **Weigh full-service vs. limited-service.** A flat-fee MLS listing service might charge $500 to get your home on the MLS, but you handle showings, negotiations, and paperwork yourself. That trade-off saves money but demands your time and knowledge.
 
-One important caution: don't choose an agent based solely on the lowest commission. An experienced agent who charges 5% but negotiates a sale price $20,000 higher than a discount agent leaves you better off financially. [Our commission negotiation guide](/how-to-negotiate-real-estate-commission) walks you through the math.
+One important caution: don't choose an agent based solely on the lowest commission. An experienced agent who charges 5% but negotiates a sale price $20,000 higher than a discount agent leaves you better off financially. [Our commission negotiation guide](/blog/how-to-negotiate-realtor-commission/) walks you through the math.
 
 **Real-world example:** A first-time seller in Phoenix interviewed four agents in 2025. Three quoted 5.5% total; one quoted 5% but offered a smaller marketing package with no professional video tour. The seller chose a 5.5% agent whose staging advice and pricing strategy led to multiple offers and a final sale price $15,000 above list — more than offsetting the higher rate.
 
@@ -105,7 +105,7 @@ Your buyer's agent searches for properties matching your criteria, schedules tou
 
 Homes sold with an agent typically net more than For Sale By Owner (FSBO) properties. According to NAR's 2025 Profile of Home Buyers and Sellers, the median FSBO sale price was $380,000, compared to $435,000 for agent-assisted sales (Source: NAR, 2025). That $55,000 gap can more than cover the commission cost.
 
-That said, the comparison is not perfect. FSBO homes skew toward lower-value markets and non-arm's-length transactions — like sales between family members — which pulls the median down. FSBO makes the most sense if you already have a buyer lined up or you have significant real estate experience yourself. [Learn more about selling FSBO](/how-to-sell-a-house-fsbo).
+That said, the comparison is not perfect. FSBO homes skew toward lower-value markets and non-arm's-length transactions — like sales between family members — which pulls the median down. FSBO makes the most sense if you already have a buyer lined up or you have significant real estate experience yourself. Learn more about selling FSBO.
 
 ## How to Calculate Real Estate Commission
 
@@ -120,7 +120,7 @@ Here's a step-by-step example for a $500,000 home with a 5% total commission:
 3. **Buyer's agent share (2.5%):** $500,000 × 0.025 = **$12,500**
 4. **Seller's net from commission:** $500,000 − $25,000 = **$475,000** (before other closing costs)
 
-To figure out your actual take-home, subtract other [real estate closing costs](/real-estate-closing-costs) like title insurance, transfer taxes, and any outstanding mortgage balance. Most agents can provide a "seller's net sheet" — a one-page estimate showing your projected proceeds after all deductions. You can also use an online commission calculator to model different rate scenarios quickly.
+To figure out your actual take-home, subtract other real estate closing costs like title insurance, transfer taxes, and any outstanding mortgage balance. Most agents can provide a "seller's net sheet" — a one-page estimate showing your projected proceeds after all deductions. You can also use an online commission calculator to model different rate scenarios quickly.
 
 ## Ways to Reduce Real Estate Commission Costs
 
@@ -158,4 +158,4 @@ As of August 2024, MLS rules no longer allow sellers to advertise buyer-agent co
 After splitting with their brokerage and accounting for expenses like MLS dues, insurance, and marketing, a typical agent may keep 1%–1.5% of the sale price. Experienced agents at favorable splits or independent brokers keep a larger share.
 
 ### Can I sell my home without paying commission?
-You can sell as a For Sale By Owner (FSBO) to avoid a listing-agent fee. You may still choose to offer buyer-agent compensation to attract more buyers, and you'll handle all marketing, showings, and negotiation yourself. [Read our FSBO guide](/how-to-sell-a-house-fsbo) for a full breakdown.
+You can sell as a For Sale By Owner (FSBO) to avoid a listing-agent fee. You may still choose to offer buyer-agent compensation to attract more buyers, and you'll handle all marketing, showings, and negotiation yourself. Read our FSBO guide for a full breakdown.

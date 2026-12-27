@@ -52,7 +52,7 @@ Zillow reports a national median error rate of **2.4% for on-market homes** and 
 
 ### Redfin Estimate
 
-Redfin claims its estimate falls **within 2.1% of the sale price for on-market homes** (Source: Redfin, 2026). Its methodology puts heavier weight on agent-entered MLS data and tour insights. Redfin also pulls from its own brokerage transaction data, which gives it a proprietary feedback loop. For a deeper comparison, check out our [Redfin vs. Zillow comparison](/redfin-vs-zillow-comparison).
+Redfin claims its estimate falls **within 2.1% of the sale price for on-market homes** (Source: Redfin, 2026). Its methodology puts heavier weight on agent-entered MLS data and tour insights. Redfin also pulls from its own brokerage transaction data, which gives it a proprietary feedback loop. For a deeper comparison, check out our Redfin vs. Zillow comparison.
 
 ### HouseCanary
 
@@ -84,7 +84,7 @@ One limitation: the model is built for Opendoor's buying decisions, not general 
 
 *(All median error figures are self-reported by each company. Independent third-party audits may show different results. Sources: Zillow, 2026; Redfin, 2026; HouseCanary, 2026; CoreLogic, 2025; Opendoor, 2026)*
 
-For more options beyond valuation, see our roundup of the [best real estate apps in 2026](/best-real-estate-apps-2026).
+For more options beyond valuation, see our roundup of the best real estate apps in 2026.
 
 ---
 
@@ -98,7 +98,7 @@ The 2025–2026 period of fluctuating mortgage rates and shifting inventory has 
 
 **Real-world example:** In the Dallas-Fort Worth metro during Q4 2025, Zillow's Zestimate for a 3-bedroom home in Frisco came in at $485,000. The home sold for $502,000 after multiple offers—a 3.4% miss. Redfin's estimate for the same property was $494,000, closer at 1.6%. That gap shows why checking multiple tools matters, especially in competitive markets where bidding wars push prices above what models predict.
 
-For a deeper look at appraisal values versus market values, read our guide on [home appraisal vs. market value](/home-appraisal-vs-market-value).
+For a deeper look at appraisal values versus market values, read our guide on home appraisal vs. market value.
 
 ---
 
@@ -106,9 +106,9 @@ For a deeper look at appraisal values versus market values, read our guide on [h
 
 **Homebuyers:** Use AVM estimates as a quick sanity check before writing an offer. If a home is listed at $550,000 and three AVMs cluster around $520,000, that's a signal to dig deeper—not to walk away automatically, but to ask why. Buyers who rely on a single AVM without cross-referencing often either overpay or lose confidence in a fair deal for no good reason.
 
-**Home sellers:** Track your home's estimated value over time to find the best listing window. Pair the AVM with your agent's CMA for a stronger pricing strategy. Our guide on [how to price your home to sell](/how-to-price-your-home-to-sell) walks through this process.
+**Home sellers:** Track your home's estimated value over time to find the best listing window. Pair the AVM with your agent's CMA for a stronger pricing strategy. Our guide on how to price your home to sell walks through this process.
 
-**Real estate investors:** Enterprise tools like HouseCanary let you screen hundreds or thousands of properties programmatically. Filter by estimated value, rental yield, and neighborhood risk without manually researching each address. See our list of [AI tools for real estate investors](/ai-tools-for-real-estate-investors) for more.
+**Real estate investors:** Enterprise tools like HouseCanary let you screen hundreds or thousands of properties programmatically. Filter by estimated value, rental yield, and neighborhood risk without manually researching each address. See our list of AI tools for real estate investors for more.
 
 **Mortgage lenders:** CoreLogic and similar AVMs support desktop appraisal waivers, HELOC underwriting, and portfolio risk monitoring. Fannie Mae accepts AVM-supported appraisal waivers for qualifying loans. That saves borrowers $300–$500 and can shave days off the closing timeline (Source: Fannie Mae, 2026).
 
@@ -128,7 +128,7 @@ AI valuations are **not USPAP-compliant appraisals.** USPAP—the Uniform Standa
 
 **Condition blindness** extends to environmental factors too. An AVM typically won't account for a highway overpass planned 200 feet from the backyard or a recently approved high-density development next door. A local appraiser or agent would flag those immediately.
 
-For a full breakdown of how AVMs differ from formal appraisals, read our [automated valuation model explained](/automated-valuation-model-explained) guide.
+For a full breakdown of how AVMs differ from formal appraisals, read our automated valuation model explained guide.
 
 ---
 

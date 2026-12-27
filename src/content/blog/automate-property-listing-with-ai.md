@@ -62,7 +62,7 @@ Not every tool fits every agent. Here's a breakdown of the five most relevant op
 | Canva AI | High | None | $13/mo | Visual content & social |
 | Zapier | Medium | Via connectors | Free–$29.99/mo | Connecting multiple tools |
 
-For deeper comparisons, check out our [AI tools for real estate agents](/ai-tools-for-real-estate-agents) roundup.
+For deeper comparisons, check out our [AI tools for real estate agents](/blog/best-ai-for-real-estate-agent/) roundup.
 
 ---
 
@@ -74,7 +74,7 @@ Map every step you take from receiving property details to a live listing. Write
 
 ### Step 2 — Connect Your MLS/IDX Feed
 
-Link your MLS or IDX feed to your chosen AI tool. ListAssist AI offers native MLS connections for most major US markets. If your tool doesn't have a direct integration, use Zapier's MLS-compatible connectors or your MLS's API (Application Programming Interface—the technical bridge that lets two software systems share data). Our [MLS listing best practices](/mls-listing-best-practices) guide covers feed setup in detail.
+Link your MLS or IDX feed to your chosen AI tool. ListAssist AI offers native MLS connections for most major US markets. If your tool doesn't have a direct integration, use Zapier's MLS-compatible connectors or your MLS's API (Application Programming Interface—the technical bridge that lets two software systems share data). Our MLS listing best practices guide covers feed setup in detail.
 
 ### Step 3 — Build a Property Data Template
 
@@ -84,7 +84,7 @@ Inconsistent inputs are the number-one reason AI descriptions come out wrong. If
 
 ### Step 4 — Configure Your AI Description Generator
 
-Set your brand voice, tone preferences, and compliance guardrails. This is where you tell the AI: "Write in a warm, professional tone. Never use language that implies preference for or exclusion of any protected class under the Fair Housing Act." Save these rules as a system prompt or configuration profile. See our [Fair Housing compliance guide](/fair-housing-compliance-guide) for specific language to include.
+Set your brand voice, tone preferences, and compliance guardrails. This is where you tell the AI: "Write in a warm, professional tone. Never use language that implies preference for or exclusion of any protected class under the Fair Housing Act." Save these rules as a system prompt or configuration profile. See our Fair Housing compliance guide for specific language to include.
 
 ### Step 5 — Set Up Auto-Syndication
 
@@ -110,7 +110,7 @@ NAR's 2025 guidance on AI-generated listing content is explicit: the licensed ag
 
 Common phrases AI tends to produce that create risk include neighborhood descriptors ("exclusive enclave," "urban edge"), heavy school district emphasis that may imply racial or socioeconomic filtering, and language targeting specific age groups. Run AI-generated descriptions through a Fair Housing compliance checker—tools like FairMarkIt and ListAssist AI's built-in compliance scanner flag problematic language automatically.
 
-**Best practice:** Add a mandatory human review step before any listing goes live. No exceptions, no matter how polished the AI output looks. Agents who skip this step expose themselves to complaints that are entirely preventable. Read our full [Fair Housing compliance guide](/fair-housing-compliance-guide) for a detailed checklist.
+**Best practice:** Add a mandatory human review step before any listing goes live. No exceptions, no matter how polished the AI output looks. Agents who skip this step expose themselves to complaints that are entirely preventable. Read our full Fair Housing compliance guide for a detailed checklist.
 
 ---
 
@@ -141,7 +141,7 @@ status, disability, sex, or age-based preferences.
 Length: 150–200 words.
 ```
 
-Refine your output in 2–3 rounds. After the first draft, ask the AI to "make the opening line more attention-grabbing" or "emphasize the outdoor living space more." Save your best-performing prompt templates inside your AI tool or a shared team document for repeatable use. For more prompt ideas, visit our [ChatGPT prompts for realtors](/chatgpt-prompts-for-realtors) library.
+Refine your output in 2–3 rounds. After the first draft, ask the AI to "make the opening line more attention-grabbing" or "emphasize the outdoor living space more." Save your best-performing prompt templates inside your AI tool or a shared team document for repeatable use. For more prompt ideas, visit our ChatGPT prompts for realtors library.
 
 **Example — Before (manual) vs. After (AI-generated):**
 
@@ -171,7 +171,7 @@ Listing quality also improves in measurable ways. Agents using AI-generated desc
 | 5-agent team | ~$350 | 25–40 hours | 4 listings |
 | 10-agent team | ~$600 | 50–80 hours | 6 listings |
 
-For CRM-specific integration details, check our [real estate CRM comparison](/real-estate-crm-comparison).
+For CRM-specific integration details, check our [real estate CRM comparison](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/).
 
 ---
 
@@ -183,7 +183,7 @@ For CRM-specific integration details, check our [real estate CRM comparison](/re
 
 **Using generic prompts.** If every one of your listings reads like it was written by the same bland template, buyers notice. Customize prompts per property type and neighborhood. A downtown loft and a suburban colonial should not sound identical.
 
-**Ignoring photos.** An AI-polished description paired with dark, blurry photos creates a disconnect that kills engagement. According to the National Association of Realtors, 100% of homebuyers used online resources during their search in 2024, and photos are typically the first element they evaluate (NAR Profile of Home Buyers and Sellers, 2024). Use AI photo enhancement tools like Virtually Staging AI or BoxBrownie as part of the same workflow. Our [virtual staging AI guide](/virtual-staging-ai-guide) covers this in depth.
+**Ignoring photos.** An AI-polished description paired with dark, blurry photos creates a disconnect that kills engagement. According to the National Association of Realtors, 100% of homebuyers used online resources during their search in 2024, and photos are typically the first element they evaluate (NAR Profile of Home Buyers and Sellers, 2024). Use AI photo enhancement tools like Virtually Staging AI or BoxBrownie as part of the same workflow. Our [virtual staging AI guide](/blog/virtual-staging-rules-2026/) covers this in depth.
 
 **Not updating your automations.** MLS rules, platform requirements, and Fair Housing guidelines evolve. Review your automated workflows quarterly to make sure field mappings, compliance language, and syndication formats are still current.
 
@@ -201,13 +201,13 @@ Yes. As of 2026, both platforms allow AI-assisted content as long as it is accur
 Costs range from $20/month (ChatGPT Plus) to $50–$300/month for purpose-built real estate AI tools. Enterprise brokerage solutions can run higher. Most solo agents break even within the first 2–3 listings per month.
 
 ### Will AI listing tools work with my current CRM?
-Most leading tools integrate with HubSpot CRM, Follow Up Boss, and kvCORE via Zapier or native API connections. Check your specific CRM's integration marketplace before committing to a tool. Our [real estate CRM comparison](/real-estate-crm-comparison) has integration details for each major CRM.
+Most leading tools integrate with HubSpot CRM, Follow Up Boss, and kvCORE via Zapier or native API connections. Check your specific CRM's integration marketplace before committing to a tool. Our [real estate CRM comparison](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/) has integration details for each major CRM.
 
 ### Can AI help automate listing photos as well as descriptions?
 Yes. AI photo enhancement tools like Virtually Staging AI and BoxBrownie can auto-enhance, virtually stage, and resize photos for different platforms as part of the same workflow.
 
 ### Does automating listings hurt SEO for my real estate website?
-Not if done correctly. Each listing should have unique AI-generated copy, proper schema markup (structured data that helps search engines understand your listing details), and location-specific keywords. Copy-paste duplication across listings will hurt rankings. Read our [real estate marketing automation](/real-estate-marketing-automation) guide for SEO-specific tips.
+Not if done correctly. Each listing should have unique AI-generated copy, proper schema markup (structured data that helps search engines understand your listing details), and location-specific keywords. Copy-paste duplication across listings will hurt rankings. Read our [real estate marketing automation](/blog/automate-real-estate-marketing-with-ai/) guide for SEO-specific tips.
 
 ---
 

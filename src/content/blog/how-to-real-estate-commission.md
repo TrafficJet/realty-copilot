@@ -51,7 +51,7 @@ Sellers can still offer concessions at closing to help cover the buyer's agent f
 **Here's a practical cash-flow example on a $400,000 home sale:**
 
 - **Seller** agrees to a 2.5% listing-agent fee ($10,000) and offers a 2.5% buyer-agent concession ($10,000). Net proceeds before mortgage payoff: $380,000.
-- **Buyer** signs a buyer-agency agreement for 2.5% ($10,000). The seller's concession covers this at closing, so the buyer doesn't pay out of pocket for agent fees but still covers their own [closing costs](/closing-costs-guide).
+- **Buyer** signs a buyer-agency agreement for 2.5% ($10,000). The seller's concession covers this at closing, so the buyer doesn't pay out of pocket for agent fees but still covers their own closing costs.
 
 ## How Commission Is Split Between Agents and Brokerages
 
@@ -61,7 +61,7 @@ Post-settlement, the MLS no longer requires sellers to offer buyer-agent compens
 
 Discount brokerages work differently. Redfin employs agents on salary with bonuses rather than traditional commission splits, as of 2026. Compass agents typically operate on traditional splits but may carry higher desk fees and technology charges. These structural differences affect service level and the marketing budget available for your listing.
 
-Flat-fee listing models charge a set price — often $3,000 to $5,000 — instead of a percentage. They make the most financial sense on higher-priced homes where even 1% is significant money. Selling a $750,000 home? A flat fee of $5,000 versus a 2.5% listing fee ($18,750) saves you $13,750. The trade-off: most flat-fee services provide MLS placement and little else. You handle showings and negotiations yourself. Check out our [guide to discount brokerages](/best-discount-real-estate-brokers) for a full comparison.
+Flat-fee listing models charge a set price — often $3,000 to $5,000 — instead of a percentage. They make the most financial sense on higher-priced homes where even 1% is significant money. Selling a $750,000 home? A flat fee of $5,000 versus a 2.5% listing fee ($18,750) saves you $13,750. The trade-off: most flat-fee services provide MLS placement and little else. You handle showings and negotiations yourself. Check out our guide to discount brokerages for a full comparison.
 
 ## How to Negotiate Real Estate Commission Effectively
 
@@ -81,7 +81,7 @@ Dual agency — where one agent represents both buyer and seller in the same tra
 
 Discount brokerages have gained significant market share since the NAR settlement. Redfin charges a 1%–1.5% listing fee in most markets as of 2026, saving sellers thousands compared to traditional rates (Source: Redfin, 2026). Clever Real Estate connects you with full-service agents who pre-agree to discounted rates. Houwzer offers a flat-fee model in select East Coast markets.
 
-Flat-fee MLS listing services put your property on the MLS for a one-time fee of $100–$500. You get the exposure, but you handle showings, negotiations, and paperwork yourself. This works best if you have prior selling experience and your market has strong buyer demand. Learn more in our [FSBO pros and cons guide](/fsbo-pros-and-cons).
+Flat-fee MLS listing services put your property on the MLS for a one-time fee of $100–$500. You get the exposure, but you handle showings, negotiations, and paperwork yourself. This works best if you have prior selling experience and your market has strong buyer demand. Learn more in our FSBO pros and cons guide.
 
 iBuyers and cash-offer platforms like Opendoor offer convenience and speed but typically pay 3%–8% below market value (Source: Zillow Research, 2025). You're trading equity for certainty. That's a reasonable call for sellers who need to relocate fast or avoid the uncertainty of a traditional listing — but a costly one in a strong seller's market.
 
@@ -91,7 +91,7 @@ For-Sale-By-Owner (FSBO) homes made up roughly 7% of sales in 2025. FSBO sellers
 
 The 2024 NAR settlement fundamentally changed how buyer-agent compensation works. The MLS can no longer display blanket offers of buyer-agent compensation alongside listings. This ended the old system where sellers pre-committed to paying the buyer's agent a specific percentage.
 
-Buyers must now sign a written [buyer-agency agreement](/buyer-agency-agreement-guide) before an agent can show them properties. This agreement specifies the buyer-agent fee, the duration of the relationship, and what services are included. If you're a buyer, read this document carefully — it's a binding contract.
+Buyers must now sign a written buyer-agency agreement before an agent can show them properties. This agreement specifies the buyer-agent fee, the duration of the relationship, and what services are included. If you're a buyer, read this document carefully — it's a binding contract.
 
 Sellers can still offer concessions to cover buyer-agent costs, but this must be negotiated deal by deal within the purchase offer, not advertised on the MLS. Some states have added their own regulations on top of the federal changes. Colorado and Illinois, for example, have enacted specific disclosure requirements for buyer-agency agreements that go beyond the NAR settlement terms (Source: National Association of Realtors, 2026).
 
@@ -101,7 +101,7 @@ For first-time buyers who are cash-strapped, this shift can feel intimidating. T
 
 ## Tips to Maximize Value from Your Agent
 
-A full-commission agent should give you a clear list of services. At minimum, expect professional photography, a staging consultation, MLS listing with detailed descriptions, at least two open houses, social media and paid advertising, and skilled negotiation through closing. If an agent can't tell you what they offer, find someone else. Use our [home selling checklist](/home-selling-checklist) to benchmark their services.
+A full-commission agent should give you a clear list of services. At minimum, expect professional photography, a staging consultation, MLS listing with detailed descriptions, at least two open houses, social media and paid advertising, and skilled negotiation through closing. If an agent can't tell you what they offer, find someone else. Use our home selling checklist to benchmark their services.
 
 Evaluate agents on performance metrics, not just personality. Ask for their average days on market compared to the local median, their list-to-sale price ratio, and their transaction count over the past 12 months. An agent with a 98%+ list-to-sale ratio is consistently pricing homes correctly and negotiating well. According to Zillow's 2025 agent performance data, homes listed by agents in the top quartile of their market sold an average of 8 days faster and for 2.1% more than the market median.
 
@@ -168,7 +168,7 @@ It can save thousands on the listing-agent side, but you handle showings, negoti
 Dual agency means one agent represents both buyer and seller in the same transaction. Some agents will reduce total commission in this situation, but it creates a conflict of interest because the agent cannot fully advocate for either party. Several states restrict or ban dual agency entirely.
 
 **How does the MLS rule change affect first-time buyers?**
-First-time buyers who are cash-strapped can ask the seller to include a concession in the purchase offer to cover buyer-agent fees. Working this into the negotiation upfront is now standard practice. Read our [buyer-agency agreement guide](/buyer-agency-agreement-guide) for step-by-step instructions.
+First-time buyers who are cash-strapped can ask the seller to include a concession in the purchase offer to cover buyer-agent fees. Working this into the negotiation upfront is now standard practice. Read our buyer-agency agreement guide for step-by-step instructions.
 
 ---
 

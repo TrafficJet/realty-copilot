@@ -72,7 +72,7 @@ Pull tax records, review previous sale history, study the neighborhood's price t
 
 ### Build a Data-Driven CMA
 
-Prepare a detailed Comparative Market Analysis with at least 3–5 comparable sales from the last 90 days. Adjust for square footage, lot size, condition, and upgrades. Sellers respect agents who bring data, not guesses. (See our [CMA guide](/comparative-market-analysis-guide) for a step-by-step walkthrough.)
+Prepare a detailed Comparative Market Analysis with at least 3–5 comparable sales from the last 90 days. Adjust for square footage, lot size, condition, and upgrades. Sellers respect agents who bring data, not guesses. (See our CMA guide for a step-by-step walkthrough.)
 
 ### Bring a Pre-Listing Package
 
@@ -130,7 +130,7 @@ Once your listing hits the MLS, it automatically syndicates to Zillow, Realtor.c
 - **Agent-to-agent outreach:** Send an email blast to every buyer's agent in your market area announcing the listing. Many agents underestimate how many deals come from direct agent communication.
 - **"Coming soon" pre-market buzz:** Post teasers on social media, notify your agent network, and gauge interest before the home officially goes active.
 
-On listing day, host a well-promoted open house. In 2026, successful open houses pair in-person showings with a live social media walkthrough to capture remote buyers. (For more detail, see our [listing presentation tips](/listing-presentation-tips).)
+On listing day, host a well-promoted open house. In 2026, successful open houses pair in-person showings with a live social media walkthrough to capture remote buyers. (For more detail, see our listing presentation tips.)
 
 ## Managing Offers and Closing the Deal
 
@@ -158,7 +158,7 @@ After every closed transaction, ask your seller for a Google review and at least
 
 ### Farm a Specific Geographic Area
 
-Send monthly market updates, just-sold postcards, and neighborhood stats through consistent direct mail. Farming works through repetition — most homeowners need to see your name 7–12 times before they recognize you as the local expert. (Check out our [real estate farming strategy guide](/real-estate-farming-strategy).)
+Send monthly market updates, just-sold postcards, and neighborhood stats through consistent direct mail. Farming works through repetition — most homeowners need to see your name 7–12 times before they recognize you as the local expert. (Check out our [real estate farming strategy guide](/blog/ai-tools-for-real-estate-farming/).)
 
 The tradeoff: geographic farming requires upfront investment ($500–$1,500/month in printing and postage for a 1,000-home farm) and typically takes 6–12 months to produce consistent listing leads. Agents who abandon the strategy too early rarely see the return.
 
@@ -168,7 +168,7 @@ Monitor your listing-to-close ratio, average days on market versus the area aver
 
 ### Build a CRM and Follow Up Every 90 Days
 
-A phone call, a market update email, or a handwritten note keeps you top of mind when a past client's neighbor asks, "Do you know a good listing agent?" (See our [best real estate CRM](/best-real-estate-crm) recommendations.)
+A phone call, a market update email, or a handwritten note keeps you top of mind when a past client's neighbor asks, "Do you know a good listing agent?" (See our [best real estate CRM](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/) recommendations.)
 
 **Real-world example:** A Keller Williams agent in Tampa, FL built a 40-listing-per-year business almost entirely through geographic farming and past client referrals. Once she exceeded 20 listings annually, she hired a showing assistant and a transaction coordinator, freeing herself to focus exclusively on listing appointments and client relationships. Her list-to-sale price ratio held steady at 99.2% across 40 transactions — a stat that became the centerpiece of her listing presentations.
 

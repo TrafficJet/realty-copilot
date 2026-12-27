@@ -62,11 +62,11 @@ Marketing is where AI delivers some of the most visible time savings. You can ba
 
 **Social media captions:** Prompt ChatGPT with your listing details and ask it to generate 30 unique social posts. Mix formats — "Did you know?" stats, feature spotlights, neighborhood highlights, countdown-to-open-house posts, testimonial templates. You'll have a full content calendar before lunch.
 
-**Email campaigns:** Draft "just listed" and "open house" emails for your sphere of influence using AI. Give the tool your listing facts, your voice preferences, and the call to action you want. Then plug the copy into your email platform. For templates, see our guide on [real estate email marketing templates](/real-estate-email-marketing-templates).
+**Email campaigns:** Draft "just listed" and "open house" emails for your sphere of influence using AI. Give the tool your listing facts, your voice preferences, and the call to action you want. Then plug the copy into your email platform. For templates, see our guide on real estate email marketing templates.
 
 **Video scripts:** Ask AI to write a 60-second script that hits the top three selling points, mentions the neighborhood, and ends with a clear CTA. Record it on your phone and you're done.
 
-**Visual content:** Tools like REimagineHome and Stuccco use AI to create virtual staging — adding furniture, changing wall colors, or showing renovation potential without hiring a photographer twice. For branded graphics like "Just Listed" flyers and carousel posts, Canva AI (as of 2026) lets you generate designs by typing a description of what you need. Learn more in our [virtual staging for listings](/virtual-staging-for-listings) guide.
+**Visual content:** Tools like REimagineHome and Stuccco use AI to create virtual staging — adding furniture, changing wall colors, or showing renovation potential without hiring a photographer twice. For branded graphics like "Just Listed" flyers and carousel posts, Canva AI (as of 2026) lets you generate designs by typing a description of what you need. Learn more in our virtual staging for listings guide.
 
 One limitation to watch for: AI-generated social captions can sound generic across accounts. Agents who get the best engagement edit each post to include a personal observation — something they noticed at the property, a comment from the neighborhood walkthrough, or a specific detail only someone who visited the home would know.
 
@@ -78,7 +78,7 @@ Generating seller leads is only half the equation. The other half is following u
 
 **Lead scoring and prioritization:** Follow Up Boss (as of 2026) includes AI features that analyze engagement patterns — email opens, site visits, response times — and rank leads by likelihood to convert. Sierra Interactive offers similar AI scoring tailored to real estate workflows. Starting at $58 per user per month, these tools help you focus your limited calling hours on the leads most likely to list.
 
-**Predictive prospecting:** Likely.AI identifies homeowners in your farm area who are statistically likely to sell within the next 6–12 months, based on behavioral signals like mortgage data, life events, and online activity (Likely.AI, 2026). Instead of door-knocking 500 homes blind, you can target 40 high-probability prospects with personalized outreach. Check out more ideas in our [real estate lead generation strategies](/real-estate-lead-generation-strategies) guide.
+**Predictive prospecting:** Likely.AI identifies homeowners in your farm area who are statistically likely to sell within the next 6–12 months, based on behavioral signals like mortgage data, life events, and online activity (Likely.AI, 2026). Instead of door-knocking 500 homes blind, you can target 40 high-probability prospects with personalized outreach. Check out more ideas in our [real estate lead generation strategies](/blog/best-ai-for-real-estate-leads/) guide.
 
 **AI-drafted follow-up sequences:** Use AI to write five- to seven-touch email and text sequences, then personalize each message with the homeowner's name, property details, and neighborhood data. When each message references specific details about the recipient's property or area, that's personalization at scale done right.
 
@@ -104,7 +104,7 @@ One trade-off: these tools work best with standardized state forms. If your mark
 
 **Publishing AI copy without editing.** AI-generated descriptions sometimes include features that don't exist, inaccurate square footage, or neighborhood claims you can't verify. Posting these to the MLS can trigger compliance issues and damage your credibility. Every AI draft needs a human review pass before it goes live.
 
-**Over-relying on AI pricing.** An AI AVM doesn't know about the water stain on the basement ceiling or the new park being built two blocks away. Use AI data to support your analysis, not replace it. For a deeper dive, read our [comparative market analysis guide](/comparative-market-analysis-guide).
+**Over-relying on AI pricing.** An AI AVM doesn't know about the water stain on the basement ceiling or the new park being built two blocks away. Use AI data to support your analysis, not replace it. For a deeper dive, read our comparative market analysis guide.
 
 **Robotic follow-up that kills rapport.** If every text and email sounds like it came from a template engine, prospects notice. Edit AI drafts to sound like you — include local references, humor, or a detail from your last conversation.
 
@@ -124,7 +124,7 @@ One trade-off: these tools work best with standardized state forms. If your mark
 | **Canva AI** | Branded marketing graphics | Free–$13/mo (Pro plan) | Social media and print materials |
 | **Rechat** | Transaction management with AI features | ~$69–$149/mo | Document review and deadline tracking |
 
-Most of these tools integrate with popular MLS platforms, IDX websites, and CRMs like Zillow Premier Agent, Realtor.com connections, and Follow Up Boss. For a broader comparison, check our list of [best AI tools for real estate agents](/best-ai-tools-for-real-estate-agents).
+Most of these tools integrate with popular MLS platforms, IDX websites, and CRMs like Zillow Premier Agent, Realtor.com connections, and Follow Up Boss. For a broader comparison, check our list of [best AI tools for real estate agents](/blog/best-ai-for-real-estate-agent/).
 
 **Start small.** Pick one or two tools that address your biggest time drain — typically writing or follow-up — and get comfortable before stacking on more. Agents who try to adopt five tools at once tend to abandon most of them within a month.
 

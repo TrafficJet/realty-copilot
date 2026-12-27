@@ -61,7 +61,7 @@ Not every tool does the same thing. Here's a factual comparison based on primary
 
 **ChatGPT** isn't a real estate CRM. But it's the most flexible general-purpose tool for writing listing descriptions, drafting buyer guides, creating social content, and building email templates. At $25/month for the Plus plan, it's the lowest-cost entry point for AI adoption (Source: OpenAI Pricing, as of 2026). The obvious limitation: no built-in MLS connection, CRM, or compliance guardrails.
 
-For a broader look at CRM options, check out our guide on the [best CRM for real estate agents](/best-crm-for-real-estate-agents).
+For a broader look at CRM options, check out our guide on the [best CRM for real estate agents](/blog/best-real-estate-crm-software-for-agents-in-2026-top-8-ranked/).
 
 ## How AI Assistants Handle Lead Generation and Follow-Up
 
@@ -83,7 +83,7 @@ An AI chatbot on your Sierra Interactive or RealGeeks site answers buyer questio
 
 **Quick setup tip for Follow Up Boss AI:** Navigate to Settings → Automations → Create Smart Sequence. Choose your trigger (e.g., "New lead from Zillow"). Add Step 1 (SMS, delay: 0 minutes), Step 2 (Email, delay: 24 hours), and Step 3 (Voicemail drop, delay: 72 hours). Customize each message template, enable the sequence, and assign it to your lead source. The whole process takes about 15 minutes.
 
-For more strategies, see our post on [real estate lead generation strategies](/real-estate-lead-generation-strategies).
+For more strategies, see our post on [real estate lead generation strategies](/blog/best-ai-for-real-estate-leads/).
 
 ## Using AI to Write Listing Descriptions and Marketing Copy
 
@@ -101,7 +101,7 @@ When prompting ChatGPT or Google Gemini, be specific: "Highlight the proximity t
 
 AI-generated descriptions can also improve local SEO. Ask the tool to include neighborhood names, nearby landmarks, and phrases buyers actually type into search engines — like "homes near Riverwalk Trail" instead of generic terms like "desirable location."
 
-**Fair Housing warning:** Always review AI output before publishing. AI models can produce language that implies preferences based on race, religion, familial status, or other protected classes. You are legally responsible for every word in your listing (Source: HUD Fair Housing Act Guidance, 2025). For more tips, visit our guide on [how to write real estate listing descriptions](/how-to-write-real-estate-listing-descriptions).
+**Fair Housing warning:** Always review AI output before publishing. AI models can produce language that implies preferences based on race, religion, familial status, or other protected classes. You are legally responsible for every word in your listing (Source: HUD Fair Housing Act Guidance, 2025). For more tips, visit our guide on [how to write real estate listing descriptions](/blog/how-to-write-mls-listing-description-ai/).
 
 ## AI Assistants for Client Communication and Transaction Management
 
@@ -121,7 +121,7 @@ AI syncs with Google Calendar or Calendly so buyers can self-book available view
 
 After closing, AI handles the long game. Automated review requests go out on day 7 post-close. Home anniversary check-ins trigger at the 1-year mark. These touchpoints drive referrals without a manual reminder spreadsheet.
 
-Explore more options in our [real estate transaction management software](/real-estate-transaction-management-software) roundup.
+Explore more options in our real estate transaction management software roundup.
 
 ## How to Choose the Right AI Assistant for Your Real Estate Business
 
@@ -141,7 +141,7 @@ Look for vendors offering U.S.-based support and structured onboarding. Run a 30
 - Do you have Fair Housing guardrails built into your AI outputs?
 - What's your uptime SLA (Service Level Agreement)?
 
-For a broader perspective on AI tools beyond real estate, see our [AI tools for small business](/ai-tools-for-small-business) guide.
+For a broader perspective on AI tools beyond real estate, see our AI tools for small business guide.
 
 ## Potential Drawbacks and How to Avoid Them
 

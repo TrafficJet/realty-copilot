@@ -51,7 +51,7 @@ Research from InsideSales.com (now XANT) found that responding to a lead within 
 
 **Best for:** Growing teams that need accountability, fast lead response, and clear visibility into who's following up and who's not.
 
-*[Related: [Best Real Estate Lead Generation Tools](/best-real-estate-lead-generation-tools)]*
+*Related: [Best Real Estate Lead Generation Tools]*
 
 ---
 
@@ -85,7 +85,7 @@ Brokerages that deploy kvCORE often find the biggest payoff is consolidation. Re
 
 **Best for:** Brokerages that want a single platform replacing separate website, CRM, and marketing tools.
 
-*[Related: [Real Estate Website Builders](/real-estate-website-builders)]*
+*Related: [Real Estate Website Builders]*
 
 ---
 
@@ -103,7 +103,7 @@ The CRM covers the essentials well: contact management, transaction tracking, dr
 
 **Best for:** Agents who want something straightforward and don't want to fight their software.
 
-*[Related: [CRM vs. Spreadsheet for Real Estate](/crm-vs-spreadsheet-for-real-estate)]*
+*Related: [CRM vs. Spreadsheet for Real Estate]*
 
 ---
 
@@ -121,7 +121,7 @@ The IDX site is fast, mobile-optimized, and built to capture registrations — n
 
 **Best for:** Agents committed to paid lead generation who want their ad spend connected directly to their CRM pipeline.
 
-*[Related: [How to Generate Real Estate Leads Online](/how-to-generate-real-estate-leads-online)]*
+*Related: [How to Generate Real Estate Leads Online]*
 
 ---
 
@@ -139,7 +139,7 @@ Agents who start with HubSpot often build strong CRM habits — logging calls, t
 
 **Best for:** New agents on a tight budget who are comfortable building custom fields and workflows themselves.
 
-*[Related: [Real Estate Email Marketing Tips](/real-estate-email-marketing-tips)]*
+*Related: [Real Estate Email Marketing Tips]*
 
 ---
 
@@ -210,7 +210,7 @@ Use free trials before you commit. Most platforms on this list offer 14- to 30-d
 
 Also be realistic about onboarding time. A complex setup during your busiest selling season could cost you deals instead of saving them. Agents who switch CRMs mid-quarter often report a temporary productivity drop. Plan migrations during slower months when possible.
 
-*[Related: [Real Estate Marketing Software](/real-estate-marketing-software)]*
+*[Related: [Real Estate Marketing Software](/blog/ai-tools-for-real-estate-marketing/)]*
 
 ---
 
