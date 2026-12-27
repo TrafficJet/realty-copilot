@@ -12,6 +12,7 @@ import Base from '../../layouts/Base.astro';
       <div>
         <p class="text-sm font-bold text-indigo-600 uppercase tracking-wide">RealtyCopilot · beta</p>
         <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">My listings</h1>
+        <p class="text-base font-semibold text-gray-800 mt-1">Snap. Speak. Share. <span class="font-normal text-gray-600">A listing page from your phone in minutes.</span></p>
         <p id="ap-usage" class="text-sm text-gray-600 mt-1">Opening your cabinet…</p>
       </div>
       <button id="ap-new" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-5 py-3">+ New listing</button>
@@ -57,8 +58,33 @@ import Base from '../../layouts/Base.astro';
     <section id="ap-edit" class="hidden">
       <button id="ed-back" class="rc-sb mb-4">← All listings</button>
       <div class="bg-gray-50 border border-gray-200 rounded-2xl p-5 sm:p-7">
-        <h2 class="text-lg font-bold mb-3">1 · The property</h2>
-        <div class="inline-flex rounded-lg border border-gray-300 overflow-hidden mb-4" role="group" aria-label="Type of deal">
+        <h2 class="text-lg font-bold mb-2">1 · Take the photos <span id="ed-count" class="text-sm font-normal text-gray-500"></span></h2>
+        <label class="flex items-start gap-2 text-sm text-gray-800 mb-1"><input id="ed-tidy" type="checkbox" checked class="mt-1 h-4 w-4" /><span><strong>Tidy new photos with AI</strong> — clears clutter and personal items, never changes the property. <span id="ed-quota" class="text-gray-500"></span></span></label>
+        <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-700 mb-3 pl-6">
+          <label class="flex items-center gap-2"><input id="ed-cars" type="checkbox" class="h-4 w-4" />remove cars and bins out front</label>
+          <label class="flex items-center gap-2"><input id="ed-light" type="checkbox" class="h-4 w-4" />balance the light</label>
+        </div>
+        <label for="ed-files" class="block cursor-pointer rounded-xl border-2 border-dashed border-indigo-300 bg-white hover:bg-indigo-50 text-center px-4 py-6">
+          <span class="block font-semibold text-gray-900">📷 Take or choose photos</span>
+          <span class="block text-sm text-gray-500 mt-1">JPG, PNG or WebP · up to <span id="ed-max">20</span> per listing</span>
+        </label>
+        <input id="ed-files" type="file" accept="image/*" multiple class="sr-only" />
+        <div class="mt-2 flex flex-wrap items-center gap-3"><button id="ed-sort" class="rc-sb hidden">↕ Sort photos automatically</button><p id="ed-photo-status" class="text-sm text-gray-600" role="status" aria-live="polite"></p></div>
+        <div id="ed-photos" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3"></div>
+
+        <h2 class="text-lg font-bold mt-7 mb-2">2 · Tell us about the place</h2>
+        <div class="rounded-xl border border-indigo-200 bg-white p-4 flex items-center gap-4">
+          <button id="ed-mic" class="shrink-0 h-16 w-16 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-2xl flex items-center justify-center" aria-label="Start talking">🎙</button>
+          <div class="min-w-0">
+            <p id="ed-mic-title" class="font-semibold text-gray-900">Tap and talk</p>
+            <p id="ed-mic-hint" class="text-sm text-gray-600">Say it the way you would to a client: sale or rent, type, bedrooms, size, where it is, the price, what is good about it.</p>
+          </div>
+        </div>
+        <p id="ed-heard" class="hidden text-sm text-gray-600 mt-2"></p>
+        <details id="ed-details" class="mt-3 rounded-xl border border-gray-200 bg-white p-4">
+          <summary class="font-semibold text-gray-900 cursor-pointer">Details <span class="font-normal text-gray-500">— check or type by hand</span></summary>
+          <div class="mt-4">
+                <div class="inline-flex rounded-lg border border-gray-300 overflow-hidden mb-4" role="group" aria-label="Type of deal">
           <button id="ed-sale" class="px-4 py-2 text-sm font-semibold">For sale</button>
           <button id="ed-rent" class="px-4 py-2 text-sm font-semibold border-l border-gray-300">For rent</button>
         </div>
@@ -73,25 +99,14 @@ import Base from '../../layouts/Base.astro';
           <div class="col-span-2"><label class="rc-lb" for="ed-features">Key features (comma separated)</label><input id="ed-features" class="rc-in" maxlength="600" placeholder="renovated kitchen, oak floors, deck" /></div>
         </div>
 
-        <h2 class="text-lg font-bold mt-7 mb-2">2 · Photos <span id="ed-count" class="text-sm font-normal text-gray-500"></span></h2>
-        <label class="flex items-start gap-2 text-sm text-gray-800 mb-1"><input id="ed-tidy" type="checkbox" checked class="mt-1 h-4 w-4" /><span><strong>Tidy new photos with AI</strong> — clears clutter and personal items, never changes the property. <span id="ed-quota" class="text-gray-500"></span></span></label>
-        <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-700 mb-3 pl-6">
-          <label class="flex items-center gap-2"><input id="ed-cars" type="checkbox" class="h-4 w-4" />remove cars and bins out front</label>
-          <label class="flex items-center gap-2"><input id="ed-light" type="checkbox" class="h-4 w-4" />balance the light</label>
-        </div>
-        <label for="ed-files" class="block cursor-pointer rounded-xl border-2 border-dashed border-indigo-300 bg-white hover:bg-indigo-50 text-center px-4 py-6">
-          <span class="block font-semibold text-gray-900">📷 Add photos</span>
-          <span class="block text-sm text-gray-500 mt-1">JPG, PNG or WebP · up to <span id="ed-max">20</span> per listing</span>
-        </label>
-        <input id="ed-files" type="file" accept="image/*" multiple class="sr-only" />
-        <div class="mt-2 flex flex-wrap items-center gap-3"><button id="ed-sort" class="rc-sb hidden">↕ Sort photos automatically</button><p id="ed-photo-status" class="text-sm text-gray-600" role="status" aria-live="polite"></p></div>
-        <div id="ed-photos" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3"></div>
-
-        <h2 class="text-lg font-bold mt-7 mb-2">3 · Description</h2>
-        <textarea id="ed-description" class="rc-in" rows="6" maxlength="3000" placeholder="Write a few sentences, or let AI draft it from the details above."></textarea>
+        <label class="rc-lb mt-4" for="ed-description">Description</label>
+        <textarea id="ed-description" class="rc-in" rows="6" maxlength="3000" placeholder="Filled in when you talk. You can also type here, or let AI draft it from the details above."></textarea>
         <div class="mt-2 flex items-center gap-3"><button id="ed-write" class="rc-sb">✨ Write it for me</button><span id="ed-write-status" class="text-sm text-gray-600" role="status" aria-live="polite"></span></div>
+          </div>
+        </details>
 
-        <div class="mt-7 flex flex-wrap items-center gap-3">
+        <h2 class="text-lg font-bold mt-7 mb-1">3 · Share</h2>
+        <div class="mt-2 flex flex-wrap items-center gap-3">
           <button id="ed-publish" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-5 py-3">Publish and get the link</button>
           <button id="ed-save" class="rc-sb">Save draft</button>
           <a id="ed-preview" class="rc-sb" target="_blank" rel="noopener">Preview</a>
@@ -101,6 +116,7 @@ import Base from '../../layouts/Base.astro';
         <div id="ed-share" class="hidden mt-4 rounded-xl border border-green-300 bg-green-50 p-4">
           <p class="font-semibold text-green-900">Published. Share this link with clients:</p>
           <div class="mt-2 flex gap-2"><input id="ed-link" readonly class="rc-in" /><button id="ed-copy" class="rc-sb whitespace-nowrap">Copy link</button></div>
+          <button id="ed-send" class="mt-3 w-full sm:w-auto bg-green-700 hover:bg-green-800 text-white font-semibold rounded-lg px-5 py-3">Send to a client</button>
         </div>
       </div>
     </section>
@@ -184,6 +200,7 @@ import Base from '../../layouts/Base.astro';
     $('ap-new').addEventListener('click', () => {
       if (S.user.plan === 'free' && S.usage.listings >= S.limits.listings) return paywall();
       openEditor(null);
+      $('ed-files').click();          // straight to the camera or the gallery
     });
 
     // ---------- profile ----------
@@ -242,6 +259,7 @@ import Base from '../../layouts/Base.astro';
       $('ed-status').textContent = ''; $('ed-photo-status').textContent = ''; $('ed-write-status').textContent = '';
       $('ed-share').classList.toggle('hidden', L.status !== 'published'); $('ed-link').value = location.origin + L.url;
       $('ed-publish').textContent = L.status === 'published' ? 'Save changes' : 'Publish and get the link';
+      $('ed-details').open = !!L.id; $('ed-heard').classList.add('hidden'); micIdle();
       drawPhotos(); drawQuota(); msg(''); show('edit');
     }
     function drawQuota() {
@@ -265,7 +283,7 @@ import Base from '../../layouts/Base.astro';
       const b = fields(); if (status) b.status = status;
       b.order = P.filter((p) => p.id).map((p) => p.id);
       const r = await call('/listings/' + L.id, { method: 'PUT', json: b });
-      if (!r.ok) { $('ed-status').textContent = r.error || 'Could not save.'; return false; }
+      if (!r.ok) { $('ed-status').textContent = r.error || 'Could not save.'; if (status === 'published') $('ed-details').open = true; return false; }
       if (status) L.status = status;
       if (r.url) { L.url = r.url; $('ed-preview').href = r.url; $('ed-link').value = location.origin + r.url; }
       $('ed-status').textContent = 'Saved.';
@@ -288,15 +306,50 @@ import Base from '../../layouts/Base.astro';
     });
 
     $('ed-write').addEventListener('click', async () => {
-      const b = fields(); const st = $('ed-write-status');
-      if (!b.location) { st.textContent = 'Add the location first.'; return; }
+      const b = fields(), st = $('ed-write-status');
+      if (!b.location && !b.features && !b.beds) { st.textContent = 'Add a few details first, or tap the microphone.'; return; }
       st.textContent = 'Writing…';
-      let r, j; try { r = await fetch('/api/kit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ptype: b.ptype + (L.deal === 'rent' ? ' for rent' : ''), beds: b.beds, baths: b.baths, sqft: b.sqft, location: b.location, price: b.price, features: b.features }) }); j = await r.json(); }
-      catch { st.textContent = 'Connection lost. Try again.'; return; }
-      const text = j && j.kit && (typeof j.kit.mls === 'string' ? j.kit.mls : j.kit.mls && (j.kit.mls.description || j.kit.mls.text || Object.values(j.kit.mls).filter((v) => typeof v === 'string').join('\n\n')));
-      if (!r.ok || !text) { st.textContent = (j && j.error) || 'Could not write it now. Try again in a minute.'; return; }
-      $('ed-description').value = text; st.textContent = 'Draft ready — edit it as you like.';
+      const r = await call('/describe', { method: 'POST', json: b });
+      if (!r.ok) { st.textContent = r.error || 'Could not write it now. Try again in a minute.'; return; }
+      $('ed-description').value = r.description; st.textContent = 'Draft ready — edit it as you like.';
     });
+    $('ed-send').addEventListener('click', async () => {
+      const url = $('ed-link').value, title = $('ed-title').value || 'Listing';
+      if (navigator.share) { try { await navigator.share({ title, text: title, url }); } catch { /* closed by the person */ } }
+      else copy(url, $('ed-send'));
+    });
+
+    // ---------- voice ----------
+    let rec = null, recChunks = [], recTimer = null, recStart = 0;
+    const MAX_TALK = 60;
+    function micIdle() { $('ed-mic').textContent = '🎙'; $('ed-mic').className = 'shrink-0 h-16 w-16 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-2xl flex items-center justify-center'; $('ed-mic').setAttribute('aria-label', 'Start talking'); $('ed-mic').disabled = false; $('ed-mic-title').textContent = 'Tap and talk'; }
+    function micSay(t) { $('ed-mic-title').textContent = t; }
+    async function micStart() {
+      if (!navigator.mediaDevices || !window.MediaRecorder) { micSay('The microphone is not available here — type the details below.'); $('ed-details').open = true; return; }
+      let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch { micSay('Microphone access was not given — type the details below.'); $('ed-details').open = true; return; }
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined); recChunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+      rec.onstop = () => { stream.getTracks().forEach((t) => t.stop()); clearInterval(recTimer); micSend(new Blob(recChunks, { type: rec.mimeType || 'audio/webm' })); rec = null; };
+      rec.start(); recStart = Date.now();
+      $('ed-mic').textContent = '■'; $('ed-mic').className = 'shrink-0 h-16 w-16 rounded-full bg-red-600 hover:bg-red-700 text-white text-2xl flex items-center justify-center animate-pulse'; $('ed-mic').setAttribute('aria-label', 'Stop');
+      const tick = () => { const sec = Math.floor((Date.now() - recStart) / 1000); micSay(`Listening… ${sec}s — tap to finish`); if (sec >= MAX_TALK && rec) rec.stop(); };
+      tick(); recTimer = setInterval(tick, 500);
+    }
+    async function micSend(blob) {
+      $('ed-mic').disabled = true; $('ed-mic').classList.remove('animate-pulse'); micSay('Writing your listing…');
+      if (blob.size < 2000) { micIdle(); micSay('That was too short — tap and talk again.'); return; }
+      const fd = new FormData(); fd.append('audio', blob, blob.type.includes('mp4') ? 'voice.mp4' : 'voice.webm'); fd.append('current', JSON.stringify(fields()));
+      const r = await call('/voice', { method: 'POST', form: fd }); micIdle();
+      if (!r.ok) { micSay(r.error || 'Could not hear that. Tap and talk again, or type the details.'); return; }
+      const f = r.fields || {};
+      for (const k of FIELDS) if (f[k]) $('ed-' + k).value = f[k];
+      if (f.deal === 'sale' || f.deal === 'rent') setDeal(f.deal);
+      $('ed-heard').textContent = 'We heard: “' + r.transcript + '”'; $('ed-heard').classList.remove('hidden');
+      $('ed-details').open = true; micSay('Done — check the details below. Tap to add more.');
+    }
+    $('ed-mic').addEventListener('click', () => { if (rec) rec.stop(); else micStart(); });
 
     // ---------- photos ----------
     function drawPhotos() {
