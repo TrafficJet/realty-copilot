@@ -59,7 +59,7 @@ import Base from '../../layouts/Base.astro';
         <div class="rca-card-h"><h2><span class="rca-n">1</span>Photos</h2><span id="ed-count" class="rca-dim"></span></div>
         <input id="ed-files" type="file" accept="image/*" multiple class="sr-only" />
         <div id="ed-photos" class="rca-grid"></div>
-        <div class="rca-under"><div><p id="ed-photo-status" class="rca-status" role="status" aria-live="polite"></p><p id="ed-photo-hint" class="hidden rca-dim small">Tap a photo to move or remove it.</p></div><button id="ed-sort" class="hidden rca-textbtn">Sort automatically</button></div>
+        <div class="rca-under"><div><p id="ed-photo-status" class="rca-status" role="status" aria-live="polite"></p><p id="ed-photo-hint" class="hidden rca-dim small">Tap a photo to move, tidy or remove it.</p></div><button id="ed-sort" class="hidden rca-textbtn">Sort automatically</button></div>
         <div class="rca-rows">
           <label class="rca-row"><span><span class="rca-row-t">Tidy new photos with AI</span><span class="rca-row-s">Clears clutter and personal items. Never changes the property. <span id="ed-quota"></span></span></span><input id="ed-tidy" type="checkbox" checked class="rca-sw" /></label>
           <label class="rca-row rca-subrow"><span class="rca-row-t">Remove cars and bins out front</span><input id="ed-cars" type="checkbox" class="rca-sw" /></label>
@@ -211,6 +211,7 @@ import Base from '../../layouts/Base.astro';
         <p id="ph-note" class="rca-dim center"></p>
         <div class="rca-actions">
           <button id="ph-use" data-pa="use">Use the original</button>
+          <button id="ph-tidy" data-pa="tidy">Tidy with AI</button>
           <button id="ph-cover" data-pa="cover">Make it the cover</button>
           <button id="ph-left" data-pa="left">Move earlier</button>
           <button id="ph-right" data-pa="right">Move later</button>
@@ -666,6 +667,10 @@ import Base from '../../layouts/Base.astro';
       const i = phIndex(), p = P[i]; if (!p) return closeSheet('ph-sheet');
       $('ph-img').src = p.useEdited && p.edited ? p.edited : p.original; $('ph-note').textContent = noteOf(p, i);
       $('ph-use').classList.toggle('hidden', !p.edited); $('ph-use').textContent = p.useEdited ? 'Use the original' : 'Use the tidied photo';
+      // The first tidy-up of a photo uses the free allowance; the next tries of the same photo are free (three in all).
+      const tried = p.triesLeft < 3, canFirst = S.user.plan !== 'free' || S.limits.edits - S.usage.edits > 0;
+      $('ph-tidy').classList.toggle('hidden', !(p.triesLeft > 0 && (tried || canFirst)));
+      $('ph-tidy').textContent = tried ? `Tidy again — free (${p.triesLeft} left)` : 'Tidy with AI';
       $('ph-cover').classList.toggle('hidden', i === 0); $('ph-left').classList.toggle('hidden', i === 0); $('ph-right').classList.toggle('hidden', i === P.length - 1);
     }
     $('ph-sheet').querySelectorAll('[data-pa]').forEach((b) => b.addEventListener('click', () => {
@@ -684,6 +689,16 @@ import Base from '../../layouts/Base.astro';
       }
       if (a === 'use') { p.useEdited = !p.useEdited; drawPhotos(); await call('/listings/' + L.id, { method: 'PUT', json: { use: { [p.id]: p.useEdited } } }); return; }
       if (a === 'del') { P.splice(i, 1); drawPhotos(); await call('/photos/' + p.id, { method: 'DELETE' }); }
+      if (a === 'tidy') {
+        p.state = 'tidying'; p.note = ''; busy++; $('ed-photo-status').textContent = 'Tidying the photo…'; drawPhotos();
+        const r = await call('/photos/' + p.id + '/tidy', { method: 'POST', json: { cars: $('ed-cars').checked, light: $('ed-light').checked } });
+        p.state = 'saved'; busy--;
+        if (r.usage) { S.usage.edits = r.usage.edits; drawQuota(); }
+        if (!r.ok) p.note = 'Original (' + (r.code === 'quota' ? 'free tidy-ups used' : r.code === 'limit' || r.code === 'busy' ? 'daily limit reached' : r.code === 'tries' ? 'tidied three times already' : r.status ? 'tidy-up failed' : 'connection lost while tidying') + ')';
+        else { Object.assign(p, r.photo); p.note = r.rejected && !p.edited ? 'Your original. The AI version changed the room, so it was not used' : ''; }
+        $('ed-photo-status').textContent = !r.ok ? (r.error || 'The photo could not be tidied now.') : r.rejected ? 'The AI version changed the room, so it was not used.' : p.useEdited ? 'Tidied. Tap the photo to compare or go back to the original.' : 'Tidied. Tap the photo and compare it with the original.';
+        return drawPhotos();
+      }
     }
 
     async function sortPhotos(quiet) {
