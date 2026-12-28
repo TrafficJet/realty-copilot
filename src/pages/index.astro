@@ -32,7 +32,7 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
 ---
 <Base
   title="RealtyCopilot — A Listing Page From Your Phone in Minutes"
-  description="Snap the rooms, say a few words, share the link. RealtyCopilot turns phone photos and your own words into a listing page for a sale or a rental. First 3 listings free."
+  description="Snap the rooms, say a few words, share the link. RealtyCopilot turns phone photos and your own words into a listing page for a sale or a rental. For agents and owners. First 3 listings free."
   canonical="https://realtycopilot.app/"
 >
   <Fragment set:html={ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('')} />
@@ -41,9 +41,9 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
   <section class="bg-[#f2f2f7]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 lg:pt-20 lg:pb-24 grid lg:grid-cols-2 gap-12 items-center">
       <div class="text-center lg:text-left">
-        <p class="text-sm font-semibold uppercase tracking-wide text-green-800">For real estate agents</p>
+        <p class="text-sm font-semibold uppercase tracking-wide text-green-800">For agents and property owners</p>
         <h1 class="mt-3 text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-gray-900">Snap. Speak. Share.</h1>
-        <p class="mt-5 text-xl text-gray-700 max-w-xl mx-auto lg:mx-0">A listing page from your phone in minutes. Take photos of the rooms, describe the place in your own words, and send clients the link.</p>
+        <p class="mt-5 text-xl text-gray-700 max-w-xl mx-auto lg:mx-0">A listing page from your phone in minutes. Take photos of the rooms, describe the place in your own words, and send buyers or renters the link. For agents, and for owners who sell or rent out a place themselves.</p>
         <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
           <a href="/app/" class={cta}>Create a listing — free</a>
           <a href="#how" class="inline-flex items-center justify-center rounded-2xl bg-white px-7 py-4 text-lg font-semibold text-gray-900 hover:bg-gray-100 transition-colors">See how it works</a>
@@ -117,15 +117,51 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
         <ul class="mt-5 space-y-2 text-gray-700 list-none p-0">
           <li>Unlimited listings</li><li>Everything in Free</li><li>Nothing is charged today</li>
         </ul>
-        <p class="mt-7 text-sm text-gray-600">Used your 3 free listings? Leave your e-mail in the app and we will tell you the day the paid plan opens.</p>
+        <form class="rc-lead mt-7 text-left" data-kind="paid">
+          <label for="paid-email" class="block text-sm font-medium text-gray-800">Tell me the day it opens</label>
+          <div class="mt-2 flex flex-col sm:flex-row gap-2">
+            <input id="paid-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="rc-in flex-1" />
+            <button type="submit" class="rc-go">Notify me</button>
+          </div>
+          <p class="rc-st mt-2 text-sm text-gray-700" role="status" aria-live="polite"></p>
+        </form>
       </div>
+    </div>
+  </section>
+
+  <!-- Early testers -->
+  <section id="testers" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20 scroll-mt-20">
+    <div class="rounded-3xl bg-gray-900 text-white p-7 sm:p-10">
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-center">Be one of the first testers</h2>
+      <p class="mt-3 text-lg text-gray-200 text-center max-w-xl mx-auto">We are looking for agents and owners to try RealtyCopilot on real listings and tell us what is missing. Testers get extra free listings and photo tidy-ups.</p>
+      <form class="rc-lead mt-7 grid gap-4" data-kind="tester">
+        <div>
+          <label for="t-email" class="block text-sm font-medium text-gray-200">Your e-mail</label>
+          <input id="t-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="rc-in dark mt-1 w-full" />
+        </div>
+        <div>
+          <label for="t-role" class="block text-sm font-medium text-gray-200">I am</label>
+          <select id="t-role" name="role" class="rc-in dark mt-1 w-full">
+            <option value="agent">a real estate agent</option>
+            <option value="owner">an owner selling or renting out my place</option>
+            <option value="other">someone else</option>
+          </select>
+        </div>
+        <div>
+          <label for="t-msg" class="block text-sm font-medium text-gray-200">What would you use it for? <span class="font-normal text-gray-300">(optional)</span></label>
+          <textarea id="t-msg" name="message" rows="3" maxlength="600" class="rc-in dark mt-1 w-full"></textarea>
+        </div>
+        <button type="submit" class="rc-go light">Join the testers</button>
+        <p class="rc-st text-sm text-gray-200 text-center" role="status" aria-live="polite"></p>
+        <p class="text-xs text-gray-300 text-center">We use your e-mail only to write to you about RealtyCopilot. See the <a href="/privacy/" class="underline">privacy policy</a>.</p>
+      </form>
     </div>
   </section>
 
   <!-- FAQ -->
   <section id="faq" class="bg-[#f2f2f7] scroll-mt-20">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Questions agents ask</h2>
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Questions people ask</h2>
       <div class="mt-8 space-y-3">
         {faq.map((f) => (
           <details class="rc-faq rounded-2xl bg-white px-5">
@@ -145,7 +181,30 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
   </section>
 </Base>
 
+<script>
+  // The two e-mail forms on this page: testers and "tell me when the paid plan opens".
+  document.querySelectorAll('form.rc-lead').forEach((f) => f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const st = f.querySelector('.rc-st') as HTMLElement, btn = f.querySelector('button') as HTMLButtonElement, d = new FormData(f as HTMLFormElement);
+    btn.disabled = true; st.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/app/interest', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: (f as HTMLElement).dataset.kind, email: d.get('email'), role: d.get('role') || '', message: d.get('message') || '' }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { (f as HTMLFormElement).reset(); st.textContent = (f as HTMLElement).dataset.kind === 'paid' ? 'Saved. We will write to you the day the paid plan opens.' : 'Thank you. We will write to you with your tester access.'; }
+      else st.textContent = j.error || 'Could not send. Try again.';
+    } catch { st.textContent = 'Connection lost. Try again.'; }
+    btn.disabled = false;
+  }));
+</script>
+
 <style>
+  .rc-in { border: 1px solid #c7c7cc; border-radius: 14px; padding: 12px 14px; font-size: 17px; color: #111114; background: #fff; }
+  .rc-in:focus { outline: 2px solid #111114; outline-offset: 1px; }
+  .rc-in.dark { border-color: #fff; } .rc-in.dark:focus { outline-color: #fff; }
+  .rc-go { border-radius: 14px; background: #111114; color: #fff; font-weight: 600; font-size: 17px; padding: 12px 20px; white-space: nowrap; }
+  .rc-go.light { background: #fff; color: #111114; padding: 14px 20px; }
+  .rc-go:disabled { opacity: .5; }
   .rc-phone { width: 290px; max-width: 78vw; border-radius: 44px; padding: 10px; background: #111114; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .35); }
   .rc-phone.sm { width: 250px; margin: 0 auto; border-radius: 40px; }
   .rc-phone img { display: block; width: 100%; height: auto; border-radius: 34px; }
