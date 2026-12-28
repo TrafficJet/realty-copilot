@@ -8,53 +8,13 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { handleApp, currentUser, chargeEdit, refundEdit, FREE_EDITS } from './app.js';
+import { buildPrompt, targetSize } from './tidy.js';
 
 const MAX_BYTES = 6 * 1024 * 1024;
 const ALLOWED_ORIGINS = ['https://realtycopilot.app', 'http://localhost:4321', 'http://127.0.0.1:4321'];
 
-// What the model may and may not do. Product rule: the property is never changed, only tidied and gently complemented.
-const BASE =
-  'Edit this real estate listing photo. Keep the property EXACTLY as it is: the same room, the same camera position, framing and ' +
-  'perspective, the same walls, floors, ceilings, windows, doors, built-in fixtures, appliances, furniture, finishes, the view ' +
-  'through the windows, and every visible defect, stain, crack or sign of wear. Do NOT repair, repaint, replace, resize, move, add ' +
-  'or remove any permanent feature. Outdoors, never remove poles, wires, fences, neighbouring buildings, trees or landscaping. ' +
-  'Every piece of furniture and every appliance that stays must keep its exact shape, size, material, colour and position: ' +
-  'do not redesign, restyle or replace furniture. Keep wall art, mirrors, clocks, lamps, curtains, rugs and plants.';
-const RULES = {
-  tidy: 'Remove loose clutter and movable mess only: bins, buckets, bags, boxes, cables lying on the floor, bottles, toiletries, ' +
-    'laundry, dishes left out, cleaning tools. Show the plain surface that is behind them.',
-  privacy: 'Remove personal items that identify people: photographs of people (framed or loose), greeting cards, documents, mail, ' +
-    'calendars with handwriting, name plates, and any screen showing messages. Decorative pictures that show no people stay. ' +
-    'Leave the empty surface or plain wall in their place.',
-  cars: 'Remove parked vehicles and wheelie bins standing in front of the property. Rebuild only what is plainly continuing ' +
-    'behind them (driveway, lawn, wall); do not invent gates, doors, windows or any new feature.',
-  flowers: 'Add one small vase of fresh flowers on an existing table or counter, in a natural place. Add nothing else.',
-  light: 'Gently balance exposure and white balance so the picture looks naturally bright and neutral. Do not change the time ' +
-    'of day. If a window is blown out or dull, only soften its brightness; never replace or improve the view.',
-};
-const TAIL = 'Change nothing that is not listed above. Photorealistic result with the same aspect ratio and framing as the input.';
-
-export function buildPrompt(opts) {
-  const o = opts && typeof opts === 'object' ? opts : {};
-  const parts = [BASE];
-  if (o.tidy !== false) parts.push(RULES.tidy);
-  parts.push(RULES.privacy);                       // always on: product rule
-  for (const k of ['cars', 'flowers', 'light']) if (o[k] === true) parts.push(RULES[k]);
-  parts.push(TAIL);
-  return parts.join(' ');
-}
-
-// Output size: same shape as the input, both edges multiples of 16, total pixels inside the range the image API accepts.
-export function targetSize(w, h) {
-  w = Number(w); h = Number(h);
-  if (!(w > 0 && h > 0)) return 'auto';
-  let r = w / h; r = Math.min(3, Math.max(1 / 3, r));
-  const MAXE = 1536, MINPX = 655360;
-  let W = r >= 1 ? MAXE : MAXE * r, H = r >= 1 ? MAXE / r : MAXE;
-  W = Math.round(W / 16) * 16; H = Math.round(H / 16) * 16;
-  while (W * H < MINPX) { if (W <= H) W += 16; else H += 16; }
-  return `${W}x${H}`;
-}
+// The prompt and the size rule live in tidy.js (also used by the cabinet's own tidy-up of stored photos).
+export { buildPrompt, targetSize };
 
 const json = (o, status = 200, extra = {}) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
