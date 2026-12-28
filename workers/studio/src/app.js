@@ -23,6 +23,9 @@ const LOGIN_MINUTES = 20;           // how long a sign-in link works
 const LOGIN_FROM = 'RealtyCopilot <login@realtycopilot.app>';
 const MAX_TIDY_TRIES = 3;           // AI tidy-ups of one photo: the first uses the allowance, the next two are free
 const PLAN_PRICE = 50;              // shown on the "paid plan is coming" screen; no payment is taken yet
+export const TESTER_EDITS = 50;     // AI tidy-ups a month on a tester code, unless the code says otherwise
+const TESTER_MONTHS = 3;            // how long a tester code lasts, unless the code says otherwise
+const LISTING_PRICE = 15;           // one more listing without a subscription: shown next to the monthly price; no payment is taken yet
 const ORIGINS = ['https://realtycopilot.app', 'http://localhost:4321', 'http://127.0.0.1:4321'];
 
 const SCHEMA = [
@@ -46,6 +49,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS login_tokens (hash TEXT PRIMARY KEY, email TEXT, user_id TEXT, created TEXT, used INTEGER DEFAULT 0)`,
   // a short-lived key that lets the owner open a draft page from the phone app (which has no cookie in the browser)
   `CREATE TABLE IF NOT EXISTS previews (hash TEXT PRIMARY KEY, listing_id TEXT, created TEXT)`,
+  // Tester codes are handed out by us (rows are added by hand). `note` says who a code was given to.
+  `CREATE TABLE IF NOT EXISTS tester_codes (code TEXT PRIMARY KEY, months INTEGER DEFAULT 3, edits_month INTEGER DEFAULT 50,
+     max_uses INTEGER DEFAULT 1, uses INTEGER DEFAULT 0, note TEXT, created TEXT)`,
 ];
 // Columns added after the first release. They are added to an existing database the first time a Worker starts.
 const COLUMNS = {
@@ -53,7 +59,9 @@ const COLUMNS = {
   leads: { listing_title: 'TEXT' },                                         // kept so a request stays readable after its listing is deleted
   photos: { tidy_tries: 'INTEGER DEFAULT 0' },
   // the agent's own photo, website and messenger names; a short public name for the agent's page; and whether photos carry the agent's name
-  users: { photo: 'TEXT', website: 'TEXT', socials: 'TEXT', handle: 'TEXT', mark: 'INTEGER DEFAULT 0', src: 'TEXT' },   // src: where the cabinet's first visit came from                              // how many AI tidy-ups this photo has had
+  users: { photo: 'TEXT', website: 'TEXT', socials: 'TEXT', handle: 'TEXT', mark: 'INTEGER DEFAULT 0', src: 'TEXT',
+    // tester access: until when, how many tidy-ups a month, the month being counted and its count, and the code used
+    plan_until: 'TEXT', plan_edits: 'INTEGER', edits_month: 'TEXT', edits_month_used: 'INTEGER DEFAULT 0', code: 'TEXT' },   // src: where the cabinet's first visit came from                              // how many AI tidy-ups this photo has had
   login_tokens: { kind: 'TEXT' },                                           // 'code' for a 6-digit code typed into the phone app
 };
 let schemaReady = null;
@@ -243,14 +251,37 @@ async function finishLogin(req, env, secret, failText) {
   return withSession(req, { ok: true }, await newSession(req, env, userId));
 }
 
-// One AI tidy-up on the account. False when the free allowance is used up.
+// The plan a cabinet is on right now. A tester code gives "tester" for a few months: no limit on listings and a monthly
+// allowance of AI tidy-ups. When the term ends the cabinet is on the free plan again; its listings stay.
+export const planOf = (user) => (user.plan === 'tester' ? (user.plan_until && user.plan_until > now() ? 'tester' : 'free') : user.plan || 'free');
+const testerEdits = (user) => user.plan_edits || TESTER_EDITS;
+const thisMonth = () => now().slice(0, 7);
+// The allowance of AI tidy-ups and how much of it is used: for the month on a tester code, for good on the free plan.
+const editsOf = (user) => (planOf(user) === 'tester'
+  ? { limit: testerEdits(user), used: user.edits_month === thisMonth() ? user.edits_month_used || 0 : 0 }
+  : { limit: FREE_EDITS, used: user.edits_used || 0 });
+// What to say when the allowance is used up; `then` is what happens to the photo.
+export const editsUsedUp = (user, then) => (planOf(user) === 'tester'
+  ? `Your ${testerEdits(user)} AI tidy-ups for this month are used. ${then}`
+  : `Your ${FREE_EDITS} free AI tidy-ups are used. ${then}`);
+
+// One AI tidy-up on the account. False when the allowance is used up.
 export async function chargeEdit(env, user) {
-  if (user.plan !== 'free') return true;
+  const plan = planOf(user);
+  if (plan === 'tester') {
+    // The count starts again with each calendar month (UTC). Check-and-count in one statement.
+    const r = await env.DB.prepare(`UPDATE users SET edits_month_used = CASE WHEN edits_month = ?1 THEN edits_month_used + 1 ELSE 1 END, edits_month = ?1
+      WHERE id = ?2 AND (edits_month IS NOT ?1 OR edits_month_used < ?3)`).bind(thisMonth(), user.id, testerEdits(user)).run();
+    return r.meta.changes === 1;
+  }
+  if (plan !== 'free') return true;
   const r = await env.DB.prepare('UPDATE users SET edits_used = edits_used + 1 WHERE id = ? AND edits_used < ?').bind(user.id, FREE_EDITS).run();
   return r.meta.changes === 1;
 }
 export async function refundEdit(env, user) {
-  if (user.plan !== 'free') return;
+  const plan = planOf(user);
+  if (plan === 'tester') { await env.DB.prepare('UPDATE users SET edits_month_used = MAX(edits_month_used - 1, 0) WHERE id = ? AND edits_month = ?').bind(user.id, thisMonth()).run(); return; }
+  if (plan !== 'free') return;
   await env.DB.prepare('UPDATE users SET edits_used = MAX(edits_used - 1, 0) WHERE id = ?').bind(user.id).run();
 }
 
@@ -268,13 +299,14 @@ async function state(env, user) {
             (SELECT COUNT(*) FROM photos p WHERE p.listing_id = l.id) AS photos,
             (SELECT p.id || CASE WHEN p.has_edit AND p.use_edit THEN '-e' ELSE '-o' END FROM photos p WHERE p.listing_id = l.id ORDER BY p.pos LIMIT 1) AS cover
        FROM listings l WHERE l.user_id = ? AND l.status != 'archived' ORDER BY l.updated DESC`).bind(user.id).all();
+  const plan = planOf(user), edits = editsOf(user);
   return {
     user: { email: user.email || '', name: user.name || '', brokerage: user.brokerage || '', phone: user.phone || '', license: user.license || '',
       logo: user.logo ? '/m/' + user.logo : null, photo: user.photo ? '/m/' + user.photo : null, website: user.website || '', socials: socialsOf(user),
-      mark: !!user.mark, page: user.handle ? `/a/${user.handle}/` : null, plan: user.plan, signIn: login ? login.email : null },
+      mark: !!user.mark, page: user.handle ? `/a/${user.handle}/` : null, plan, planUntil: plan === 'tester' ? user.plan_until : null, signIn: login ? login.email : null },
     looks: LOOKS,
-    limits: { listings: FREE_LISTINGS, edits: FREE_EDITS, photos: MAX_PHOTOS, price: PLAN_PRICE },
-    usage: { listings: user.listings_created, edits: user.edits_used },
+    limits: { listings: FREE_LISTINGS, edits: edits.limit, photos: MAX_PHOTOS, price: PLAN_PRICE, listingPrice: LISTING_PRICE },
+    usage: { listings: user.listings_created, edits: edits.used },
     listings: rows.results.map((l) => ({ ...l, active: l.active !== 0, cover: l.cover ? `/m/p/${l.cover}.jpg` : null, url: `/l/${l.slug}/` })),
   };
 }
@@ -549,7 +581,7 @@ async function tidyPhoto(req, env, user, id) {
   const b = await req.json().catch(() => ({})), tries = triesOf(p), first = tries === 0;
   if (tries >= MAX_TIDY_TRIES) return json({ error: 'This photo was already tidied three times. Keep the version you like best.', code: 'tries' }, 400);
   if (first && !(await chargeEdit(env, user)))
-    return json({ error: `Your ${FREE_EDITS} free AI tidy-ups are used. The photo stays as it is.`, code: 'quota' }, 402);
+    return json({ error: editsUsedUp(user, 'The photo stays as it is.'), code: 'quota' }, 402);
   const undo = async () => { if (first) await refundEdit(env, user); };
   const limAcc = parseInt(env.DAY_LIMIT_IP_ACCOUNT || '40', 10), limAll = parseInt(env.DAY_LIMIT_ALL || '200', 10);
   const t = await dayCounter(env).take('u:' + user.id, limAcc, limAll);
@@ -565,7 +597,7 @@ async function tidyPhoto(req, env, user, id) {
   if (!r.ok) { await undo(); return json({ error: r.error, code: r.code }, 502); }
   let check = { verdict: 'review', changed: null };       // if the check itself fails, the person is asked to compare
   try { check = checkEdit(before, r.bytes); } catch (e) { console.log('tidy check failed', String(e).slice(0, 200)); }
-  const n = tries + 1, usage = async () => ({ edits: (await env.DB.prepare('SELECT edits_used FROM users WHERE id = ?').bind(user.id).first()).edits_used });
+  const n = tries + 1, usage = async () => ({ edits: editsOf(await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(user.id).first()).used });
   if (check.verdict === 'rejected') {
     // The model drew a different room: that picture is never kept. The try is counted, the photo stays as it was,
     // and a tidy-up that gave the person nothing is not taken from their allowance.
@@ -636,6 +668,26 @@ async function api(req, env, url, path) {
   if (!user) return json({ error: 'Open your cabinet first.', code: 'no_session' }, 401);
 
   if (path === 'me' && method === 'GET') return json({ ok: true, ...(await state(env, user)) });
+
+  // A tester code switches this cabinet to tester access. A code works for as many cabinets as it was made for (usually one).
+  if (path === 'code' && method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
+    const ip = req.headers.get('CF-Connecting-IP') || '0', day = dayCounter(env);
+    if (!(await day.bump('tcode:' + user.id, 10)) || !(await day.bump('tcode:ip:' + ip, 30))) return json({ error: 'Too many tries today. Try again tomorrow.' }, 429);
+    if (code.length < 6) return json({ error: 'That code does not look right. Check it and try again.', code: 'bad_code' }, 400);
+    if (planOf(user) === 'tester') return json({ error: 'Tester access is already on in this cabinet.', code: 'already' }, 409);
+    const row = await env.DB.prepare('SELECT * FROM tester_codes WHERE code = ?').bind(code).first();
+    if (!row) return json({ error: 'That code was not found. Check it and try again.', code: 'bad_code' }, 404);
+    // Take one use of the code and switch the cabinet in the same step, so a code made for one cabinet cannot open two.
+    const took = await env.DB.prepare('UPDATE tester_codes SET uses = uses + 1 WHERE code = ? AND uses < max_uses').bind(code).run();
+    if (took.meta.changes !== 1) return json({ error: 'This code has already been used. If that was you, sign in with your e-mail to open that cabinet.', code: 'used' }, 409);
+    const until = new Date(); until.setUTCMonth(until.getUTCMonth() + (row.months || TESTER_MONTHS));
+    await env.DB.prepare("UPDATE users SET plan = 'tester', plan_until = ?, plan_edits = ?, code = ?, edits_month = NULL, edits_month_used = 0 WHERE id = ?")
+      .bind(until.toISOString(), row.edits_month || TESTER_EDITS, code, user.id).run();
+    const fresh = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(user.id).first();
+    return json({ ok: true, ...(await state(env, fresh)) });
+  }
 
   if (path === 'profile' && method === 'PUT') {
     const b = await req.json().catch(() => ({}));
@@ -734,8 +786,10 @@ async function api(req, env, url, path) {
 
   if (path === 'listings' && method === 'POST') {
     // Check-and-count in one statement, so two taps cannot create a fourth free listing.
-    const r = await env.DB.prepare("UPDATE users SET listings_created = listings_created + 1 WHERE id = ? AND (plan != 'free' OR listings_created < ?)").bind(user.id, FREE_LISTINGS).run();
-    if (r.meta.changes !== 1) return json({ error: `The free plan includes ${FREE_LISTINGS} listings.`, code: 'paywall', price: PLAN_PRICE }, 402);
+    const r = planOf(user) === 'free'
+      ? await env.DB.prepare('UPDATE users SET listings_created = listings_created + 1 WHERE id = ? AND listings_created < ?').bind(user.id, FREE_LISTINGS).run()
+      : await env.DB.prepare('UPDATE users SET listings_created = listings_created + 1 WHERE id = ?').bind(user.id).run();
+    if (r.meta.changes !== 1) return json({ error: `The free plan includes ${FREE_LISTINGS} listings.`, code: 'paywall', price: PLAN_PRICE, listingPrice: LISTING_PRICE }, 402);
     const b = listingInput(await req.json().catch(() => ({})));
     const id = 'l_' + rid(14), t = now(), title = b.title || 'New listing', slug = slugify(title) + '-' + rid(5);
     await env.DB.prepare(`INSERT INTO listings (id, user_id, org_id, slug, status, deal, ptype, title, location, price, beds, baths, sqft, features, description, notes, created, updated)
@@ -902,6 +956,8 @@ h1{font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:
 figure{margin:0;position:relative}img{display:block;width:100%;height:auto;border-radius:16px;background:var(--soft)}.hero{margin-top:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cell img{aspect-ratio:4/3;object-fit:cover;border-radius:12px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
 figcaption{font-size:12px;color:var(--dim);margin-top:5px}.tag{display:inline-block;background:var(--btn);color:var(--btnfg);font-weight:700;font-size:10px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
+.save{position:absolute;left:8px;top:8px;width:auto;margin:0;min-height:28px;padding:0 11px;gap:5px;background:rgba(17,17,20,.62);color:#fff;font-size:12px;border-radius:999px}.save:disabled{opacity:.7}.save svg{flex:none}
+.cell .save{width:28px;padding:0}.cell .save span{display:none}.save~.wm{max-width:calc(100% - 128px)}.cell .save~.wm{max-width:calc(100% - 52px)}
 .wm{position:absolute;right:8px;top:8px;background:rgba(17,17,20,.62);color:#fff;font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;pointer-events:none;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card{padding:22px 0 0;margin-top:22px;border-top:1px solid var(--line)}h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}.card p{margin:0 0 10px}
 ul.f{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}ul.f li{background:var(--soft);border-radius:999px;padding:6px 13px;font-size:15px}
@@ -944,15 +1000,40 @@ ${a.phone ? `<a href="tel:${esc(a.phone.replace(/[^+\d]/g, ''))}">${esc(a.phone)
 ${links ? `<div class="reachrow">${links}</div>` : ''}${withPage && a.handle ? `<p class="note"><a href="/a/${esc(a.handle)}/">More listings from ${esc(a.name || 'this agent')}</a></p>` : ''}`;
 }
 
+// "Save photo" on a listing page: a copy of the photo with the agent's name in the corner, drawn in the visitor's browser.
+// A tidied photo also keeps its "Digitally altered" label on the copy, so the label travels with the picture.
+const SAVE_PHOTO_JS = `document.addEventListener('click',async function(e){var b=e.target.closest?e.target.closest('.save'):null;if(!b||b.disabled)return;e.preventDefault();
+var t=b.querySelector('span'),was=t.textContent;b.disabled=true;t.textContent='Saving…';
+try{var im=new Image();im.src=b.getAttribute('data-src');await im.decode();
+var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;var x=c.getContext('2d');x.drawImage(im,0,0);
+var f=Math.max(14,Math.round(c.width*0.026)),m=Math.round(c.width*0.022);
+var pill=function(o,top,right,size){x.font='600 '+size+'px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+var s=o,n=o.length,max=c.width*0.7-size*1.6;while(x.measureText(s).width>max&&n>3){n--;s=o.slice(0,n).trim()+'…';}
+var w=x.measureText(s).width+size*1.6,h=size*1.8,r=h/2,x0=right?c.width-m-w:m,y0=top?m:c.height-m-h;
+x.beginPath();x.moveTo(x0+r,y0);x.arcTo(x0+w,y0,x0+w,y0+h,r);x.arcTo(x0+w,y0+h,x0,y0+h,r);x.arcTo(x0,y0+h,x0,y0,r);x.arcTo(x0,y0,x0+w,y0,r);x.closePath();
+x.fillStyle='rgba(17,17,20,.62)';x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(s,x0+size*0.8,y0+h/2+size*0.04);};
+pill(b.getAttribute('data-mark'),true,true,f);if(b.getAttribute('data-altered'))pill('Digitally altered',false,false,Math.round(f*0.8));
+var bl=await new Promise(function(ok){c.toBlob(ok,'image/jpeg',0.92);});if(!bl)throw new Error('empty');
+var name=b.getAttribute('data-file'),file=null;try{file=new File([bl],name,{type:'image/jpeg'});}catch(_){}
+var dl=function(){var u=URL.createObjectURL(bl),k=document.createElement('a');k.href=u;k.download=name;document.body.appendChild(k);k.click();k.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);};
+if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&window.matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file]});}catch(err){if(!err||err.name!=='AbortError')dl();}}else dl();
+t.textContent='Saved';}catch(err){t.textContent='Could not save';}
+setTimeout(function(){t.textContent=was;b.disabled=false;},1800);});`;
+
 function listingHTML(l, photos, a, owner) {
   const rent = l.deal === 'rent';
   const [layoutRaw, tone] = String(l.look || 'classic').split('-'), layout = LOOKS.includes(layoutRaw) ? layoutRaw : 'classic', dark = tone === 'dark';
   const price = l.price ? esc(l.price) + (rent && !/\/|per|mo/i.test(l.price) ? ' / month' : '') : '';
   const facts = [l.ptype, l.beds && `${l.beds} bd`, l.baths && `${l.baths} ba`, l.sqft && `${l.sqft} sqft`].filter(Boolean).map(esc).join(' · ');
   const mark = a.mark && (a.brokerage || a.name) ? `<span class="wm">${esc(a.brokerage || a.name)}</span>` : '';
+  // With the agent's name switched on, each photo gets "Save photo": the browser draws a copy with the name on it.
+  // The stored photo itself is never changed.
+  const markText = a.mark && (a.brokerage || a.name) ? a.brokerage || a.name : '';
+  let shotNo = 0;
   const shot = (p, cls, eager) => {
     const src = p.useEdited ? p.edited : p.original;
-    return `<figure class="${cls}"><a href="${src}"><img src="${src}" alt="${esc(l.title)}" loading="${eager ? 'eager' : 'lazy'}"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ''}></a>${mark}${
+    const save = markText ? `<button type="button" class="save" data-src="${src}" data-mark="${esc(markText)}" data-file="${esc(l.slug)}-${++shotNo}.jpg"${p.useEdited ? ' data-altered="1"' : ''} aria-label="Save photo"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span>Save photo</span></button>` : '';
+    return `<figure class="${cls}"><a href="${src}"><img src="${src}" alt="${esc(l.title)}" loading="${eager ? 'eager' : 'lazy'}"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ''}></a>${save}${mark}${
       p.useEdited ? `<figcaption><span class="tag">Digitally altered</span> <a href="${p.original}">See the original photo</a></figcaption>` : ''}</figure>`;
   };
   const altered = photos.some((p) => p.useEdited);
@@ -987,13 +1068,13 @@ ${agent ? `<section class="card"><h2>Listed by</h2>${agent}</section>` : ''}
 <label for="lm">Message</label><textarea id="lm" rows="3" maxlength="1000" placeholder="${off ? 'What are you looking for?' : rent ? 'When would you like to move in?' : 'When would you like to see it?'}"></textarea>
 <button type="submit">Send request</button><span id="ls" role="status" aria-live="polite"></span></form></section>
 <p class="foot">Page made with <a href="https://realtycopilot.app/">RealtyCopilot</a> — listing pages for agents and owners, free to start.</p>
-</main><div class="cta"><a href="#ask">${ask}</a></div><script>
+</main><div class="cta" role="region" aria-label="Contact"><a href="#ask">${ask}</a></div><script>
 document.getElementById('lead').addEventListener('submit',async function(e){e.preventDefault();var s=document.getElementById('ls');s.className='';s.textContent='Sending…';
 try{var r=await fetch('/api/app/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:${JSON.stringify(l.slug)},name:document.getElementById('ln').value,contact:document.getElementById('lc').value,message:document.getElementById('lm').value})});
 var j=await r.json();if(r.ok){s.className='ok';s.textContent='Sent. The agent will get back to you.';e.target.reset();}else{s.className='bad';s.textContent=j.error||'Could not send. Try again.';}}
 catch(x){s.className='bad';s.textContent='Connection lost. Try again.';}});
 if('IntersectionObserver' in window){new IntersectionObserver(function(e){document.querySelector('.cta').style.visibility=e[0].isIntersecting?'hidden':'';}).observe(document.getElementById('lead'));}
-</script></body></html>`;
+${markText ? SAVE_PHOTO_JS : ''}</script></body></html>`;
 }
 
 // ---------- the agent's own page: who they are and everything they have on the market ----------
