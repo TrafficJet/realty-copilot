@@ -181,7 +181,7 @@ import Base from '../../layouts/Base.astro';
             <label class="rca-f" for="pf-facebook"><span>Facebook</span><input id="pf-facebook" maxlength="120" placeholder="page name or link" autocapitalize="none" autocomplete="off" /></label>
             <label class="rca-f last" for="pf-tiktok"><span>TikTok</span><input id="pf-tiktok" maxlength="80" placeholder="@name" autocapitalize="none" autocomplete="off" /></label>
           </div>
-          <label class="rca-row"><span><span class="rca-row-t">Show my name on photos</span><span class="rca-row-s">Your brokerage or your name appears in the corner of every photo on your pages.</span></span><input id="pf-mark" type="checkbox" class="rca-sw" /></label>
+          <label class="rca-row"><span><span class="rca-row-t">Show my name on photos</span><span class="rca-row-s">Your brokerage or your name appears in the corner of every photo on your pages, and “Save photo” there gives a copy with the name on it. Your original photos stay as they are.</span></span><input id="pf-mark" type="checkbox" class="rca-sw" /></label>
           <button id="pf-save" class="rca-btn mt">Save details</button>
           <p id="pf-status" class="rca-status" role="status" aria-live="polite"></p>
           <p class="rca-dim small">Leave a field empty and it simply does not appear.</p>
@@ -190,6 +190,11 @@ import Base from '../../layouts/Base.astro';
           <h3 class="rca-h3">Your own page</h3>
           <p class="rca-dim small">One link with you, your contacts and everything you have on the market. Put it in your profile or send it to a client.</p>
           <div class="rca-link"><input id="pg-link" readonly aria-label="Link to your own page" /><button id="pg-copy" class="rca-btn2 sm">Copy</button><a id="pg-open" class="rca-btn2 sm" target="_blank" rel="noopener">Open</a></div>
+        </section>
+        <section class="rca-card">
+          <h3 class="rca-h3">Tester access</h3>
+          <p id="tester-note" class="rca-dim small">Have a tester code from us? Enter it here.</p>
+          <button id="tester-open" class="rca-btn2 sm">Enter a code</button>
         </section>
         <section class="rca-card">
           <h3 class="rca-h3">Something not working?</h3>
@@ -233,11 +238,23 @@ import Base from '../../layouts/Base.astro';
     <div id="ap-pay" class="hidden rca-sheet" role="dialog" aria-modal="true" aria-labelledby="pay-h">
       <div class="rca-sheet-in">
         <h2 id="pay-h" class="rca-sheet-h">You have used your 3 free listings</h2>
-        <p class="rca-dim center">The paid plan — <strong>$<span id="pay-price">50</span> a month</strong>, unlimited listings — opens soon. Leave your e-mail and we will tell you the day it does.</p>
+        <p class="rca-dim center">Two paid options open soon: <strong>$<span id="pay-one">15</span></strong> for one more listing, or <strong>$<span id="pay-price">50</span> a month</strong> for unlimited listings. Leave your e-mail and we will tell you the day they open.</p>
         <div class="rca-card"><label class="rca-f last" for="pay-email"><span>E-mail</span><input id="pay-email" type="email" autocomplete="email" data-focus /></label></div>
         <button id="pay-send" class="rca-btn mt">Notify me</button>
         <button id="pay-close" class="rca-btn2 mt" data-close>Close</button>
         <p id="pay-status" class="rca-status center" role="status" aria-live="polite"></p>
+        <p class="center"><button id="pay-code" class="rca-textbtn">I have a tester code</button></p>
+      </div>
+    </div>
+
+    <div id="ap-code" class="hidden rca-sheet" role="dialog" aria-modal="true" aria-labelledby="code-h">
+      <div class="rca-sheet-in">
+        <h2 id="code-h" class="rca-sheet-h">Tester code</h2>
+        <p class="rca-dim center">Enter the code we sent you. It switches on unlimited listings and a monthly set of AI photo tidy-ups for this cabinet, free of charge.</p>
+        <div class="rca-card"><label class="rca-f last" for="code-in"><span>Code</span><input id="code-in" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" data-focus /></label></div>
+        <button id="code-send" class="rca-btn mt">Switch on tester access</button>
+        <button class="rca-btn2 mt" data-close>Close</button>
+        <p id="code-status" class="rca-status center" role="status" aria-live="polite"></p>
       </div>
     </div>
   </div>
@@ -294,12 +311,40 @@ import Base from '../../layouts/Base.astro';
     }
     function msg(t) { const m = $('ap-msg'); if (!t) { m.classList.add('hidden'); return; } m.textContent = t; m.classList.remove('hidden'); }
 
+    // ---------- tester access ----------
+    const dayWords = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const counted = () => S.user.plan === 'free' || S.user.plan === 'tester';      // plans with a set number of AI tidy-ups
+    const usedUp = () => (S.user.plan === 'tester' ? 'this month’s tidy-ups used' : 'free tidy-ups used');
+    function drawTester() {
+      const on = S.user.plan === 'tester';
+      $('tester-note').textContent = on
+        ? `Tester access is on until ${dayWords(S.user.planUntil)}: unlimited listings and ${S.limits.edits} AI photo tidy-ups a month.`
+        : 'Have a tester code from us? Enter it here.';
+      $('tester-open').classList.toggle('hidden', on);
+    }
+    function askCode(code) { $('code-in').value = code || ''; $('code-status').textContent = ''; openSheet('ap-code'); }
+    $('tester-open').addEventListener('click', () => askCode());
+    $('pay-code').addEventListener('click', () => { closeSheet('ap-pay'); askCode(); });
+    $('code-send').addEventListener('click', async () => {
+      const st = $('code-status'), code = $('code-in').value.trim();
+      if (!code) { st.textContent = 'Type the code first.'; $('code-in').focus(); return; }
+      $('code-send').disabled = true; st.textContent = 'Checking the code…';
+      const r = await call('/code', { method: 'POST', json: { code } });
+      $('code-send').disabled = false;
+      if (!r.ok) { st.textContent = r.error || 'Could not check the code. Try again.'; return; }
+      S = r; drawList(); drawQuota(); closeSheet('ap-code');
+      msg(`Tester access is on until ${dayWords(S.user.planUntil)}: unlimited listings and ${S.limits.edits} AI photo tidy-ups a month.`);
+    });
+    $('code-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('code-send').click(); });
+
     // ---------- list ----------
     function drawList() {
-      const u = S.usage, lim = S.limits, free = S.user.plan === 'free';
-      $('ap-usage').textContent = free
-        ? `Free · ${Math.min(u.listings, lim.listings)} of ${lim.listings} listings · ${Math.max(0, lim.edits - u.edits)} AI tidy-ups left`
+      const u = S.usage, lim = S.limits, plan = S.user.plan, left = Math.max(0, lim.edits - u.edits);
+      $('ap-usage').textContent = plan === 'free'
+        ? `Free · ${Math.min(u.listings, lim.listings)} of ${lim.listings} listings · ${left} AI tidy-ups left`
+        : plan === 'tester' ? `Tester until ${dayWords(S.user.planUntil)} · unlimited listings · ${left} AI tidy-ups left this month`
         : 'Paid plan';
+      drawTester();
       $('ap-new').classList.remove('hidden');
       $('ap-empty').classList.toggle('hidden', S.listings.length > 0);
       $('ap-keep').classList.toggle('hidden', !!S.user.signIn || S.listings.length === 0);
@@ -351,7 +396,7 @@ import Base from '../../layouts/Base.astro';
       if (view === 'edit' && st !== 'edit') history.pushState({ rc: 'edit' }, '');   // so the phone's Back button returns to the list
       if (view === 'list' && st === 'edit') history.back();
     }
-    function paywall(price) { $('pay-price').textContent = String(price || S.limits.price || 50); $('pay-email').value = S.user.email || ''; $('pay-status').textContent = ''; openSheet('ap-pay'); }
+    function paywall(price, one) { $('pay-price').textContent = String(price || S.limits.price || 50); $('pay-one').textContent = String(one || S.limits.listingPrice || 15); $('pay-email').value = S.user.email || ''; $('pay-status').textContent = ''; openSheet('ap-pay'); }
 
     // A listing is counted only when something is saved in it, not when the form is opened.
     $('ap-new').addEventListener('click', () => {
@@ -474,8 +519,8 @@ import Base from '../../layouts/Base.astro';
     $('ed-tidy').addEventListener('change', subRows);
     function drawQuota() {
       const left = Math.max(0, S.limits.edits - S.usage.edits);
-      $('ed-quota').textContent = S.user.plan === 'free' ? `${left} of ${S.limits.edits} free left.` : '';
-      if (S.user.plan === 'free' && left === 0) { $('ed-tidy').checked = false; $('ed-tidy').disabled = true; }
+      $('ed-quota').textContent = S.user.plan === 'free' ? `${left} of ${S.limits.edits} free left.` : S.user.plan === 'tester' ? `${left} of ${S.limits.edits} left this month.` : '';
+      if (counted() && left === 0) { $('ed-tidy').checked = false; $('ed-tidy').disabled = true; } else $('ed-tidy').disabled = false;
       subRows();
     }
     function fields() { const b = { deal: L.deal, look: L.look || 'classic' }; for (const k of FIELDS) b[k] = $('ed-' + k).value; return b; }
@@ -504,7 +549,7 @@ import Base from '../../layouts/Base.astro';
     async function ensureListing() {
       if (L.id) return true;
       const r = await call('/listings', { method: 'POST', json: fields() });
-      if (r.code === 'paywall') { paywall(r.price); return false; }
+      if (r.code === 'paywall') { paywall(r.price, r.listingPrice); return false; }
       if (!r.ok) { status(r.error || 'Could not create the listing.', true); return false; }
       L.id = r.id; L.url = r.url; S.usage.listings++; drawBar();
       return true;
@@ -668,7 +713,7 @@ import Base from '../../layouts/Base.astro';
       $('ph-img').src = p.useEdited && p.edited ? p.edited : p.original; $('ph-note').textContent = noteOf(p, i);
       $('ph-use').classList.toggle('hidden', !p.edited); $('ph-use').textContent = p.useEdited ? 'Use the original' : 'Use the tidied photo';
       // The first tidy-up of a photo uses the free allowance; the next tries of the same photo are free (three in all).
-      const tried = p.triesLeft < 3, canFirst = S.user.plan !== 'free' || S.limits.edits - S.usage.edits > 0;
+      const tried = p.triesLeft < 3, canFirst = !counted() || S.limits.edits - S.usage.edits > 0;
       $('ph-tidy').classList.toggle('hidden', !(p.triesLeft > 0 && (tried || canFirst)));
       $('ph-tidy').textContent = tried ? `Tidy again — free (${p.triesLeft} left)` : 'Tidy with AI';
       $('ph-cover').classList.toggle('hidden', i === 0); $('ph-left').classList.toggle('hidden', i === 0); $('ph-right').classList.toggle('hidden', i === P.length - 1);
@@ -694,7 +739,7 @@ import Base from '../../layouts/Base.astro';
         const r = await call('/photos/' + p.id + '/tidy', { method: 'POST', json: { cars: $('ed-cars').checked, light: $('ed-light').checked } });
         p.state = 'saved'; busy--;
         if (r.usage) { S.usage.edits = r.usage.edits; drawQuota(); }
-        if (!r.ok) p.note = 'Original (' + (r.code === 'quota' ? 'free tidy-ups used' : r.code === 'limit' || r.code === 'busy' ? 'daily limit reached' : r.code === 'tries' ? 'tidied three times already' : r.status ? 'tidy-up failed' : 'connection lost while tidying') + ')';
+        if (!r.ok) p.note = 'Original (' + (r.code === 'quota' ? usedUp() : r.code === 'limit' || r.code === 'busy' ? 'daily limit reached' : r.code === 'tries' ? 'tidied three times already' : r.status ? 'tidy-up failed' : 'connection lost while tidying') + ')';
         else { Object.assign(p, r.photo); p.note = r.rejected && !p.edited ? 'Your original. The AI version changed the room, so it was not used' : ''; }
         $('ed-photo-status').textContent = !r.ok ? (r.error || 'The photo could not be tidied now.') : r.rejected ? 'The AI version changed the room, so it was not used.' : p.useEdited ? 'Tidied. Tap the photo to compare or go back to the original.' : 'Tidied. Tap the photo and compare it with the original.';
         return drawPhotos();
@@ -727,7 +772,7 @@ import Base from '../../layouts/Base.astro';
     async function tidy(p, opts) {
       const fd = new FormData(); fd.append('photo', p.blob, p.name); fd.append('opts', JSON.stringify(opts)); fd.append('w', String(p.w)); fd.append('h', String(p.h));
       let r, j = null; try { r = await fetch('/api/studio/edit', { method: 'POST', body: fd }); j = await r.json(); } catch { return { note: 'Original (connection lost while tidying)' }; }
-      if (!r.ok || !j.data || !j.data[0] || !j.data[0].b64_json) return { note: 'Original (' + ((j && j.code) === 'quota' ? 'free tidy-ups used' : (j && (j.code === 'limit' || j.code === 'busy')) ? 'daily limit reached' : 'tidy-up failed') + ')', stop: j && ['quota', 'limit', 'busy', 'not_ready'].includes(j.code) };
+      if (!r.ok || !j.data || !j.data[0] || !j.data[0].b64_json) return { note: 'Original (' + ((j && j.code) === 'quota' ? usedUp() : (j && (j.code === 'limit' || j.code === 'busy')) ? 'daily limit reached' : 'tidy-up failed') + ')', stop: j && ['quota', 'limit', 'busy', 'not_ready'].includes(j.code) };
       S.usage.edits++;
       const bin = atob(j.data[0].b64_json), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       const blob = new Blob([bytes], { type: 'image/jpeg' }), url = URL.createObjectURL(blob);
@@ -775,8 +820,8 @@ import Base from '../../layouts/Base.astro';
     // ---------- start ----------
     (async () => {
       // Arriving by a sign-in link: confirm it, then drop the token from the address bar.
-      const q = new URLSearchParams(location.search), token = q.get('login'), wasDeleted = q.has('deleted');
-      if (wasDeleted) history.replaceState(null, '', '/app/');
+      const q = new URLSearchParams(location.search), token = q.get('login'), wasDeleted = q.has('deleted'), code = (q.get('code') || '').slice(0, 24);
+      if (wasDeleted || code) history.replaceState(null, '', '/app/');
       if (token) {
         history.replaceState(null, '', '/app/');
         const v = await call('/login/verify', { method: 'POST', json: { token } });
@@ -790,6 +835,8 @@ import Base from '../../layouts/Base.astro';
       if (!r.ok) { $('ap-usage').textContent = ''; return msg(r.error || 'The cabinet is not reachable right now. Reload the page in a minute.'); }
       S = r; drawList(); loadLeads();
       if (wasDeleted) msg('Your account and everything in it were deleted. This is a new, empty cabinet.');
+      // Arriving by a link with a tester code: show it, ready to switch on (one tap; never done without the person).
+      if (code) { if (S.user.plan === 'tester') msg('Tester access is already on in this cabinet.'); else askCode(code); }
       if (token && S.user.signIn) { $('si-status').textContent = 'You are signed in.'; msg('You are signed in as ' + S.user.signIn + '.'); }
     })();
   </script>
