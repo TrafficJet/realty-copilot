@@ -268,8 +268,14 @@ THE FIELDS:
 - "price": as said, with the currency sign and thousands separators (rent: the monthly amount). "" if not given.
 - "beds", "baths", "sqft": numbers as text, "" if not given (a studio has beds "").
 - "features": up to 8 things the property has, the most persuasive first (deck, oak floors, kitchen island), comma separated. Not rooms counts, not the price, not drawbacks.
-- "description": two or three short paragraphs separated by a blank line, 40 to 130 words in total, fewer when the notes are thin. First sentence: the strongest selling point together with what and where the property is. Then the other facts in the order above, in short active sentences. The last paragraph is one sentence that invites the reader to act and fits the deal: for example "Message the agent to book a showing." or, when the notes give a date, "Available February 1. Ask for a viewing." Mention an open house or a deadline only if the notes do. The whole description, including that last sentence, is in the language of the notes.
-- "ask": up to 3 short things a buyer or renter will ask first that the notes do NOT answer, most important first (for example "price", "location", "bedrooms", "square footage", "parking", "pets", "move-in date", "HOA fee", "year built"). Check each against the notes: never list something the notes already say. [] if nothing important is missing.`;
+- "description": two or three short paragraphs separated by a blank line, 40 to 130 words in total, fewer when the notes are thin. The first sentence is a full sentence that OPENS with the strongest selling point and then says what and where the property is; never open with "This", "A" or the property type. Then the other facts in the order above, in short active sentences. If the notes hold no concrete fact about the property (only words like "nice" or "good price"), leave "description" and "title" as "". The last paragraph is one sentence that invites the reader to act and fits the deal: for example "Message the agent to book a showing." or, when the notes give a date, "Available February 1. Ask for a viewing." Mention an open house or a deadline only if the notes do. The whole description, including that last sentence, is in the language of the notes.
+- "ask": up to 3 things a buyer or renter will ask first that the notes do NOT answer, most important first. Each is one to three words, a thing and not a question (for example "price", "location", "bedrooms", "bathrooms", "square footage", "parking", "pets", "move-in date", "HOA fee", "year built"), in the language of the notes. Check each against the notes: never list something the notes already say. [] if nothing important is missing.
+
+EXAMPLES of the first sentence (facts from the notes, the strongest one first):
+- Notes: "3 bed 2 bath in Maple Grove Austin, kitchen redone 2023 quartz counters, new roof 2022, big deck" -> "A kitchen redone in 2023 and a roof replaced in 2022 mean the big jobs are already done in this 3-bedroom, 2-bath home in Maple Grove, Austin."
+- Notes: "1 bed apt Astoria 2400 heat and hot water included cats ok" -> "Heat and hot water are included in the $2,400 rent for this 1-bedroom apartment in Astoria, and cats are allowed."
+- Notes: "townhouse tacoma rooftop deck view of the bay 2 bed" -> "A rooftop deck with a view of the bay tops this 2-bedroom townhouse in Tacoma."
+A house or "casa" with no other type given is a "Single-family home".`;
 const DRAFT_SCHEMA = { type: 'object', additionalProperties: false,
   required: ['deal', 'ptype', 'title', 'location', 'price', 'beds', 'baths', 'sqft', 'features', 'description', 'ask'],
   properties: { deal: { type: 'string', enum: ['sale', 'rent', ''] }, ptype: { type: 'string', enum: [...PTYPES, ''] },
@@ -309,6 +315,7 @@ async function writeListing(env, userText) {
     j = { ...j, ...stripBad(j) };
   }
   if (typeof j.price === 'string') j.price = money(j.price.trim());
+  if (typeof j.sqft === 'string' && /^\d[\d,. ]*$/.test(j.sqft.trim())) j.sqft = j.sqft.replace(/[^\d]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return { json: j, engine: first.engine, repaired, flagged: bad };
 }
 
@@ -478,8 +485,10 @@ async function tidyPhoto(req, env, user, id) {
   try { check = checkEdit(before, r.bytes); } catch (e) { console.log('tidy check failed', String(e).slice(0, 200)); }
   const n = tries + 1, usage = async () => ({ edits: (await env.DB.prepare('SELECT edits_used FROM users WHERE id = ?').bind(user.id).first()).edits_used });
   if (check.verdict === 'rejected') {
-    // The model drew a different room: that picture is never kept. The try is counted, the photo stays as it was.
+    // The model drew a different room: that picture is never kept. The try is counted, the photo stays as it was,
+    // and a tidy-up that gave the person nothing is not taken from their allowance.
     await env.DB.prepare('UPDATE photos SET tidy_tries = ? WHERE id = ?').bind(n, id).run();
+    await undo();
     return json({ ok: true, rejected: true, photo: photoView({ ...p, tidy_tries: n }), usage: await usage() });
   }
   await env.MEDIA.put(`p/${id}-e.jpg`, r.bytes, { httpMetadata: { contentType: 'image/jpeg' } });
