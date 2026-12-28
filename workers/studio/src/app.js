@@ -346,6 +346,18 @@ const badIn = (t) => { const m = String(t || '').match(HYPE) || String(t || '').
 const flagged = (f) => [...new Set([f.title, f.features, f.description].map(badIn).filter(Boolean))];
 const tidyWords = (t) => String(t || '').replace(/\bmaster (bed|bath|suite)/gi, (m, w) => 'primary ' + w.toLowerCase()).replace(/!+/g, '.');
 const money = (p) => /^\$?\d{4,9}$/.test(p) ? '$' + Number(p.replace('$', '')).toLocaleString('en-US') : p;
+// An opening sentence that hangs a feature on a filler verb ("A roof replaced in 2024 tops this 3-bedroom home",
+// "A deck comes with this condo"). It is true but nobody talks like that, so the writer is asked to say it plainly.
+const FILLER_OPENING = /\b(tops (this|the|off)|leads (this|the|off)|headlines? (this|the)|highlights? (this|the)|anchors? (this|the)|defines? (this|the)|rounds? out|stands? out|sets? (this|the) [^.]{0,60}apart|comes? with (this|the)|adds? [^.]{0,50}\bto (this|the))\b/i;
+// The first sentence of a text: up to the first full stop that ends a sentence ("2.5 baths" and "St. Louis" do not end one).
+const ABBR = /(?:^|[\s(])(st|mt|ft|dr|ave|blvd|rd|ln|hwy|apt|no|jr|sr|vs|approx|sq|inc|co|u\.s|e\.g|i\.e)$/i;
+function firstSentence(t) {
+  const text = String(t || ''), line = text.split('\n')[0];
+  const ends = /[.!?]+(?=\s|$)/g;
+  for (let m; (m = ends.exec(line));) if (!ABBR.test(line.slice(0, m.index))) return line.slice(0, m.index + m[0].length);
+  return line;
+}
+const fillerIn = (description) => { const m = firstSentence(description).match(FILLER_OPENING); return m ? m[0] : null; };
 // Last line of defence, with no model: sentences, features and title words that still carry such wording are cut out.
 function stripBad(f) {
   const out = { ...f };
@@ -358,7 +370,7 @@ function stripBad(f) {
 // Writes the listing fields from the agent's words: the model, then a check, one repair by the model if the check finds something, then the cut.
 async function writeListing(env, userText) {
   const first = await chatJson(env, [{ role: 'system', content: DRAFT_RULES }, { role: 'user', content: userText }], { name: 'listing', schema: DRAFT_SCHEMA });
-  let j = first.json, repaired = false;
+  let j = first.json, repaired = false, reworded = false;
   for (const k of ['title', 'features', 'description']) j[k] = tidyWords(j[k]);
   const bad = flagged(j);
   if (bad.length) {
@@ -371,9 +383,20 @@ async function writeListing(env, userText) {
     } catch (e) { console.log('listing repair failed', String(e).slice(0, 200)); }
     j = { ...j, ...stripBad(j) };
   }
+  // One more pass only when the opening sentence is stilted. The answer is used only if it is plain and brings no banned wording.
+  const filler = fillerIn(j.description);
+  if (filler) {
+    try {
+      const fix = await chatJson(env, [{ role: 'system', content: 'You edit the first sentence of a real estate listing. It reads unnaturally because of the quoted verb. Rewrite ONLY that first sentence the way a person would say it out loud: either "This <property> in <place> has <the features>." or the fact with a real verb ("The roof was replaced in 2024 on this 3-bedroom home in Plano."). Keep every fact and number that is in the sentence, add nothing, keep the language. Return the one rewritten sentence.' },
+        { role: 'user', content: `Verb to avoid: "${filler}"\n\nSentence: ${firstSentence(j.description)}` }],
+        { name: 'listing_opening', schema: { type: 'object', additionalProperties: false, required: ['sentence'], properties: { sentence: { type: 'string' } } } });
+      const sn = tidyWords(String(fix.json.sentence || '').trim());
+      if (sn.length > 20 && sn.length < 400 && !/\n/.test(sn) && !fillerIn(sn) && !badIn(sn)) { j.description = sn + j.description.slice(firstSentence(j.description).length); reworded = true; }
+    } catch (e) { console.log('listing opening rewrite failed', String(e).slice(0, 200)); }
+  }
   if (typeof j.price === 'string') j.price = money(j.price.trim());
   if (typeof j.sqft === 'string' && /^\d[\d,. ]*$/.test(j.sqft.trim())) j.sqft = j.sqft.replace(/[^\d]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return { json: j, engine: first.engine, repaired, flagged: bad };
+  return { json: j, engine: first.engine, repaired, reworded, flagged: bad };
 }
 
 // One JSON answer from a text model. The current model takes a schema and a reasoning setting; if the API refuses that
@@ -382,7 +405,9 @@ const TEXT_SHAPES = [
   (env, messages, sch) => ({ model: env.TEXT_MODEL || 'gpt-6-luna', messages, reasoning_effort: 'low', max_completion_tokens: 4000,
     response_format: { type: 'json_schema', json_schema: { name: sch.name, schema: sch.schema, strict: true } } }),
   (env, messages) => ({ model: env.TEXT_MODEL || 'gpt-6-luna', messages, max_completion_tokens: 4000, response_format: { type: 'json_object' } }),
-  (env, messages) => ({ model: env.TEXT_MODEL_OLD || 'gpt-4o-mini', messages, response_format: { type: 'json_object' }, max_tokens: 900, temperature: 0.3 }),   // shut down by OpenAI on 14 Jan 2027
+  // A second model for the day the first one is refused. OpenAI's models page listed it as current on 28 Dec 2026; it has not answered a real request from here yet.
+  (env, messages) => ({ model: env.TEXT_MODEL_BACKUP || 'gpt-6.1-terra', messages, max_completion_tokens: 4000, response_format: { type: 'json_object' } }),
+  (env, messages) => ({ model: env.TEXT_MODEL_OLD || 'gpt-4o-mini', messages, response_format: { type: 'json_object' }, max_tokens: 900, temperature: 0.3 }),   // shut down by OpenAI on 14 Jan 2027: delete this line after that date
 ];
 const shapeAt = {};      // per kind of request ('text', 'vision'): the first shape that worked
 async function chatJson(env, messages, sch, kind = 'text') {
@@ -470,7 +495,7 @@ async function draft(req, env, user) {
   const known = notesFrom(b.current && typeof b.current === 'object' ? b.current : {});
   try {
     const w = await writeListing(env, (known ? `Already entered: ${known}\n` : '') + `The agent wrote: ${text}`);
-    return json({ ok: true, fields: draftFields(w.json), ask: askList(w.json), engine: w.engine, checked: w.flagged.length ? { found: w.flagged, repaired: w.repaired } : undefined });
+    return json({ ok: true, fields: draftFields(w.json), ask: askList(w.json), engine: w.engine, checked: w.flagged.length ? { found: w.flagged, repaired: w.repaired } : undefined, reworded: w.reworded || undefined });
   } catch (e) { console.log('draft failed', String(e).slice(0, 200)); return json({ error: 'Could not write the listing now. Try again in a minute.', code: 'engine' }, 502); }
 }
 async function describe(req, env, user) {
