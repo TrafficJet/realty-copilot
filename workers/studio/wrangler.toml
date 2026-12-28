@@ -11,6 +11,7 @@ routes = [
   { pattern = "realtycopilot.app/api/app/*", zone_name = "realtycopilot.app" },   # cabinet API
   { pattern = "realtycopilot.app/l/*", zone_name = "realtycopilot.app" },         # public listing pages
   { pattern = "realtycopilot.app/m/*", zone_name = "realtycopilot.app" },         # photos and logos
+  { pattern = "realtycopilot.app/a/*", zone_name = "realtycopilot.app" },         # the agent's own page with all their listings
 ]
 
 # Accounts, listings, leads.
