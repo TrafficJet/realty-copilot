@@ -1,10 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="About RealtyC" description="Free real estate calculators and AI tools for agents and buyers.">
-  <div class="max-w-3xl mx-auto prose prose-green prose-lg">
-    <h1>About RealtyC</h1>
-    <p>RealtyC builds free tools for real estate professionals — mortgage calculators, cap rate calculators, and AI-powered listing generators.</p>
-    <p>Contact: <a href="mailto:hello@realtycopilot.app">hello@realtycopilot.app</a></p>
+<Base title="About RealtyCopilot" description="RealtyCopilot makes listing pages for real estate agents on the phone: snap the rooms, say a few words, share the link." canonical="https://realtycopilot.app/about/">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 py-12 rc-about">
+    <h1>About RealtyCopilot</h1>
+    <p>RealtyCopilot is a tool for real estate agents. It turns the photos on your phone and a few words about the place into a listing page with a link you can send to clients. Three steps: snap, speak, share.</p>
+    <p>We built it around one idea: putting a listing online should take minutes and should not need a laptop. The photos are tidied by AI but never restyled, tidied photos are labelled, and the text only says what you said.</p>
+    <p>RealtyCopilot is part of the TrafficJet network, which also runs <a href="https://commission-calc.com/">commission-calc.com</a>, a set of real estate calculators.</p>
+    <p><a href="/app/" class="rc-btn">Create a listing — free</a></p>
+    <p>Questions about your data: see the <a href="/privacy/">privacy policy</a> and <a href="/delete-account/">how to delete your account</a>.</p>
   </div>
 </Base>
+<style>
+  .rc-about h1 { font-size: 2.25rem; font-weight: 800; letter-spacing: -.02em; color: #111827; margin-bottom: 1.25rem; }
+  .rc-about p { font-size: 1.125rem; line-height: 1.7; color: #374151; margin-bottom: 1.1rem; }
+  .rc-about a { color: #111827; text-decoration: underline; text-underline-offset: 3px; }
+  .rc-about a.rc-btn { display: inline-block; background: #111827; color: #fff; font-weight: 600; padding: .8rem 1.5rem; border-radius: 1rem; text-decoration: none; }
+</style>
