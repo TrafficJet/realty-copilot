@@ -17,6 +17,8 @@ export const FREE_EDITS = 30;       // AI tidy-ups on the free plan
 export const MAX_PHOTOS = 20;       // photos per listing
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 const MAX_LOGO_BYTES = 500 * 1024;
+const MAX_FACE_BYTES = 1500 * 1024;
+export const LOOKS = ['classic', 'magazine', 'gallery'];      // page layouts; each also has a dark version, stored as 'magazine-dark'
 const LOGIN_MINUTES = 20;           // how long a sign-in link works
 const LOGIN_FROM = 'RealtyCopilot <login@realtycopilot.app>';
 const MAX_TIDY_TRIES = 3;           // AI tidy-ups of one photo: the first uses the allowance, the next two are free
@@ -49,7 +51,9 @@ const SCHEMA = [
 const COLUMNS = {
   listings: { active: 'INTEGER DEFAULT 1', notes: 'TEXT', look: 'TEXT' },   // active = 0: the page says the listing is no longer available
   leads: { listing_title: 'TEXT' },                                         // kept so a request stays readable after its listing is deleted
-  photos: { tidy_tries: 'INTEGER DEFAULT 0' },                              // how many AI tidy-ups this photo has had
+  photos: { tidy_tries: 'INTEGER DEFAULT 0' },
+  // the agent's own photo, website and messenger names; a short public name for the agent's page; and whether photos carry the agent's name
+  users: { photo: 'TEXT', website: 'TEXT', socials: 'TEXT', handle: 'TEXT', mark: 'INTEGER DEFAULT 0' },                              // how many AI tidy-ups this photo has had
   login_tokens: { kind: 'TEXT' },                                           // 'code' for a 6-digit code typed into the phone app
 };
 let schemaReady = null;
@@ -91,6 +95,31 @@ const isApp = (req) => !req.headers.get('Origin') && /^app\//.test(req.headers.g
 const fromOurSite = (req) => ORIGINS.includes(req.headers.get('Origin') || '') || isApp(req);
 const isJpeg = async (f) => { const b = new Uint8Array(await f.slice(0, 3).arrayBuffer()); return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff; };
 const isPng = async (f) => { const b = new Uint8Array(await f.slice(0, 4).arrayBuffer()); return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47; };
+
+// ---------- the agent's contacts ----------
+// What the agent types (a name, an @name or a whole link) is reduced to the bare name; the link is built by us, so nothing else can be injected.
+const SOCIAL = {
+  whatsapp: { label: 'WhatsApp', pick: (v) => { const d = v.replace(/[^\d]/g, ''); return d.length >= 7 && d.length <= 15 ? d : ''; }, url: (v) => `https://wa.me/${v}` },
+  telegram: { label: 'Telegram', pick: (v) => (v.replace(/^(https?:\/\/)?(t\.me|telegram\.me)\//i, '').replace(/^@/, '').match(/^[A-Za-z0-9_]{4,32}$/) || [''])[0], url: (v) => `https://t.me/${v}` },
+  instagram: { label: 'Instagram', pick: (v) => (v.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, '').match(/^[A-Za-z0-9._]{1,30}$/) || [''])[0], url: (v) => `https://www.instagram.com/${v}/` },
+  facebook: { label: 'Facebook', pick: (v) => (v.replace(/^(https?:\/\/)?(www\.|m\.)?(facebook|fb)\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '').match(/^[A-Za-z0-9.]{3,60}$/) || [''])[0], url: (v) => `https://www.facebook.com/${v}` },
+  tiktok: { label: 'TikTok', pick: (v) => (v.replace(/^(https?:\/\/)?(www\.)?tiktok\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '').match(/^[A-Za-z0-9._]{2,24}$/) || [''])[0], url: (v) => `https://www.tiktok.com/@${v}` },
+};
+const socialsOf = (u) => { try { const j = JSON.parse(u.socials || '{}'); return j && typeof j === 'object' ? j : {}; } catch { return {}; } };
+function websiteOf(v) {
+  let t = clean(v, 200); if (!t) return '';
+  if (!/^https?:\/\//i.test(t)) t = 'https://' + t;
+  try { const u = new URL(t); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : ''; } catch { return ''; }
+}
+// The row of ways to reach the agent, as links. Used on listing pages and on the agent's own page.
+function contactLinks(a) {
+  const so = socialsOf(a), out = [];
+  if (a.phone) out.push([`tel:${a.phone.replace(/[^+\d]/g, '')}`, 'Call']);
+  for (const [k, d] of Object.entries(SOCIAL)) if (so[k]) out.push([d.url(so[k]), d.label]);
+  if (a.email) out.push([`mailto:${a.email}`, 'E-mail']);
+  if (a.website) out.push([a.website, 'Website']);
+  return out.map(([href, label]) => `<a class="reach" href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener nofollow"' : ''}>${label}</a>`).join('');
+}
 
 // ---------- accounts ----------
 function sessionToken(req) {
@@ -220,7 +249,9 @@ async function state(env, user) {
        FROM listings l WHERE l.user_id = ? AND l.status != 'archived' ORDER BY l.updated DESC`).bind(user.id).all();
   return {
     user: { email: user.email || '', name: user.name || '', brokerage: user.brokerage || '', phone: user.phone || '', license: user.license || '',
-      logo: user.logo ? '/m/' + user.logo : null, plan: user.plan, signIn: login ? login.email : null },
+      logo: user.logo ? '/m/' + user.logo : null, photo: user.photo ? '/m/' + user.photo : null, website: user.website || '', socials: socialsOf(user),
+      mark: !!user.mark, page: user.handle ? `/a/${user.handle}/` : null, plan: user.plan, signIn: login ? login.email : null },
+    looks: LOOKS,
     limits: { listings: FREE_LISTINGS, edits: FREE_EDITS, photos: MAX_PHOTOS, price: PLAN_PRICE },
     usage: { listings: user.listings_created, edits: user.edits_used },
     listings: rows.results.map((l) => ({ ...l, active: l.active !== 0, cover: l.cover ? `/m/p/${l.cover}.jpg` : null, url: `/l/${l.slug}/` })),
@@ -558,9 +589,37 @@ async function api(req, env, url, path) {
     const b = await req.json().catch(() => ({}));
     const email = clean(b.email, 160);
     if (email && !EMAIL_RE.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
-    await env.DB.prepare('UPDATE users SET name = ?, brokerage = ?, phone = ?, license = ?, email = ? WHERE id = ?')
-      .bind(clean(b.name, 80), clean(b.brokerage, 100), clean(b.phone, 40), clean(b.license, 40), email, user.id).run();
-    return json({ ok: true });
+    const sets = ['name = ?', 'brokerage = ?', 'phone = ?', 'license = ?', 'email = ?'], vals = [clean(b.name, 80), clean(b.brokerage, 100), clean(b.phone, 40), clean(b.license, 40), email];
+    // The newer fields are changed only when they are sent, so an older page that does not know them cannot wipe them.
+    if ('website' in b) { const w = websiteOf(b.website); if (clean(b.website, 200) && !w) return json({ error: 'That website address does not look right.' }, 400); sets.push('website = ?'); vals.push(w); }
+    if (b.socials && typeof b.socials === 'object') {
+      const so = {};
+      for (const [k, d] of Object.entries(SOCIAL)) {
+        const raw = clean(b.socials[k], 120); if (!raw) continue;
+        const v = d.pick(raw); if (!v) return json({ error: `That ${d.label} ${k === 'whatsapp' ? 'number' : 'name'} does not look right.`, field: k }, 400);
+        so[k] = v;
+      }
+      sets.push('socials = ?'); vals.push(JSON.stringify(so));
+    }
+    if (typeof b.mark === 'boolean') { sets.push('mark = ?'); vals.push(b.mark ? 1 : 0); }
+    // The agent's own page gets its address the first time a name is saved; it never changes afterwards.
+    let handle = user.handle;
+    if (!handle && clean(b.name, 80)) { handle = slugify(clean(b.name, 80)).slice(0, 30) + '-' + rid(4); sets.push('handle = ?'); vals.push(handle); }
+    await env.DB.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, user.id).run();
+    return json({ ok: true, page: handle ? `/a/${handle}/` : null });
+  }
+  // The agent's own photo, shown next to their name.
+  if (path === 'photo' && method === 'POST') {
+    const f = (await req.formData().catch(() => null))?.get('photo');
+    if (!f || typeof f === 'string') return json({ error: 'Attach a photo.' }, 400);
+    if (f.size > MAX_FACE_BYTES) return json({ error: 'Photo too large (max 1.5 MB).' }, 400);
+    const ext = (await isPng(f)) ? 'png' : (await isJpeg(f)) ? 'jpg' : null;
+    if (!ext) return json({ error: 'The photo must be a PNG or JPG file.' }, 400);
+    const key = `agent/${rid(18)}.${ext}`;
+    await env.MEDIA.put(key, f.stream(), { httpMetadata: { contentType: ext === 'png' ? 'image/png' : 'image/jpeg' } });
+    if (user.photo) await env.MEDIA.delete(user.photo).catch(() => {});
+    await env.DB.prepare('UPDATE users SET photo = ? WHERE id = ?').bind(key, user.id).run();
+    return json({ ok: true, photo: '/m/' + key });
   }
   if (path === 'logo' && method === 'POST') {
     const f = (await req.formData().catch(() => null))?.get('logo');
@@ -587,7 +646,7 @@ async function api(req, env, url, path) {
     const b = await req.json().catch(() => ({}));
     if (b.confirm !== true) return json({ error: 'Confirm the deletion first.' }, 400);
     const ph = (await env.DB.prepare('SELECT id FROM photos WHERE user_id = ?').bind(user.id).all()).results;
-    try { await dropFiles(env, [...photoKeys(ph.map((p) => p.id)), ...(user.logo ? [user.logo] : [])]); }
+    try { await dropFiles(env, [...photoKeys(ph.map((p) => p.id)), ...(user.logo ? [user.logo] : []), ...(user.photo ? [user.photo] : [])]); }
     catch (e) { console.log('account delete: files', String(e).slice(0, 200)); return json({ error: 'Could not delete everything right now. Try again in a minute.' }, 502); }
     const mine = (sql) => env.DB.prepare(sql).bind(user.id);
     await env.DB.batch([
@@ -646,6 +705,7 @@ async function api(req, env, url, path) {
       const f = listingInput(b), sets = [], vals = [];
       for (const [k, v] of Object.entries(f)) { sets.push(`${k} = ?`); vals.push(v); }
       if (typeof b.active === 'boolean') { sets.push('active = ?'); vals.push(b.active ? 1 : 0); }
+      if (typeof b.look === 'string' && LOOKS.includes(b.look.replace(/-dark$/, ''))) { sets.push('look = ?'); vals.push(b.look); }
       if (b.status === 'published' || b.status === 'draft') {
         if (b.status === 'published') {
           const title = f.title ?? l.title, location = f.location ?? l.location;
@@ -731,7 +791,7 @@ async function api(req, env, url, path) {
 
 // ---------- files ----------
 async function media(env, key) {
-  if (!/^(p\/ph[a-z0-9]+-[oe]\.jpg|logo\/[a-z0-9]+\.(png|jpg))$/.test(key)) return new Response('Not found', { status: 404 });
+  if (!/^(p\/ph[a-z0-9]+-[oe]\.jpg|(logo|agent)\/[a-z0-9]+\.(png|jpg))$/.test(key)) return new Response('Not found', { status: 404 });
   const o = await env.MEDIA.get(key);
   if (!o) return new Response('Not found', { status: 404 });
   return new Response(o.body, { headers: { 'Content-Type': o.httpMetadata?.contentType || 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
@@ -753,7 +813,7 @@ async function listingPage(req, env, ctx, slug) {
     return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Listing not found</title><body style="font-family:system-ui;padding:40px;text-align:center"><h1>This listing is not available</h1><p><a href="https://realtycopilot.app/app/">Create your own listing page →</a></p>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   const [ph, agent] = await Promise.all([
     env.DB.prepare('SELECT * FROM photos WHERE listing_id = ? ORDER BY pos').bind(l.id).all(),
-    env.DB.prepare('SELECT name, brokerage, phone, email, license, logo FROM users WHERE id = ?').bind(l.user_id).first(),
+    env.DB.prepare('SELECT name, brokerage, phone, email, license, logo, photo, website, socials, handle, mark FROM users WHERE id = ?').bind(l.user_id).first(),
   ]);
   if (!owner && req.method === 'GET' && !BOT.test(req.headers.get('User-Agent') || '')) {
     const day = now().slice(0, 10);
@@ -765,66 +825,102 @@ async function listingPage(req, env, ctx, slug) {
   return new Response(listingHTML(l, ph.results.map(photoView), agent || {}, owner), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
+// Shared look of public pages. Colours are variables so every layout has a light and a dark version.
+const PAGE_CSS = `:root{--bg:#fff;--fg:#111114;--dim:#636366;--soft:#f2f2f7;--line:#e5e5ea;--btn:#111114;--btnfg:#fff;--ok:#166534;--okdot:#16a34a}
+body.dark{--bg:#0f0f12;--fg:#f5f5f7;--dim:#a1a1a6;--soft:#1c1c21;--line:#2c2c31;--btn:#f5f5f7;--btnfg:#111114;--ok:#86efac;--okdot:#4ade80}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,system-ui,sans-serif;color:var(--fg);background:var(--bg);line-height:1.45;font-size:17px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 120px}a{color:var(--fg);text-underline-offset:3px}
+.draft{background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ok);background:var(--soft);border-radius:999px;padding:4px 11px}.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--okdot)}
+.badge.off{color:var(--dim)}.badge.off::before{background:#8e8e93}.gone{background:var(--btn);color:var(--btnfg);border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:16px}.gone strong{display:block;font-size:18px}.was{color:var(--dim);text-decoration:line-through}
+h1{font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:12px 0 4px}.loc{color:var(--dim);font-size:16px}.price{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:10px}.facts{color:var(--dim);font-size:16px;margin-top:2px}
+figure{margin:0;position:relative}img{display:block;width:100%;height:auto;border-radius:16px;background:var(--soft)}.hero{margin-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cell img{aspect-ratio:4/3;object-fit:cover;border-radius:12px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+figcaption{font-size:12px;color:var(--dim);margin-top:5px}.tag{display:inline-block;background:var(--btn);color:var(--btnfg);font-weight:700;font-size:10px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
+.wm{position:absolute;right:8px;top:8px;background:rgba(17,17,20,.62);color:#fff;font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;pointer-events:none;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{padding:22px 0 0;margin-top:22px;border-top:1px solid var(--line)}h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}.card p{margin:0 0 10px}
+ul.f{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}ul.f li{background:var(--soft);border-radius:999px;padding:6px 13px;font-size:15px}
+.agent{display:flex;gap:14px;align-items:center}.agent img{width:64px;height:64px;border-radius:14px;object-fit:contain;background:var(--soft)}.agent img.face{border-radius:50%;object-fit:cover}
+.reachrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.reach{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--soft);font-size:15px;font-weight:600;text-decoration:none}
+label{display:block;font-size:13px;color:var(--dim);margin-top:14px}input,textarea{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0 8px;font:inherit;color:var(--fg);background:transparent}input:focus,textarea:focus{outline:0;border-bottom-color:var(--fg);box-shadow:0 1px 0 var(--fg)}
+button,.cta a,.big{display:flex;align-items:center;justify-content:center;width:100%;margin-top:16px;background:var(--btn);color:var(--btnfg);border:0;border-radius:14px;padding:0 20px;min-height:52px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}button:active,.cta a:active{opacity:.75}
+button:focus-visible,a:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#ls{display:block;margin-top:10px;font-size:15px}.note{font-size:13px;color:var(--dim);margin-top:14px}.ok{color:var(--ok);font-weight:600}.bad{color:#d70015;font-weight:600}body.dark .bad{color:#ff8a8a}
+.foot{text-align:center;font-size:13px;color:var(--dim);margin-top:34px}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.cta a{max-width:728px;margin:0 auto}
+@media(min-width:760px){.cta{display:none}.wrap{padding-bottom:64px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* layout "magazine": the first photo fills the top of the page, the rest are large and one under another */
+.magazine .hero{margin:-18px -16px 18px}.magazine .hero img{border-radius:0;max-height:72vh;object-fit:cover}.magazine h1{font-size:36px}.magazine .grid{grid-template-columns:1fr;gap:12px}.magazine .cell img{aspect-ratio:3/2;border-radius:16px}.magazine .card p{font-size:18px;line-height:1.55}
+@media(min-width:760px){.magazine .hero{margin:0 0 18px}.magazine .hero img{border-radius:16px}}
+/* layout "gallery": photos are a row to swipe through, the key numbers are tiles */
+.gallery .strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px -16px 0;padding:0 16px 6px;-webkit-overflow-scrolling:touch}.gallery .strip figure{flex:0 0 86%;scroll-snap-align:center}.gallery .strip img{aspect-ratio:4/3;object-fit:cover}
+.gallery .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.gallery .tiles div{background:var(--soft);border-radius:14px;padding:12px 8px;text-align:center}.gallery .tiles b{display:block;font-size:22px}.gallery .tiles span{font-size:13px;color:var(--dim)}
+@media(min-width:620px){.gallery .strip figure{flex-basis:60%}}
+/* the agent's own page */
+.list{display:grid;gap:14px;margin-top:18px}@media(min-width:620px){.list{grid-template-columns:1fr 1fr}}.item{display:block;text-decoration:none;background:var(--soft);border-radius:16px;overflow:hidden}.item img{border-radius:0;aspect-ratio:16/10;object-fit:cover}.item div{padding:12px 14px}.item b{display:block;font-size:17px}.item span{color:var(--dim);font-size:15px}`;
+
+const pageHead = (title, desc, image, dark) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="${dark ? '#0f0f12' : '#ffffff'}">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc.slice(0, 150))}">
+<meta name="robots" content="noindex,follow">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc.slice(0, 150))}">
+${image ? `<meta property="og:image" content="https://realtycopilot.app${image}">` : ''}
+<link rel="icon" href="/favicon.svg">
+<style>${PAGE_CSS}</style></head>`;
+
+// "Listed by": photo or logo, name, brokerage, licence, and every way to reach the agent.
+function agentBlock(a, withPage) {
+  if (!(a.name || a.brokerage || a.phone || a.email || a.logo || a.photo)) return '';
+  const links = contactLinks(a);
+  return `<div class="agent">${a.photo ? `<img class="face" src="/m/${esc(a.photo)}" alt="${esc(a.name || 'Agent')}">` : ''}${a.logo ? `<img src="/m/${esc(a.logo)}" alt="${esc(a.brokerage || a.name || 'Agent')} logo">` : ''}<div>
+${a.name ? `<strong>${esc(a.name)}</strong><br>` : ''}${a.brokerage ? `${esc(a.brokerage)}<br>` : ''}${a.license ? `<span class="loc">Lic. #${esc(a.license)}</span><br>` : ''}
+${a.phone ? `<a href="tel:${esc(a.phone.replace(/[^+\d]/g, ''))}">${esc(a.phone)}</a>` : ''}</div></div>
+${links ? `<div class="reachrow">${links}</div>` : ''}${withPage && a.handle ? `<p class="note"><a href="/a/${esc(a.handle)}/">More listings from ${esc(a.name || 'this agent')}</a></p>` : ''}`;
+}
+
 function listingHTML(l, photos, a, owner) {
   const rent = l.deal === 'rent';
+  const [layoutRaw, tone] = String(l.look || 'classic').split('-'), layout = LOOKS.includes(layoutRaw) ? layoutRaw : 'classic', dark = tone === 'dark';
   const price = l.price ? esc(l.price) + (rent && !/\/|per|mo/i.test(l.price) ? ' / month' : '') : '';
   const facts = [l.ptype, l.beds && `${l.beds} bd`, l.baths && `${l.baths} ba`, l.sqft && `${l.sqft} sqft`].filter(Boolean).map(esc).join(' · ');
-  const shot = (p, hero) => {
+  const mark = a.mark && (a.brokerage || a.name) ? `<span class="wm">${esc(a.brokerage || a.name)}</span>` : '';
+  const shot = (p, cls, eager) => {
     const src = p.useEdited ? p.edited : p.original;
-    return `<figure class="${hero ? 'hero' : 'cell'}"><a href="${src}"><img src="${src}" alt="${esc(l.title)}" loading="${hero ? 'eager' : 'lazy'}"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ''}></a>${
+    return `<figure class="${cls}"><a href="${src}"><img src="${src}" alt="${esc(l.title)}" loading="${eager ? 'eager' : 'lazy'}"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ''}></a>${mark}${
       p.useEdited ? `<figcaption><span class="tag">Digitally altered</span> <a href="${p.original}">See the original photo</a></figcaption>` : ''}</figure>`;
   };
   const altered = photos.some((p) => p.useEdited);
-  const hasAgent = a.name || a.brokerage || a.phone || a.email || a.logo;
   const desc = esc(l.description).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
   const feats = (l.features || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20);
   const off = l.status === 'published' && l.active === 0;      // still opens, but says it is no longer available
   const ask = off ? 'Contact the agent' : rent ? 'Ask about this rental' : 'Ask about this home';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff">
-<title>${esc(l.title)}${l.location ? ' — ' + esc(l.location) : ''}</title>
-<meta name="description" content="${esc((l.description || l.title).slice(0, 150))}">
-<meta name="robots" content="noindex,follow">
-<meta property="og:title" content="${esc(l.title)}"><meta property="og:description" content="${esc((l.description || '').slice(0, 150))}">
-${photos[0] ? `<meta property="og:image" content="https://realtycopilot.app${photos[0].useEdited ? photos[0].edited : photos[0].original}">` : ''}
-<link rel="icon" href="/favicon.svg">
-<style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,system-ui,sans-serif;color:#111114;background:#fff;line-height:1.45;font-size:17px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:760px;margin:0 auto;padding:18px 16px 120px}a{color:#111114;text-underline-offset:3px}
-.draft{background:#f2f2f7;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#166534;background:#f2f2f7;border-radius:999px;padding:4px 11px}.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
-.badge.off{color:#48484a}.badge.off::before{background:#8e8e93}.gone{background:#111114;color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:16px}.gone strong{display:block;font-size:18px}.was{color:#636366;text-decoration:line-through}
-h1{font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:12px 0 4px}.loc{color:#636366;font-size:16px}.price{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:10px}.facts{color:#636366;font-size:16px;margin-top:2px}
-figure{margin:0}img{display:block;width:100%;height:auto;border-radius:16px;background:#f2f2f7}.hero{margin-top:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cell img{aspect-ratio:4/3;object-fit:cover;border-radius:12px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
-figcaption{font-size:12px;color:#636366;margin-top:5px}.tag{display:inline-block;background:#111114;color:#fff;font-weight:700;font-size:10px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
-.card{padding:22px 0 0;margin-top:22px;border-top:1px solid #e5e5ea}h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}.card p{margin:0 0 10px}
-ul.f{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}ul.f li{background:#f2f2f7;border-radius:999px;padding:6px 13px;font-size:15px}
-.agent{display:flex;gap:14px;align-items:center}.agent img{width:64px;height:64px;border-radius:14px;object-fit:contain;background:#f2f2f7}
-label{display:block;font-size:13px;color:#636366;margin-top:14px}input,textarea{display:block;width:100%;border:0;border-bottom:1px solid #e5e5ea;border-radius:0;padding:6px 0 8px;font:inherit;color:#111114;background:transparent}input:focus,textarea:focus{outline:0;border-bottom-color:#111114;box-shadow:0 1px 0 #111114}
-button,.cta a{display:flex;align-items:center;justify-content:center;width:100%;margin-top:16px;background:#111114;color:#fff;border:0;border-radius:14px;padding:0 20px;min-height:52px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}button:active,.cta a:active{opacity:.75}
-button:focus-visible,a:focus-visible{outline:2px solid #111114;outline-offset:2px}
-#ls{display:block;margin-top:10px;font-size:15px}.note{font-size:13px;color:#636366;margin-top:14px}.ok{color:#15803d;font-weight:600}.bad{color:#d70015;font-weight:600}
-.foot{text-align:center;font-size:13px;color:#636366;margin-top:34px}
-.cta{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid rgba(0,0,0,.06)}.cta a{max-width:728px;margin:0 auto}
-@media(min-width:760px){.cta{display:none}.wrap{padding-bottom:64px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style></head><body><main class="wrap">
-${owner && l.status !== 'published' ? '<div class="draft"><strong>Draft.</strong> Only you can see this page. Publish it to share the link.</div>' : ''}
+  const head = `${owner && l.status !== 'published' ? '<div class="draft"><strong>Draft.</strong> Only you can see this page. Publish it to share the link.</div>' : ''}
 ${off ? `<div class="gone" role="status"><strong>No longer available</strong>This ${rent ? 'rental' : 'home'} is off the market. You can still ask the agent about similar ones.</div>` : ''}
 <span class="badge${off ? ' off' : ''}">${off ? 'No longer available' : rent ? 'For rent' : 'For sale'}</span>
 <h1>${esc(l.title)}</h1>${l.location ? `<div class="loc">${esc(l.location)}</div>` : ''}
-${price ? `<div class="price${off ? ' was' : ''}">${price}</div>` : ''}${facts ? `<div class="facts">${facts}</div>` : ''}
-${photos[0] ? shot(photos[0], true) : ''}
-${photos.length > 1 ? `<div class="grid">${photos.slice(1).map((p) => shot(p, false)).join('')}</div>` : ''}
+${price ? `<div class="price${off ? ' was' : ''}">${price}</div>` : ''}`;
+  const tiles = [[l.beds, 'beds'], [l.baths, 'baths'], [l.sqft, 'sq ft']].filter(([v]) => v);
+  let top;
+  if (layout === 'magazine') top = `${photos[0] ? shot(photos[0], 'hero', true) : ''}${head}${facts ? `<div class="facts">${facts}</div>` : ''}`;
+  else if (layout === 'gallery') top = `${head}${l.ptype ? `<div class="facts">${esc(l.ptype)}</div>` : ''}
+${photos.length ? `<div class="strip">${photos.map((p, i) => shot(p, 'slide', i === 0)).join('')}</div>` : ''}
+${tiles.length ? `<div class="tiles">${tiles.map(([v, k]) => `<div><b>${esc(v)}</b><span>${k}</span></div>`).join('')}</div>` : ''}`;
+  else top = `${head}${facts ? `<div class="facts">${facts}</div>` : ''}${photos[0] ? shot(photos[0], 'hero', true) : ''}`;
+  const rest = layout === 'gallery' ? '' : photos.length > 1 ? `<div class="grid">${photos.slice(1).map((p) => shot(p, 'cell', false)).join('')}</div>` : '';
+  const agent = agentBlock(a, true);
+  return `${pageHead(l.title + (l.location ? ' — ' + l.location : ''), l.description || l.title, photos[0] ? (photos[0].useEdited ? photos[0].edited : photos[0].original) : null, dark)}<body class="${layout}${dark ? ' dark' : ''}"><main class="wrap">
+${top}
+${rest}
 ${altered ? '<p class="note">Photos marked “Digitally altered” were tidied with AI: loose clutter and personal items were removed. Nothing about the property itself was changed, and the original of each photo is one tap away.</p>' : ''}
 ${desc ? `<section class="card"><h2>About this ${rent ? 'rental' : 'home'}</h2><p>${desc}</p></section>` : ''}
 ${feats.length ? `<section class="card"><h2>Features</h2><ul class="f">${feats.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></section>` : ''}
-${hasAgent ? `<section class="card"><h2>Listed by</h2><div class="agent">${a.logo ? `<img src="/m/${esc(a.logo)}" alt="${esc(a.brokerage || a.name || 'Agent')} logo">` : ''}<div>
-${a.name ? `<strong>${esc(a.name)}</strong><br>` : ''}${a.brokerage ? `${esc(a.brokerage)}<br>` : ''}${a.license ? `<span class="loc">Lic. #${esc(a.license)}</span><br>` : ''}
-${a.phone ? `<a href="tel:${esc(a.phone.replace(/[^+\d]/g, ''))}">${esc(a.phone)}</a><br>` : ''}${a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : ''}</div></div></section>` : ''}
+${agent ? `<section class="card"><h2>Listed by</h2>${agent}</section>` : ''}
 <section class="card" id="ask"><h2>${ask}</h2>
 <form id="lead"><label for="ln">Your name</label><input id="ln" autocomplete="name" maxlength="80">
 <label for="lc">Phone or e-mail *</label><input id="lc" required autocomplete="email" maxlength="160">
 <label for="lm">Message</label><textarea id="lm" rows="3" maxlength="1000" placeholder="${off ? 'What are you looking for?' : rent ? 'When would you like to move in?' : 'When would you like to see it?'}"></textarea>
 <button type="submit">Send request</button><span id="ls" role="status" aria-live="polite"></span></form></section>
-<p class="foot">Page made with <a href="https://realtycopilot.app/app/">RealtyCopilot</a> — listing pages for agents, free to start.</p>
+<p class="foot">Page made with <a href="https://realtycopilot.app/">RealtyCopilot</a> — listing pages for agents and owners, free to start.</p>
 </main><div class="cta"><a href="#ask">${ask}</a></div><script>
 document.getElementById('lead').addEventListener('submit',async function(e){e.preventDefault();var s=document.getElementById('ls');s.className='';s.textContent='Sending…';
 try{var r=await fetch('/api/app/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:${JSON.stringify(l.slug)},name:document.getElementById('ln').value,contact:document.getElementById('lc').value,message:document.getElementById('lm').value})});
@@ -834,6 +930,26 @@ if('IntersectionObserver' in window){new IntersectionObserver(function(e){docume
 </script></body></html>`;
 }
 
+// ---------- the agent's own page: who they are and everything they have on the market ----------
+async function agentPage(env, handle) {
+  await ensureSchema(env);
+  const a = await env.DB.prepare('SELECT id, name, brokerage, phone, email, license, logo, photo, website, socials, handle FROM users WHERE handle = ?').bind(handle).first();
+  const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page not found</title><body style="font-family:system-ui;padding:40px;text-align:center"><h1>This page is not available</h1><p><a href="https://realtycopilot.app/">RealtyCopilot</a></p>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  if (!a) return gone();
+  const rows = (await env.DB.prepare(`SELECT l.slug, l.title, l.location, l.price, l.deal,
+      (SELECT p.id || CASE WHEN p.has_edit AND p.use_edit THEN '-e' ELSE '-o' END FROM photos p WHERE p.listing_id = l.id ORDER BY p.pos LIMIT 1) AS cover
+    FROM listings l WHERE l.user_id = ? AND l.status = 'published' AND l.active != 0 ORDER BY l.updated DESC LIMIT 60`).bind(a.id).all()).results;
+  const who = a.name || a.brokerage || 'Agent';
+  const items = rows.map((l) => `<a class="item" href="/l/${esc(l.slug)}/">${l.cover ? `<img src="/m/p/${esc(l.cover)}.jpg" alt="${esc(l.title)}" loading="lazy">` : ''}<div><b>${esc(l.title)}</b><span>${[l.deal === 'rent' ? 'For rent' : 'For sale', l.location, l.price].filter(Boolean).map(esc).join(' · ')}</span></div></a>`).join('');
+  const html = `${pageHead(`${who} — listings`, `Homes for sale and for rent from ${who}.`, a.photo ? '/m/' + a.photo : null, false)}<body><main class="wrap">
+<h1>${esc(who)}</h1>
+<section style="margin-top:14px">${agentBlock(a, false)}</section>
+<section class="card"><h2>${rows.length ? 'On the market now' : 'No listings on the market right now'}</h2>${rows.length ? `<div class="list">${items}</div>` : '<p class="loc">Reach out with the buttons above to ask what is coming up.</p>'}</section>
+<p class="foot">Page made with <a href="https://realtycopilot.app/">RealtyCopilot</a> — listing pages for agents and owners, free to start.</p>
+</main></body></html>`;
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
 // ---------- entry ----------
 export async function handleApp(req, env, ctx, url) {
   const p = url.pathname;
@@ -841,5 +957,7 @@ export async function handleApp(req, env, ctx, url) {
   if (p.startsWith('/m/') && req.method === 'GET') return media(env, p.slice(3));
   const m = p.match(/^\/l\/([a-z0-9-]{3,80})\/?$/);
   if (m && (req.method === 'GET' || req.method === 'HEAD')) return listingPage(req, env, ctx, m[1]);
+  const ag = p.match(/^\/a\/([a-z0-9-]{3,40})\/?$/);
+  if (ag && (req.method === 'GET' || req.method === 'HEAD')) return agentPage(env, ag[1]);
   return null;
 }
