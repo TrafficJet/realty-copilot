@@ -1,168 +1,156 @@
 ---
 import Base from '../layouts/Base.astro';
 
-const tools = [
-  {
-    title: 'Mortgage Calculator',
-    description: 'Calculate your monthly mortgage payment, total interest, and full amortization schedule for any home loan.',
-    href: '/mortgage-calculator/',
-    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M4 19h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z"/>`,
-    badge: 'Most Popular',
-  },
-  {
-    title: 'Affordability Calculator',
-    description: "Find out how much house you can afford based on your income, debts, and down payment using the 28/36 rule.",
-    href: '/affordability-calculator/',
-    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>`,
-    badge: null,
-  },
-  {
-    title: 'Cap Rate Calculator',
-    description: 'Analyze rental property investments with Net Operating Income, cap rate, and cash-on-cash return calculations.',
-    href: '/cap-rate-calculator/',
-    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>`,
-    badge: 'Investors',
-  },
-  {
-    title: 'Rent vs Buy Calculator',
-    description: 'Compare the true long-term costs of renting versus buying to make the right decision for your situation.',
-    href: '/rent-vs-buy-calculator/',
-    icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>`,
-    badge: null,
-  },
+const steps = [
+  { n: '1', t: 'Snap the rooms', d: 'Take or pick up to 20 photos. AI clears clutter and personal items. Every edit is compared with the original and thrown away if the room itself changed.' },
+  { n: '2', t: 'Say a few words', d: 'Talk or type: sale or rent, bedrooms, size, where it is, the price, what is good about it. The title, details and description are filled in from your own words.' },
+  { n: '3', t: 'Share the link', d: 'Publish and send the page to buyers or renters. Their requests land in your cabinet, next to the number of views.' },
 ];
-
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "RealtyCopilot",
-  "url": "https://realtycopilot.app",
-  "description": "Free real estate calculators for US home buyers, sellers, and investors.",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://realtycopilot.app/?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
-};
+const features = [
+  { t: 'Photos tidied, honestly', d: 'Tidied photos carry a “Digitally altered” label, and the original of each one is a tap away for the buyer.' },
+  { t: 'Text from facts only', d: 'The description restates what you said. No invented features, no sales filler, and wording that follows US Fair Housing rules.' },
+  { t: 'A page made for phones', d: 'Big photos, price and details up front, and an “Ask about this home” button that stays in reach.' },
+  { t: 'Requests in one place', d: 'Name, contact and message from every interested buyer or renter, listed in your cabinet.' },
+  { t: 'Active or not, in one tap', d: 'Sold or rented? Switch the listing off. The link still opens, marked “No longer available”, and people can still write to you.' },
+  { t: 'Your name on it', d: 'Add your name, brokerage, phone, license number and logo once. They appear on every page you publish.' },
+];
+const faq = [
+  { q: 'Do I need to install anything or sign up?', a: 'No. Open the app in your phone’s browser and start. Your cabinet is created on the spot, without a password. Add your e-mail later if you want to open it on another device.' },
+  { q: 'Is it really free?', a: 'Your first 3 listings and 30 AI photo tidy-ups are free, with every feature included. A paid plan with unlimited listings, $50 a month, opens soon; nothing is charged today.' },
+  { q: 'What does the AI do to my photos?', a: 'It removes loose clutter and personal items, and, if you ask, cars and bins out front. It is told never to change the property itself. Each edit is checked against the original; if the room changed, the edit is discarded and your original is used. You can switch tidying off for any listing.' },
+  { q: 'Can I type instead of talking?', a: 'Yes. Step 2 is a text box with a microphone in it. Type, talk, or do both; the result is the same.' },
+  { q: 'Does it work for rentals?', a: 'Yes. Say or pick “for rent” and the page shows the monthly rent and a rental request form.' },
+  { q: 'Is this an MLS listing?', a: 'No. RealtyCopilot makes a page with its own link that you send to clients or post where you like. It does not submit anything to an MLS.' },
+  { q: 'Can I delete my listings and my data?', a: 'Yes. Delete any listing, or your whole account with everything in it, from the app. It takes effect straight away.' },
+];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'RealtyCopilot', url: 'https://realtycopilot.app/', applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android',
+    description: 'Listing pages for real estate agents, made on the phone: snap the rooms, say a few words, share the link.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-7 py-4 text-lg font-semibold text-white hover:bg-gray-700 transition-colors';
 ---
-
 <Base
-  title="Free Real Estate Calculators — Mortgage, Affordability, Cap Rate (2026)"
-  description="4 free calculators: mortgage payment, home affordability (28/36 rule), cap rate, and rent vs buy. Get exact numbers in seconds. No signup, updated 2026."
+  title="RealtyCopilot — A Listing Page From Your Phone in Minutes"
+  description="Snap the rooms, say a few words, share the link. RealtyCopilot turns phone photos and your own words into a listing page for a sale or a rental. First 3 listings free."
+  canonical="https://realtycopilot.app/"
 >
-  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} slot="head" />
+  <Fragment set:html={ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('')} />
 
   <!-- Hero -->
-  <section class="bg-gradient-to-br from-green-50 to-emerald-100 py-16 sm:py-24">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight">
-        Free Real Estate Calculators
-      </h1>
-      <p class="mt-6 text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto">
-        Make smarter property decisions with accurate mortgage, affordability, and investment calculators.
-      </p>
-      <a href="/ai/" class="mt-6 inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-full px-6 py-3 shadow-lg transition">✨ NEW — AI Listing Studio: free virtual staging, listing copy & property pages →</a>
-      <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <a
-          href="/mortgage-calculator/"
-          class="inline-flex items-center px-6 py-3 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700 transition-colors shadow-md"
-        >
-          Try Mortgage Calculator
-        </a>
-        <a
-          href="/affordability-calculator/"
-          class="inline-flex items-center px-6 py-3 rounded-lg bg-white text-green-700 font-semibold border border-green-300 hover:bg-green-50 transition-colors"
-        >
-          Check Affordability
-        </a>
+  <section class="bg-[#f2f2f7]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 lg:pt-20 lg:pb-24 grid lg:grid-cols-2 gap-12 items-center">
+      <div class="text-center lg:text-left">
+        <p class="text-sm font-semibold uppercase tracking-wide text-green-800">For real estate agents</p>
+        <h1 class="mt-3 text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-gray-900">Snap. Speak. Share.</h1>
+        <p class="mt-5 text-xl text-gray-700 max-w-xl mx-auto lg:mx-0">A listing page from your phone in minutes. Take photos of the rooms, describe the place in your own words, and send clients the link.</p>
+        <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+          <a href="/app/" class={cta}>Create a listing — free</a>
+          <a href="#how" class="inline-flex items-center justify-center rounded-2xl bg-white px-7 py-4 text-lg font-semibold text-gray-900 hover:bg-gray-100 transition-colors">See how it works</a>
+        </div>
+        <p class="mt-4 text-sm text-gray-600">No sign-up, no card. Your first 3 listings are free.</p>
+      </div>
+      <div class="flex justify-center">
+        <div class="rc-phone">
+          <img src="/images/landing-listing-page.jpg" width="780" height="1688" alt="A listing page made with RealtyCopilot: house photo, price, details and an Ask about this home button" fetchpriority="high" />
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Tool Cards -->
-  <section class="py-16 sm:py-20">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold text-gray-900">All Calculators</h2>
-        <p class="mt-3 text-gray-500">Free tools built for US real estate — no sign-up required.</p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 lg:gap-8">
-        {tools.map((tool) => (
-          <a
-            href={tool.href}
-            class="relative group bg-white rounded-2xl border border-gray-200 p-6 hover:border-green-400 hover:shadow-lg transition-all duration-200"
-          >
-            {tool.badge && (
-              <span class="absolute top-4 right-4 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">
-                {tool.badge}
-              </span>
-            )}
-            <div class="flex items-start gap-4">
-              <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-green-50 group-hover:bg-green-100 flex items-center justify-center transition-colors">
-                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <Fragment set:html={tool.icon} />
-                </svg>
-              </div>
-              <div>
-                <h3 class="text-lg font-semibold text-gray-900 group-hover:text-green-700 transition-colors">
-                  {tool.title}
-                </h3>
-                <p class="mt-1.5 text-sm text-gray-500 leading-relaxed">
-                  {tool.description}
-                </p>
-              </div>
-            </div>
-            <div class="mt-4 flex items-center text-sm font-medium text-green-600 group-hover:text-green-700">
-              Open calculator
-              <svg class="ml-1.5 w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-              </svg>
-            </div>
-          </a>
+  <!-- How it works -->
+  <section id="how" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 scroll-mt-20">
+    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Three steps, on the phone you already have</h2>
+    <p class="mt-3 text-lg text-gray-600 text-center max-w-2xl mx-auto">No laptop, no template to fill in. Most of the work happens while you are still at the property.</p>
+    <ol class="mt-10 grid md:grid-cols-3 gap-6 list-none p-0">
+      {steps.map((s) => (
+        <li class="rounded-3xl bg-[#f2f2f7] p-7">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gray-900 text-white font-bold">{s.n}</span>
+          <h3 class="mt-4 text-xl font-bold text-gray-900">{s.t}</h3>
+          <p class="mt-2 text-gray-700">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="mt-12 grid sm:grid-cols-2 gap-10 max-w-3xl mx-auto">
+      <figure class="text-center">
+        <div class="rc-phone sm"><img src="/images/landing-app-editor.jpg" width="780" height="1688" loading="lazy" alt="Step 2 in the app: a text box with a microphone, and a Fill in the listing button" /></div>
+        <figcaption class="mt-3 text-sm text-gray-600">Type or talk. The listing fills itself in.</figcaption>
+      </figure>
+      <figure class="text-center">
+        <div class="rc-phone sm"><img src="/images/landing-app-list.jpg" width="780" height="1688" loading="lazy" alt="Your listings in the app: a live listing with views, requests, an Active switch and a Share button" /></div>
+        <figcaption class="mt-3 text-sm text-gray-600">Your listings, views and requests in one place.</figcaption>
+      </figure>
+    </div>
+    <p class="mt-4 text-xs text-gray-500 text-center">Screens show an example listing with demo photos.</p>
+  </section>
+
+  <!-- What you get -->
+  <section id="features" class="bg-[#f2f2f7] scroll-mt-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">What you get</h2>
+      <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {features.map((f) => (
+          <div class="rounded-3xl bg-white p-6">
+            <h3 class="text-lg font-bold text-gray-900">{f.t}</h3>
+            <p class="mt-2 text-gray-700">{f.d}</p>
+          </div>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Trust section -->
-  <section class="bg-gray-50 py-14">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
-        <div>
-          <p class="text-3xl font-extrabold text-green-600">100% Free</p>
-          <p class="mt-2 text-sm text-gray-500">No sign-up, no credit card, no hidden fees</p>
-        </div>
-        <div>
-          <p class="text-3xl font-extrabold text-green-600">Accurate</p>
-          <p class="mt-2 text-sm text-gray-500">Standard US mortgage formulas and guidelines</p>
-        </div>
-        <div>
-          <p class="text-3xl font-extrabold text-green-600">Instant</p>
-          <p class="mt-2 text-sm text-gray-500">Results update in real-time as you type</p>
-        </div>
+  <!-- Pricing -->
+  <section id="pricing" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 scroll-mt-20">
+    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Simple pricing</h2>
+    <div class="mt-10 grid md:grid-cols-2 gap-6">
+      <div class="rounded-3xl border-2 border-gray-900 p-7 text-center">
+        <h3 class="text-xl font-bold text-gray-900">Free</h3>
+        <p class="mt-2 text-5xl font-extrabold text-gray-900">$0</p>
+        <ul class="mt-5 space-y-2 text-gray-700 list-none p-0">
+          <li>3 listings</li><li>30 AI photo tidy-ups</li><li>Every feature included</li>
+        </ul>
+        <a href="/app/" class={cta + ' mt-7 w-full'}>Start free</a>
+      </div>
+      <div class="rounded-3xl bg-[#f2f2f7] p-7 text-center">
+        <h3 class="text-xl font-bold text-gray-900">Unlimited <span class="ml-1 align-middle rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700">opens soon</span></h3>
+        <p class="mt-2 text-5xl font-extrabold text-gray-900">$50<span class="text-lg font-semibold text-gray-600"> / month</span></p>
+        <ul class="mt-5 space-y-2 text-gray-700 list-none p-0">
+          <li>Unlimited listings</li><li>Everything in Free</li><li>Nothing is charged today</li>
+        </ul>
+        <p class="mt-7 text-sm text-gray-600">Used your 3 free listings? Leave your e-mail in the app and we will tell you the day the paid plan opens.</p>
       </div>
     </div>
   </section>
 
-  <!-- FAQ / About -->
-  <section class="py-16">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="text-2xl font-bold text-gray-900 mb-6">Why Use RealtyCopilot?</h2>
-      <div class="prose prose-gray max-w-none text-gray-600 space-y-4">
-        <p>
-          Buying a home is the largest financial decision most Americans make. RealtyCopilot gives you the
-          same professional-grade calculations used by loan officers and real estate agents — completely free.
-        </p>
-        <p>
-          Whether you're a first-time buyer trying to figure out your budget, a homeowner comparing
-          refinance options, or an investor evaluating a rental property, our calculators give you
-          the numbers you need instantly.
-        </p>
-        <p>
-          All calculations use standard US mortgage formulas. Results are estimates for educational
-          purposes — always confirm final figures with your lender or financial advisor.
-        </p>
+  <!-- FAQ -->
+  <section id="faq" class="bg-[#f2f2f7] scroll-mt-20">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Questions agents ask</h2>
+      <div class="mt-8 space-y-3">
+        {faq.map((f) => (
+          <details class="rc-faq rounded-2xl bg-white px-5">
+            <summary class="flex cursor-pointer items-center justify-between gap-4 py-4 text-lg font-semibold text-gray-900">{f.q}<span class="rc-plus text-2xl font-normal text-gray-500" aria-hidden="true">+</span></summary>
+            <p class="pb-5 text-gray-700">{f.a}</p>
+          </details>
+        ))}
       </div>
     </div>
   </section>
+
+  <!-- Final call -->
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 text-center">
+    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">Your next listing can be online before you leave the driveway.</h2>
+    <a href="/app/" class={cta + ' mt-8'}>Create a listing — free</a>
+    <p class="mt-4 text-sm text-gray-600">Works in any phone browser. The Android app is on its way to Google Play.</p>
+  </section>
 </Base>
+
+<style>
+  .rc-phone { width: 290px; max-width: 78vw; border-radius: 44px; padding: 10px; background: #111114; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .35); }
+  .rc-phone.sm { width: 250px; margin: 0 auto; border-radius: 40px; }
+  .rc-phone img { display: block; width: 100%; height: auto; border-radius: 34px; }
+  .rc-phone.sm img { border-radius: 30px; }
+  .rc-faq summary { list-style: none; } .rc-faq summary::-webkit-details-marker { display: none; }
+  .rc-faq[open] .rc-plus { transform: rotate(45deg); } .rc-plus { transition: transform .2s; }
+  @media (prefers-reduced-motion: reduce) { .rc-plus { transition: none; } }
+</style>

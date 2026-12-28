@@ -45,7 +45,7 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
     <link rel="dns-prefetch" href="https://www.google-analytics.com" />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <script type="application/ld+json" is:inline>
-  {"@context": "https://schema.org", "@type": "WebApplication", "name": "RealtyCopilot — Real Estate AI Calculators", "url": "https://realtycopilot.app/", "description": "AI-powered real estate calculators for agents and buyers. Mortgage, affordability, cap rate, and rental yield calculators.", "applicationCategory": "UtilityApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+  {"@context": "https://schema.org", "@type": "Organization", "name": "RealtyCopilot", "url": "https://realtycopilot.app/", "logo": "https://realtycopilot.app/icons/icon-512.png", "description": "Listing pages for real estate agents, made on the phone: snap the rooms, say a few words, share the link."}
   </script>
 </head>
   <body class="bg-white text-gray-900 min-h-screen flex flex-col">
@@ -54,42 +54,25 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
           <!-- Logo -->
-          <a href="/" class="flex items-center gap-2 text-green-600 font-bold text-xl hover:text-green-700 transition-colors">
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 96 96" aria-hidden="true">
+          <a href="/" class="rc-logo flex items-center gap-2 text-gray-900 font-bold text-xl">
+            <svg class="w-7 h-7 text-green-600" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 96 96" aria-hidden="true">
               <path d="M16 44 48 16l32 28"/><path d="M28 56v24"/><path d="M68 56v24"/><path d="M40 80h16"/>
             </svg>
             RealtyCopilot
           </a>
 
           <!-- Desktop Nav -->
-          <nav class="hidden lg:flex items-center gap-6" aria-label="Main navigation">
-            <a href="/mortgage-calculator/" class="text-sm font-medium text-gray-600 hover:text-green-600 transition-colors">
-              Mortgage Calc
-            </a>
-            <a href="/affordability-calculator/" class="text-sm font-medium text-gray-600 hover:text-green-600 transition-colors">
-              Affordability
-            </a>
-            <a href="/cap-rate-calculator/" class="text-sm font-medium text-gray-600 hover:text-green-600 transition-colors">
-              Cap Rate
-            </a>
-            <a href="/rent-vs-buy-calculator/" class="text-sm font-medium text-gray-600 hover:text-green-600 transition-colors">
-              Rent vs Buy
-            </a>
-            <a href="/ai/" class="text-sm font-bold text-indigo-600 hover:text-indigo-700 transition-colors">
-              ✨ AI Studio
-            </a>
-            <a href="/studio/" class="text-sm font-bold text-indigo-600 hover:text-indigo-700 transition-colors">
-              📷 Photo Studio
-            </a>
-            <a href="/blog/" class="text-sm font-medium text-gray-600 hover:text-green-600 transition-colors">
-              Blog
-            </a>
+          <nav class="hidden lg:flex items-center gap-7" aria-label="Main navigation">
+            <a href="/#how" class="text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors">How it works</a>
+            <a href="/#pricing" class="text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors">Pricing</a>
+            <a href="/blog/" class="text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors">Blog</a>
+            <a href="/app/" class="rounded-xl bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 transition-colors">Open the app</a>
           </nav>
 
           <!-- Mobile menu button -->
           <button
             id="mobile-menu-btn"
-            class="lg:hidden p-2 rounded-md text-gray-600 hover:text-green-600 hover:bg-gray-100 transition-colors"
+            class="lg:hidden p-2 rounded-md text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors"
             aria-label="Toggle menu"
             aria-expanded="false"
           >
@@ -102,27 +85,10 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
         <!-- Mobile Nav -->
         <nav id="mobile-menu" class="lg:hidden hidden pb-4" aria-label="Mobile navigation">
           <div class="flex flex-col gap-1 pt-2 border-t border-gray-100">
-            <a href="/ai/" class="px-3 py-2 rounded-md text-sm font-bold text-indigo-600 hover:bg-indigo-50 transition-colors">
-              ✨ AI Studio — staging, copy, pages
-            </a>
-            <a href="/studio/" class="px-3 py-2 rounded-md text-sm font-bold text-indigo-600 hover:bg-indigo-50 transition-colors">
-              📷 Photo Studio — tidy listing photos
-            </a>
-            <a href="/mortgage-calculator/" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors">
-              Mortgage Calculator
-            </a>
-            <a href="/affordability-calculator/" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors">
-              Affordability Calculator
-            </a>
-            <a href="/cap-rate-calculator/" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors">
-              Cap Rate Calculator
-            </a>
-            <a href="/rent-vs-buy-calculator/" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors">
-              Rent vs Buy Calculator
-            </a>
-            <a href="/blog/" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors">
-              Blog
-            </a>
+            <a href="/#how" class="px-3 py-3 rounded-md text-base font-medium text-gray-800 hover:bg-gray-100 transition-colors">How it works</a>
+            <a href="/#pricing" class="px-3 py-3 rounded-md text-base font-medium text-gray-800 hover:bg-gray-100 transition-colors">Pricing</a>
+            <a href="/blog/" class="px-3 py-3 rounded-md text-base font-medium text-gray-800 hover:bg-gray-100 transition-colors">Blog</a>
+            <a href="/app/" class="mt-1 px-3 py-3 rounded-xl bg-gray-900 text-center text-base font-semibold text-white">Open the app</a>
           </div>
         </nav>
       </div>
@@ -145,18 +111,17 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
           </div>
           <p class="text-sm">&copy; {new Date().getFullYear()} RealtyCopilot.app. All rights reserved.</p>
           <nav class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm" aria-label="Footer navigation">
+            <a href="/app/" class="inline-block py-2 hover:text-white transition-colors">Open the app</a>
+            <a href="/blog/" class="inline-block py-2 hover:text-white transition-colors">Blog</a>
+            <a href="/about/" class="inline-block py-2 hover:text-white transition-colors">About</a>
             <a href="/privacy/" class="inline-block py-2 hover:text-white transition-colors">Privacy</a>
-            <span aria-hidden="true">|</span>
             <a href="/terms/" class="inline-block py-2 hover:text-white transition-colors">Terms</a>
-            <span aria-hidden="true">|</span>
-            <a href="https://commission-calc.com/" class="inline-block py-2 hover:text-white transition-colors">Commission Calc</a>
-            <a href="https://shopify-fee-calc.com/" class="inline-block py-2 hover:text-white transition-colors">Shopify Fee Calc</a>
-            <a href="https://app-compare.com/" class="inline-block py-2 hover:text-white transition-colors">App Compare</a>
+            <a href="/delete-account/" class="inline-block py-2 hover:text-white transition-colors">Delete account</a>
           </nav>
         </div>
         <p class="text-xs text-center text-gray-400 mt-6">
-          RealtyCopilot calculators are for educational purposes only and do not constitute financial advice.
-          Always consult a licensed professional before making real estate decisions.
+          RealtyCopilot makes listing pages. It is not an MLS and does not give legal or financial advice.
+          Real estate calculators from the same team: <a href="https://commission-calc.com/" class="underline hover:text-white">commission-calc.com</a>.
         </p>
       </div>
     </footer>}

@@ -1,2 +1,11 @@
 https://www.realtycopilot.app/* https://realtycopilot.app/:splat 301
 /sitemap.xml /sitemap-index.xml 301
+# Calculators moved to commission-calc.com (same team); this site is about the app only.
+/mortgage-calculator https://commission-calc.com/mortgage-calculator/ 301
+/mortgage-calculator/ https://commission-calc.com/mortgage-calculator/ 301
+/affordability-calculator https://commission-calc.com/home-affordability-calculator/ 301
+/affordability-calculator/ https://commission-calc.com/home-affordability-calculator/ 301
+/rent-vs-buy-calculator https://commission-calc.com/rent-vs-buy-calculator/ 301
+/rent-vs-buy-calculator/ https://commission-calc.com/rent-vs-buy-calculator/ 301
+/cap-rate-calculator https://commission-calc.com/rental-property-calculator/ 301
+/cap-rate-calculator/ https://commission-calc.com/rental-property-calculator/ 301

@@ -12,14 +12,14 @@ const hasH1 = /^#\s+\S/m.test(post.body || '');
 ---
 <Base title={post.data.seoTitle || post.data.title} description={post.data.description} canonical={`https://realtycopilot.app/blog/${post.slug}/`}>
   <article class="max-w-3xl mx-auto px-4 sm:px-6 py-8 prose prose-green prose-lg rc-article">
-    <p class="text-sm text-gray-400 not-prose mb-4">{post.data.pubDate.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · By {post.data.author}</p>
+    <p class="text-sm text-gray-600 not-prose mb-4">{post.data.pubDate.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} · By {post.data.author}</p>
     {!hasH1 && <h1>{post.data.title}</h1>}
     <Content />
-    <div class="not-prose mt-10 mb-4 bg-indigo-50 border border-indigo-200 rounded-xl p-5">
-      <p class="font-bold text-gray-900">Put this into practice — free</p>
-      <p class="text-sm text-gray-600 mt-1">The <a href="/ai/" class="text-indigo-600 font-semibold hover:underline">AI Listing Studio</a> turns one property form into an MLS description, social posts, a buyer email and a flyer — plus virtual staging for your photos and a live property page with a 24/7 AI assistant that collects leads.</p>
-      <a href="/ai/" class="inline-block mt-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg px-4 py-2 transition">Open the AI Studio →</a>
-    </div>
+    <aside class="not-prose mt-10 mb-4 rounded-3xl bg-[#f2f2f7] p-6 text-center" aria-label="RealtyCopilot">
+      <p class="text-xl font-bold text-gray-900">Have a listing to put online?</p>
+      <p class="mt-2 text-gray-700">Snap the rooms, say a few words, share the link. RealtyCopilot makes the listing page on your phone in minutes. Your first 3 listings are free.</p>
+      <a href="/app/" class="mt-4 inline-block rounded-2xl bg-gray-900 px-6 py-3 font-semibold text-white hover:bg-gray-700 transition-colors">Create a listing — free</a>
+    </aside>
   </article>
 </Base>
 
