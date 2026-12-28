@@ -12,7 +12,9 @@ const features = [
   { t: 'A page made for phones', d: 'Big photos, price and details up front, and an “Ask about this home” button that stays in reach.' },
   { t: 'Requests in one place', d: 'Name, contact and message from every interested buyer or renter, listed in your cabinet.' },
   { t: 'Active or not, in one tap', d: 'Sold or rented? Switch the listing off. The link still opens, marked “No longer available”, and people can still write to you.' },
-  { t: 'Your name on it', d: 'Add your name, brokerage, phone, license number and logo once. They appear on every page you publish.' },
+  { t: 'Your name and ways to reach you', d: 'Add your name, photo, brokerage, phone and logo once, plus WhatsApp, Telegram, Instagram, Facebook or TikTok. A buyer taps a button and lands in a chat with you.' },
+  { t: 'Six looks for your page', d: 'Three layouts, each light or dark. Pick one for a listing and the page your client opens changes at once.' },
+  { t: 'One link for everything you list', d: 'Your own page shows you, your contacts and every active listing. Put it in your profile bio or on a yard sign.' },
 ];
 const faq = [
   { q: 'Do I need to install anything or sign up?', a: 'No. Open the app in your phone’s browser and start. Your cabinet is created on the spot, without a password. Add your e-mail later if you want to open it on another device.' },
@@ -52,7 +54,7 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
       </div>
       <div class="flex justify-center">
         <div class="rc-phone">
-          <img src="/images/landing-listing-page.jpg" width="780" height="1688" alt="A listing page made with RealtyCopilot: house photo, price, details and an Ask about this home button" fetchpriority="high" />
+          <img src="/images/landing-listing-page.jpg" width="780" height="1688" alt="A listing page made with RealtyCopilot: a white two-story house, the price, the details, room photos and an Ask about this home button" fetchpriority="high" />
         </div>
       </div>
     </div>
@@ -73,7 +75,7 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
     </ol>
     <div class="mt-12 grid sm:grid-cols-2 gap-10 max-w-3xl mx-auto">
       <figure class="text-center">
-        <div class="rc-phone sm"><img src="/images/landing-app-editor.jpg" width="780" height="1688" loading="lazy" alt="Step 2 in the app: a text box with a microphone, and a Fill in the listing button" /></div>
+        <div class="rc-phone sm"><img src="/images/landing-app-editor.jpg" width="780" height="1688" loading="lazy" alt="Step 2 in the app: a text box with a microphone and a Fill in the listing button; below it, the choice of page look" /></div>
         <figcaption class="mt-3 text-sm text-gray-600">Type or talk. The listing fills itself in.</figcaption>
       </figure>
       <figure class="text-center">
@@ -81,14 +83,31 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
         <figcaption class="mt-3 text-sm text-gray-600">Your listings, views and requests in one place.</figcaption>
       </figure>
     </div>
-    <p class="mt-4 text-xs text-gray-500 text-center">Screens show an example listing with demo photos.</p>
+    <p class="mt-4 text-xs text-gray-500 text-center">Screens show an example listing. The home is not real: its photos were made for this demo.</p>
+  </section>
+
+  <!-- Looks -->
+  <section id="looks" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20 scroll-mt-20">
+    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">One listing, six looks</h2>
+    <p class="mt-3 text-lg text-gray-600 text-center max-w-2xl mx-auto">Three layouts, each light or dark. Choose one in the app and the page your client opens changes at once.</p>
+    <div class="mt-10 grid sm:grid-cols-2 gap-10 max-w-3xl mx-auto">
+      <figure class="text-center">
+        <div class="rc-phone sm"><img src="/images/landing-look-magazine-dark.jpg" width="780" height="1688" loading="lazy" alt="The same listing in the dark Magazine look: the house photo fills the top of the screen, the title and price follow on a dark background" /></div>
+        <figcaption class="mt-3 text-sm text-gray-600">Magazine, dark: the first photo fills the top.</figcaption>
+      </figure>
+      <figure class="text-center">
+        <div class="rc-phone sm"><img src="/images/landing-look-gallery.jpg" width="780" height="1688" loading="lazy" alt="The same listing in the light Gallery look: photos in a row to swipe through, then beds, baths and square feet as three tiles" /></div>
+        <figcaption class="mt-3 text-sm text-gray-600">Gallery, light: photos to swipe, key numbers as tiles.</figcaption>
+      </figure>
+    </div>
+    <p class="mt-4 text-xs text-gray-500 text-center">The page at the top of this site is the third layout, Classic.</p>
   </section>
 
   <!-- What you get -->
   <section id="features" class="bg-[#f2f2f7] scroll-mt-20">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
       <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">What you get</h2>
-      <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {features.map((f) => (
           <div class="rounded-3xl bg-white p-6">
             <h3 class="text-lg font-bold text-gray-900">{f.t}</h3>
