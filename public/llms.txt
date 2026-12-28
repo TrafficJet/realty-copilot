@@ -1,10 +1,15 @@
-# RealtycopilotApp
+# RealtyCopilot
 
-AI-powered tools and resources for real estate professionals — listing generators, market analysis, and agent productivity tools.
+RealtyCopilot makes listing pages for real estate agents on the phone. Three steps: snap the rooms, say a few words, share the link. Photos are tidied by AI (clutter and personal items removed, the property itself unchanged, tidied photos labelled). The listing text is written only from the agent's own words. First 3 listings are free; an unlimited plan at $50 a month opens soon.
 
-## About
+## Product
 https://realtycopilot.app/
+https://realtycopilot.app/app/
 
 ## Blog
 https://realtycopilot.app/blog/
-https://realtycopilot.app/sitemap.xml
+
+## Policies
+https://realtycopilot.app/privacy/
+https://realtycopilot.app/terms/
+https://realtycopilot.app/delete-account/
