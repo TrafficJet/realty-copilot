@@ -7,7 +7,7 @@
 // No photo is stored here: it goes to the image model and the result goes back to the browser.
 
 import { DurableObject } from 'cloudflare:workers';
-import { handleApp, currentUser, chargeEdit, refundEdit, FREE_EDITS } from './app.js';
+import { handleApp, currentUser, chargeEdit, refundEdit, editsUsedUp } from './app.js';
 import { buildPrompt, targetSize } from './tidy.js';
 
 const MAX_BYTES = 6 * 1024 * 1024;
@@ -70,7 +70,7 @@ async function handleEdit(req, env) {
   let user = null;
   try { user = await currentUser(req, env); } catch (e) { console.log('studio edit: account lookup failed', String(e).slice(0, 200)); }
   if (user && !(await chargeEdit(env, user)))
-    return json({ error: `Your ${FREE_EDITS} free AI tidy-ups are used. You can still add photos as they are.`, code: 'quota' }, 402, h);
+    return json({ error: editsUsedUp(user, 'You can still add photos as they are.'), code: 'quota' }, 402, h);
   const ip = req.headers.get('CF-Connecting-IP') || '0';
   const limIp = parseInt((user ? env.DAY_LIMIT_IP_ACCOUNT : env.DAY_LIMIT_IP) || '12', 10), limAll = parseInt(env.DAY_LIMIT_ALL || '200', 10);
   const t = await env.COUNTER.get(env.COUNTER.idFromName('day:' + today())).take(ip, limIp, limAll);

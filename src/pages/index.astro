@@ -18,7 +18,7 @@ const features = [
 ];
 const faq = [
   { q: 'Do I need to install anything or sign up?', a: 'No. Open the app in your phone’s browser and start. Your cabinet is created on the spot, without a password. Add your e-mail later if you want to open it on another device.' },
-  { q: 'Is it really free?', a: 'Your first 3 listings and 30 AI photo tidy-ups are free, with every feature included. A paid plan with unlimited listings, $50 a month, opens soon; nothing is charged today.' },
+  { q: 'Is it really free?', a: 'Your first 3 listings and 30 AI photo tidy-ups are free, with every feature included. Two paid options open soon: $15 for one more listing, or $50 a month for unlimited listings. Nothing is charged today.' },
   { q: 'What does the AI do to my photos?', a: 'It removes loose clutter and personal items, and, if you ask, cars and bins out front. It is told never to change the property itself. Each edit is checked against the original; if the room changed, the edit is discarded and your original is used. You can switch tidying off for any listing.' },
   { q: 'Can I type instead of talking?', a: 'Yes. Step 2 is a text box with a microphone in it. Type, talk, or do both; the result is the same.' },
   { q: 'Does it work for rentals?', a: 'Yes. Say or pick “for rent” and the page shows the monthly rent and a rental request form.' },
@@ -119,9 +119,9 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
   </section>
 
   <!-- Pricing -->
-  <section id="pricing" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 scroll-mt-20">
+  <section id="pricing" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 scroll-mt-20">
     <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Simple pricing</h2>
-    <div class="mt-10 grid md:grid-cols-2 gap-6">
+    <div class="mt-10 grid md:grid-cols-3 gap-6">
       <div class="rounded-3xl border-2 border-gray-900 p-7 text-center">
         <h3 class="text-xl font-bold text-gray-900">Free</h3>
         <p class="mt-2 text-5xl font-extrabold text-gray-900">$0</p>
@@ -131,21 +131,28 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
         <a href="/app/" class={cta + ' mt-7 w-full'}>Start free</a>
       </div>
       <div class="rounded-3xl bg-[#f2f2f7] p-7 text-center">
+        <h3 class="text-xl font-bold text-gray-900">One listing <span class="ml-1 align-middle rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700">opens soon</span></h3>
+        <p class="mt-2 text-5xl font-extrabold text-gray-900">$15<span class="text-lg font-semibold text-gray-600"> / listing</span></p>
+        <ul class="mt-5 space-y-2 text-gray-700 list-none p-0">
+          <li>Pay only when you list</li><li>No subscription</li><li>Everything in Free</li>
+        </ul>
+      </div>
+      <div class="rounded-3xl bg-[#f2f2f7] p-7 text-center">
         <h3 class="text-xl font-bold text-gray-900">Unlimited <span class="ml-1 align-middle rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700">opens soon</span></h3>
         <p class="mt-2 text-5xl font-extrabold text-gray-900">$50<span class="text-lg font-semibold text-gray-600"> / month</span></p>
         <ul class="mt-5 space-y-2 text-gray-700 list-none p-0">
-          <li>Unlimited listings</li><li>Everything in Free</li><li>Nothing is charged today</li>
+          <li>Unlimited listings</li><li>Pays off from 4 listings a month</li><li>Everything in Free</li>
         </ul>
-        <form class="rc-lead mt-7 text-left" data-kind="paid">
-          <label for="paid-email" class="block text-sm font-medium text-gray-800">Tell me the day it opens</label>
-          <div class="mt-2 flex flex-col sm:flex-row gap-2">
-            <input id="paid-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="rc-in flex-1" />
-            <button type="submit" class="rc-go">Notify me</button>
-          </div>
-          <p class="rc-st mt-2 text-sm text-gray-700" role="status" aria-live="polite"></p>
-        </form>
       </div>
     </div>
+    <form class="rc-lead mt-8 max-w-xl mx-auto" data-kind="paid">
+      <label for="paid-email" class="block text-sm font-medium text-gray-800">Nothing is charged today. Tell me the day the paid options open</label>
+      <div class="mt-2 flex flex-col sm:flex-row gap-2">
+        <input id="paid-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="rc-in flex-1" />
+        <button type="submit" class="rc-go">Notify me</button>
+      </div>
+      <p class="rc-st mt-2 text-sm text-gray-700" role="status" aria-live="polite"></p>
+    </form>
   </section>
 
   <!-- Early testers -->
@@ -210,7 +217,7 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
       const r = await fetch('/api/app/interest', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ kind: (f as HTMLElement).dataset.kind, email: d.get('email'), role: d.get('role') || '', message: d.get('message') || '' }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { (f as HTMLFormElement).reset(); st.textContent = (f as HTMLElement).dataset.kind === 'paid' ? 'Saved. We will write to you the day the paid plan opens.' : 'Thank you. We will write to you with your tester access.'; }
+      if (r.ok) { (f as HTMLFormElement).reset(); st.textContent = (f as HTMLElement).dataset.kind === 'paid' ? 'Saved. We will write to you the day the paid options open.' : 'Thank you. We will write to you with your tester access.'; }
       else st.textContent = j.error || 'Could not send. Try again.';
     } catch { st.textContent = 'Connection lost. Try again.'; }
     btn.disabled = false;
