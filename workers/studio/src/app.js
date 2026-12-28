@@ -7,6 +7,10 @@
 //
 // Accounts: a visitor gets an account on first use, tied to the browser by a session cookie.
 // Sign-in on another device: a one-time link sent to e-mail (binding EMAIL, Cloudflare Email Sending).
+// The phone app (header X-RC-Client: app/...) keeps the same session token itself and sends it as
+// "Authorization: Bearer <token>"; it signs in with a 6-digit code from the e-mail instead of a link.
+
+import { editStored, checkEdit } from './tidy.js';
 
 export const FREE_LISTINGS = 3;     // listings ever created on the free plan (deleting one does not give it back)
 export const FREE_EDITS = 30;       // AI tidy-ups on the free plan
@@ -15,6 +19,7 @@ const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 const MAX_LOGO_BYTES = 500 * 1024;
 const LOGIN_MINUTES = 20;           // how long a sign-in link works
 const LOGIN_FROM = 'RealtyCopilot <login@realtycopilot.app>';
+const MAX_TIDY_TRIES = 3;           // AI tidy-ups of one photo: the first uses the allowance, the next two are free
 const PLAN_PRICE = 50;              // shown on the "paid plan is coming" screen; no payment is taken yet
 const ORIGINS = ['https://realtycopilot.app', 'http://localhost:4321', 'http://127.0.0.1:4321'];
 
@@ -37,11 +42,15 @@ const SCHEMA = [
   // sign-in by a link sent to e-mail: `logins` holds confirmed addresses, `login_tokens` the one-time links (only their hash)
   `CREATE TABLE IF NOT EXISTS logins (email TEXT PRIMARY KEY, user_id TEXT, created TEXT)`,
   `CREATE TABLE IF NOT EXISTS login_tokens (hash TEXT PRIMARY KEY, email TEXT, user_id TEXT, created TEXT, used INTEGER DEFAULT 0)`,
+  // a short-lived key that lets the owner open a draft page from the phone app (which has no cookie in the browser)
+  `CREATE TABLE IF NOT EXISTS previews (hash TEXT PRIMARY KEY, listing_id TEXT, created TEXT)`,
 ];
 // Columns added after the first release. They are added to an existing database the first time a Worker starts.
 const COLUMNS = {
   listings: { active: 'INTEGER DEFAULT 1', notes: 'TEXT', look: 'TEXT' },   // active = 0: the page says the listing is no longer available
   leads: { listing_title: 'TEXT' },                                         // kept so a request stays readable after its listing is deleted
+  photos: { tidy_tries: 'INTEGER DEFAULT 0' },                              // how many AI tidy-ups this photo has had
+  login_tokens: { kind: 'TEXT' },                                           // 'code' for a 6-digit code typed into the phone app
 };
 let schemaReady = null;
 function ensureSchema(env) {
@@ -76,14 +85,20 @@ function readCookie(req, name) {
   return m ? m[1] : null;
 }
 const slugify = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'home';
-// Requests that change something must come from our own pages.
-const fromOurSite = (req) => ORIGINS.includes(req.headers.get('Origin') || '');
+// The phone app: it sends no Origin, names itself in a header a web form cannot set, and never uses cookies.
+const isApp = (req) => !req.headers.get('Origin') && /^app\//.test(req.headers.get('X-RC-Client') || '');
+// Requests that change something must come from our own pages or from the app.
+const fromOurSite = (req) => ORIGINS.includes(req.headers.get('Origin') || '') || isApp(req);
 const isJpeg = async (f) => { const b = new Uint8Array(await f.slice(0, 3).arrayBuffer()); return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff; };
 const isPng = async (f) => { const b = new Uint8Array(await f.slice(0, 4).arrayBuffer()); return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47; };
 
 // ---------- accounts ----------
+function sessionToken(req) {
+  const m = (req.headers.get('Authorization') || '').match(/^Bearer ([a-z0-9]{20,80})$/);
+  return m ? m[1] : isApp(req) ? null : readCookie(req, 'rc_sid');
+}
 export async function currentUser(req, env) {
-  const token = readCookie(req, 'rc_sid');
+  const token = sessionToken(req);
   if (!token || !env.DB) return null;
   await ensureSchema(env);
   return env.DB.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ?').bind(await sha256hex(token)).first();
@@ -93,58 +108,89 @@ const cookieFor = (req, token, age = 31536000) =>
 async function newSession(req, env, userId) {
   const token = rid(40);
   await env.DB.prepare('INSERT INTO sessions (hash, user_id, created) VALUES (?, ?, ?)').bind(await sha256hex(token), userId, now()).run();
-  return cookieFor(req, token);
+  return token;
 }
+// The answer that starts a session: a cookie for the browser, the token itself for the phone app.
+const withSession = (req, body, token) => isApp(req) ? json({ ...body, token }) : json(body, 200, { 'Set-Cookie': cookieFor(req, token) });
 async function newAccount(req, env) {
   const id = 'u_' + rid(14);
   await env.DB.prepare('INSERT INTO users (id, created) VALUES (?, ?)').bind(id, now()).run();
-  const cookie = await newSession(req, env, id);
-  return { user: await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first(), cookie };
+  const token = await newSession(req, env, id);
+  return { user: await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first(), token };
 }
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-// Step 1 of sign-in: send a one-time link. The answer is the same whether or not the address is known.
+// Step 1 of sign-in: send a one-time link (browser) or a 6-digit code (phone app). The answer is the same whether or not the address is known.
 async function loginRequest(req, env, user) {
   const b = await req.json().catch(() => ({}));
   const email = clean(b.email, 160).toLowerCase();
   if (!EMAIL_RE.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
-  const ip = req.headers.get('CF-Connecting-IP') || '0', day = env.COUNTER.get(env.COUNTER.idFromName('day:' + now().slice(0, 10)));
+  const ip = req.headers.get('CF-Connecting-IP') || '0', day = dayCounter(env);
   if (!(await day.bump('login:ip:' + ip, 8)) || !(await day.bump('login:to:' + email, 5)))
-    return json({ error: 'Too many sign-in links today. Try again tomorrow.' }, 429);
-  const token = rid(40), link = `${new URL(req.url).origin}/app/?login=${token}`;
-  await env.DB.prepare('INSERT INTO login_tokens (hash, email, user_id, created) VALUES (?, ?, ?, ?)').bind(await sha256hex(token), email, user ? user.id : null, now()).run();
-  if (!env.EMAIL || env.DEV_LOG_LINKS) { console.log('DEV sign-in link for', email, link); return json({ ok: true, dev: true }); }   // local runs: the link goes to the log, no mail is sent
+    return json({ error: 'Too many sign-in e-mails today. Try again tomorrow.' }, 429);
+  const byCode = b.method === 'code';
+  let secret, link = '', code = '';
+  if (byCode) {
+    code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+    secret = codeSecret(email, code);
+    await env.DB.prepare("UPDATE login_tokens SET used = 1 WHERE email = ? AND kind = 'code' AND used = 0").bind(email).run();   // only the newest code works
+  } else { secret = rid(40); link = `${new URL(req.url).origin}/app/?login=${secret}`; }
+  await env.DB.prepare('INSERT INTO login_tokens (hash, email, user_id, created, kind) VALUES (?, ?, ?, ?, ?)')
+    .bind(await sha256hex(secret), email, user ? user.id : null, now(), byCode ? 'code' : 'link').run();
+  if (!env.EMAIL || env.DEV_LOG_LINKS) {      // local runs: the link or code goes to the log, no mail is sent
+    console.log(byCode ? 'DEV sign-in code for' : 'DEV sign-in link for', email, byCode ? code : link);
+    return json({ ok: true, dev: true });
+  }
+  const tail = `It works once, for ${LOGIN_MINUTES} minutes. If you did not ask for it, ignore this e-mail.`;
   try {
-    await env.EMAIL.send({
+    await env.EMAIL.send(byCode ? {
+      to: email, from: LOGIN_FROM, subject: `${code} is your RealtyCopilot code`,
+      text: `Your RealtyCopilot sign-in code:\n\n${code}\n\nType it into the app. ${tail}`,
+      html: `<p>Your RealtyCopilot sign-in code:</p><p style="font-size:32px;font-weight:800;letter-spacing:6px;margin:12px 0">${code}</p><p>Type it into the app.</p><p style="color:#6b7280;font-size:13px">${tail}</p>`,
+    } : {
       to: email, from: LOGIN_FROM, subject: 'Your RealtyCopilot sign-in link',
-      text: `Open this link to sign in to your RealtyCopilot cabinet:\n\n${link}\n\nIt works once, for ${LOGIN_MINUTES} minutes. If you did not ask for it, ignore this e-mail.`,
-      html: `<p>Open this link to sign in to your RealtyCopilot cabinet:</p><p><a href="${link}" style="display:inline-block;background:#4f46e5;color:#fff;font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none">Sign in to RealtyCopilot</a></p><p style="color:#6b7280;font-size:13px">It works once, for ${LOGIN_MINUTES} minutes. If you did not ask for it, ignore this e-mail.</p>`,
+      text: `Open this link to sign in to your RealtyCopilot cabinet:\n\n${link}\n\n${tail}`,
+      html: `<p>Open this link to sign in to your RealtyCopilot cabinet:</p><p><a href="${link}" style="display:inline-block;background:#4f46e5;color:#fff;font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none">Sign in to RealtyCopilot</a></p><p style="color:#6b7280;font-size:13px">${tail}</p>`,
     });
   } catch (e) {
     console.log('sign-in mail failed', e && e.code, String(e).slice(0, 200));
-    return json({ error: 'We could not send the e-mail right now. Try again in a few minutes.', code: 'mail' }, 502);
+    return json({ error: 'We could not send the e-mail right now. Try again in a minute.', code: 'mail' }, 502);
   }
   return json({ ok: true });
 }
-// Step 2: the cabinet page posts the token from the link. Posting (not opening) keeps mail scanners from using it up.
+const codeSecret = (email, code) => `code:${email}:${code}`;
+// Step 2 in the browser: the cabinet page posts the token from the link. Posting (not opening) keeps mail scanners from using it up.
 async function loginVerify(req, env) {
   const b = await req.json().catch(() => ({}));
-  const hash = await sha256hex(clean(b.token, 80));
+  return finishLogin(req, env, clean(b.token, 80), 'This sign-in link has expired or was already used. Ask for a new one.');
+}
+// Step 2 in the phone app: the person types the code from the e-mail. Wrong guesses are counted per address and per network.
+async function loginCode(req, env) {
+  const b = await req.json().catch(() => ({}));
+  const email = clean(b.email, 160).toLowerCase(), code = clean(b.code, 12).replace(/\D/g, '');
+  if (!EMAIL_RE.test(email) || code.length !== 6) return json({ error: 'Type the 6 digits from the e-mail.', code: 'format' }, 400);
+  const ip = req.headers.get('CF-Connecting-IP') || '0', day = dayCounter(env);
+  if (!(await day.bump('code:ip:' + ip, 30)) || !(await day.bump('code:to:' + email, 10)))
+    return json({ error: 'Too many tries today. Ask for a new code tomorrow.' }, 429);
+  return finishLogin(req, env, codeSecret(email, code), 'That code is not right, or it has expired. Check the newest e-mail or ask for a new code.');
+}
+async function finishLogin(req, env, secret, failText) {
+  const hash = await sha256hex(secret);
   const used = await env.DB.prepare('UPDATE login_tokens SET used = 1 WHERE hash = ? AND used = 0 AND created > ?')
     .bind(hash, new Date(Date.now() - LOGIN_MINUTES * 60000).toISOString()).run();
-  if (used.meta.changes !== 1) return json({ error: 'This sign-in link has expired or was already used. Ask for a new one.', code: 'expired' }, 400);
+  if (used.meta.changes !== 1) return json({ error: failText, code: 'expired' }, 400);
   const t = await env.DB.prepare('SELECT email, user_id FROM login_tokens WHERE hash = ?').bind(hash).first();
   const known = await env.DB.prepare('SELECT user_id FROM logins WHERE email = ?').bind(t.email).first();
   let userId = known && known.user_id;
   if (!userId) {
-    // First confirmation of this address: it becomes the sign-in of the cabinet that asked for the link (or of a new one).
+    // First confirmation of this address: it becomes the sign-in of the cabinet that asked for it (or of a new one).
     const asker = t.user_id && (await env.DB.prepare('SELECT u.id FROM users u LEFT JOIN logins g ON g.user_id = u.id WHERE u.id = ? AND g.email IS NULL').bind(t.user_id).first());
     userId = asker ? asker.id : 'u_' + rid(14);
     const stmts = [env.DB.prepare('INSERT INTO logins (email, user_id, created) VALUES (?, ?, ?)').bind(t.email, userId, now())];
     if (!asker) stmts.unshift(env.DB.prepare('INSERT INTO users (id, created) VALUES (?, ?)').bind(userId, now()));
     await env.DB.batch(stmts);
   }
-  return json({ ok: true }, 200, { 'Set-Cookie': await newSession(req, env, userId) });
+  return withSession(req, { ok: true }, await newSession(req, env, userId));
 }
 
 // One AI tidy-up on the account. False when the free allowance is used up.
@@ -158,8 +204,12 @@ export async function refundEdit(env, user) {
   await env.DB.prepare('UPDATE users SET edits_used = MAX(edits_used - 1, 0) WHERE id = ?').bind(user.id).run();
 }
 
-const photoView = (p) => ({ id: p.id, pos: p.pos, w: p.w, h: p.h, kind: p.kind || null, original: `/m/p/${p.id}-o.jpg`, edited: p.has_edit ? `/m/p/${p.id}-e.jpg` : null,
-  useEdited: !!(p.has_edit && p.use_edit), verdict: p.verdict, changed: p.changed });
+// How many tidy-ups a photo has had. One made in the browser before these were counted is taken as one.
+const triesOf = (p) => Math.max(p.tidy_tries || 0, p.has_edit ? 1 : 0);
+// The tidied file keeps its name when it is made again, so its address carries the try number (files are cached for a year).
+const photoView = (p) => ({ id: p.id, pos: p.pos, w: p.w, h: p.h, kind: p.kind || null, original: `/m/p/${p.id}-o.jpg`,
+  edited: p.has_edit ? `/m/p/${p.id}-e.jpg${p.tidy_tries ? '?v=' + p.tidy_tries : ''}` : null,
+  useEdited: !!(p.has_edit && p.use_edit), verdict: p.verdict, changed: p.changed, triesLeft: Math.max(0, MAX_TIDY_TRIES - triesOf(p)) });
 
 async function state(env, user) {
   const login = await env.DB.prepare('SELECT email FROM logins WHERE user_id = ?').bind(user.id).first();
@@ -190,23 +240,39 @@ async function ownListing(env, user, id) {
 
 // ---------- listing text from the agent's own words ----------
 const PTYPES = ['Single-family home', 'Condo', 'Townhouse', 'Apartment', 'Multi-family', 'Land'];
-const DRAFT_RULES = `You turn a real estate agent's notes into listing fields. Use ONLY facts that are in the notes. Never invent features, measurements, renovation claims, school or neighbourhood claims. Follow US Fair Housing rules: describe the property, never the people it suits (no "perfect for families", "ideal for young professionals", nothing about race, colour, religion, national origin, sex, familial status or disability).
+// The text has one job: make a buyer or renter want to see this place and write to the agent.
+// It may only sell with what the agent actually said, and it stays inside US Fair Housing rules.
+const DRAFT_RULES = `You write real estate listings whose job is to get the property sold or rented. The reader is a buyer or renter scrolling through many listings on a phone. Your text must make them want to see THIS place and contact the agent. You work from the agent's notes.
+
+TRUTH (never break these):
+- Use ONLY facts that are in the notes. Never invent features, measurements, condition, renovations, views, light, noise, schools, transport or neighbourhood claims.
+- You may spell out the plain, direct use of a stated fact (a deck: a place to sit outside; a garage: covered parking; a washer in the unit: laundry at home). Do not praise or judge anything the notes do not state.
+- US Fair Housing: describe the property, never the people it suits. No "perfect for families", "ideal for young professionals", nothing about race, colour, religion, national origin, sex, familial status, age or disability.
+- Never promise an outcome ("will sell fast", "great investment", "won't last").
+
+HOW TO SELL WITH FACTS:
+- Decide what the strongest selling point in the notes is (a renovation, the size for the price, outdoor space, parking, location named by the agent, low costs, availability) and lead with it.
+- Concrete nouns and numbers persuade; adjectives do not. "Kitchen renovated in 2023 with quartz counters" beats "beautiful kitchen".
+- Order the rest by what buyers and renters weigh first: condition and renovations, kitchen and baths, layout and size, outdoor space, parking and storage, building amenities, what is included in the price (rentals: utilities, pets, lease terms, move-in date) — only the ones the notes mention.
+- Do not use: perfect, ideal, seamless, inviting, ample, convenience, boasts, offering, providing, making it, stunning, charming, vibrant, dream, must-see, nestled, gem, oasis, luxurious, welcome to. No exclamation marks, no ALL CAPS.
+- Say "home" instead of "family home" (keep "single-family" and "multi-family" as property types) and "primary bedroom" instead of "master bedroom".
+
 Answer with JSON only, with exactly these keys:
 - "deal": "sale" or "rent" if stated or clear from the price wording, otherwise "".
 - "ptype": one of ${PTYPES.map((t) => `"${t}"`).join(', ')}, or "" if unclear.
-- "title": up to 70 characters, factual, for example "3-bedroom home with a renovated kitchen".
+- "title": up to 70 characters. The strongest selling point plus what the property is, for example "Renovated 3-bedroom with a deck in Maple Grove". Facts only.
 - "location": neighbourhood, city and state as given.
 - "price": as said, with the currency sign (rent: the monthly amount).
 - "beds", "baths", "sqft": numbers as text.
-- "features": up to 8 things the property has (deck, oak floors, kitchen island), comma separated. Not a list of rooms.
-- "description": plain sentences that only restate facts from the notes, 30 to 110 words — as long as the facts need, never padded. Every clause must come from the notes. Do not add what a feature is good for, how it feels, or who would like it, and do not end with a sales sentence. Do not use: perfect, ideal, seamless, inviting, ample, convenience, enjoy, boasts, offering, providing, making it, stunning, charming, vibrant, dream, must-see, nestled. No exclamation marks.
-- Wording: say "home" instead of "family home" (keep "single-family" and "multi-family" as property types), "primary bedroom" instead of "master bedroom", and "could be used as an office" style only if the agent said so.
+- "features": up to 8 things the property has, the most persuasive first (deck, oak floors, kitchen island), comma separated. Not a list of rooms.
+- "description": 50 to 130 words in two or three short paragraphs separated by a blank line. First sentence: the strongest selling point together with what and where the property is. Then the other facts in the order above, in short active sentences. Last sentence: one plain invitation to act that fits the deal, such as "Message the agent to book a showing." or, for a rental with a stated date, "Available June 1. Ask for a viewing." Mention dates, deadlines or open houses only if the notes do. If the notes hold few facts, write fewer words: never pad.
+- "ask": up to 3 short things a buyer or renter will ask first that the notes do not answer (for example "price", "square footage", "parking", "pets", "move-in date", "HOA fee", "year built"), most important first, as an array of strings. [] if nothing important is missing.
 Write in the language of the notes. Leave a key as "" when the notes do not say it.`;
 
-async function chatJson(env, messages, maxTokens = 600) {
+async function chatJson(env, messages, maxTokens = 900) {
   const r = await fetch((env.OPENAI_BASE || 'https://api.openai.com') + '/v1/chat/completions', {
     method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: env.TEXT_MODEL || 'gpt-4o-mini', messages, response_format: { type: 'json_object' }, max_tokens: maxTokens, temperature: 0.2 }),
+    body: JSON.stringify({ model: env.TEXT_MODEL || 'gpt-4o-mini', messages, response_format: { type: 'json_object' }, max_tokens: maxTokens, temperature: 0.3 }),
   });
   if (!r.ok) throw new Error('llm ' + r.status + ' ' + (await r.text()).slice(0, 200));
   return JSON.parse((await r.json()).choices[0].message.content);
@@ -218,6 +284,8 @@ function draftFields(j) {
   delete out.notes;
   return out;
 }
+// What the notes leave unanswered: shown to the agent as "worth adding", never put on the page.
+const askList = (j) => (Array.isArray(j && j.ask) ? j.ask : []).map((t) => clean(t, 40)).filter(Boolean).slice(0, 3);
 const notesFrom = (b) => ['deal', 'ptype', 'title', 'location', 'price', 'beds', 'baths', 'sqft', 'features']
   .filter((k) => b[k]).map((k) => `${k}: ${clean(b[k], 600)}`).join('; ');
 
@@ -264,7 +332,7 @@ async function voice(req, env, user) {
   try {
     const j = await chatJson(env, [{ role: 'system', content: DRAFT_RULES },
       { role: 'user', content: (known ? `Already entered: ${known}\n` : '') + (typed ? `The agent wrote earlier: ${typed}\n` : '') + `The agent said: ${text}` }]);
-    return json({ ok: true, transcript: text, fields: draftFields(j) });
+    return json({ ok: true, transcript: text, fields: draftFields(j), ask: askList(j) });
   } catch (e) { console.log('voice draft failed', String(e).slice(0, 200)); return json({ ok: true, transcript: text, fields: {}, code: 'engine' }); }   // the words are still worth keeping
 }
 // The same as voice, for notes the agent typed.
@@ -277,7 +345,7 @@ async function draft(req, env, user) {
   try {
     const j = await chatJson(env, [{ role: 'system', content: DRAFT_RULES },
       { role: 'user', content: (known ? `Already entered: ${known}\n` : '') + `The agent wrote: ${text}` }]);
-    return json({ ok: true, fields: draftFields(j) });
+    return json({ ok: true, fields: draftFields(j), ask: askList(j) });
   } catch (e) { console.log('draft failed', String(e).slice(0, 200)); return json({ error: 'Could not write the listing now. Try again in a minute.', code: 'engine' }, 502); }
 }
 async function describe(req, env, user) {
@@ -321,6 +389,47 @@ async function autoOrder(env, user, l) {
   return json({ ok: true, order: rows.map((r) => r.id), kinds: Object.fromEntries(rows.map((r) => [r.id, r.kind])) });
 }
 
+// ---------- AI tidy-up of a stored photo ----------
+// The first tidy-up of a photo uses one from the account's allowance. If the result is not good, the person can
+// ask again for the same photo without paying again, up to MAX_TIDY_TRIES in total.
+async function tidyPhoto(req, env, user, id) {
+  if (!env.OPENAI_KEY) return json({ error: 'Photo tidy-up is not switched on yet.', code: 'not_ready' }, 503);
+  const p = await env.DB.prepare('SELECT * FROM photos WHERE id = ? AND user_id = ?').bind(id, user.id).first();
+  if (!p) return json({ error: 'Photo not found.' }, 404);
+  const b = await req.json().catch(() => ({})), tries = triesOf(p), first = tries === 0;
+  if (tries >= MAX_TIDY_TRIES) return json({ error: 'This photo was already tidied three times. Keep the version you like best.', code: 'tries' }, 400);
+  if (first && !(await chargeEdit(env, user)))
+    return json({ error: `Your ${FREE_EDITS} free AI tidy-ups are used. The photo stays as it is.`, code: 'quota' }, 402);
+  const undo = async () => { if (first) await refundEdit(env, user); };
+  const limAcc = parseInt(env.DAY_LIMIT_IP_ACCOUNT || '40', 10), limAll = parseInt(env.DAY_LIMIT_ALL || '200', 10);
+  const t = await dayCounter(env).take('u:' + user.id, limAcc, limAll);
+  if (!t.ok) {
+    await undo();
+    return json(t.code === 'limit' ? { error: `Daily limit reached (${limAcc} tidy-ups). Come back tomorrow.`, code: 'limit' }
+      : { error: 'Photo tidy-up is at capacity for today. Please try again tomorrow.', code: 'busy' }, 429);
+  }
+  const o = await env.MEDIA.get(`p/${id}-o.jpg`);
+  if (!o) { await undo(); return json({ error: 'The photo file is missing. Remove it and add it again.' }, 404); }
+  const before = new Uint8Array(await o.arrayBuffer());
+  const r = await editStored(env, before, { tidy: true, cars: b.cars === true, light: b.light === true }, p.w, p.h);
+  if (!r.ok) { await undo(); return json({ error: r.error, code: r.code }, 502); }
+  let check = { verdict: 'review', changed: null };       // if the check itself fails, the person is asked to compare
+  try { check = checkEdit(before, r.bytes); } catch (e) { console.log('tidy check failed', String(e).slice(0, 200)); }
+  const n = tries + 1, usage = async () => ({ edits: (await env.DB.prepare('SELECT edits_used FROM users WHERE id = ?').bind(user.id).first()).edits_used });
+  if (check.verdict === 'rejected') {
+    // The model drew a different room: that picture is never kept. The try is counted, the photo stays as it was.
+    await env.DB.prepare('UPDATE photos SET tidy_tries = ? WHERE id = ?').bind(n, id).run();
+    return json({ ok: true, rejected: true, photo: photoView({ ...p, tidy_tries: n }), usage: await usage() });
+  }
+  await env.MEDIA.put(`p/${id}-e.jpg`, r.bytes, { httpMetadata: { contentType: 'image/jpeg' } });
+  const row = { ...p, has_edit: 1, use_edit: check.verdict === 'ok' ? 1 : 0, verdict: check.verdict, changed: check.changed, tidy_tries: n };
+  await env.DB.batch([
+    env.DB.prepare('UPDATE photos SET has_edit = 1, use_edit = ?, verdict = ?, changed = ?, tidy_tries = ? WHERE id = ?').bind(row.use_edit, row.verdict, row.changed, n, id),
+    env.DB.prepare('UPDATE listings SET updated = ? WHERE id = ?').bind(now(), p.listing_id),
+  ]);
+  return json({ ok: true, photo: photoView(row), usage: await usage() });
+}
+
 // ---------- API ----------
 async function api(req, env, url, path) {
   const method = req.method;
@@ -358,17 +467,18 @@ async function api(req, env, url, path) {
     return json({ ok: true });
   }
 
-  let user = await currentUser(req, env), setCookie = null;
+  const user = await currentUser(req, env);
   if (path === 'login' && method === 'POST') return loginRequest(req, env, user);
   if (path === 'login/verify' && method === 'POST') return loginVerify(req, env);
+  if (path === 'login/code' && method === 'POST') return loginCode(req, env);
   if (path === 'logout' && method === 'POST') {
-    const token = readCookie(req, 'rc_sid');
+    const token = sessionToken(req);
     if (token) await env.DB.prepare('DELETE FROM sessions WHERE hash = ?').bind(await sha256hex(token)).run();
     return json({ ok: true }, 200, { 'Set-Cookie': cookieFor(req, 'x', 0) });
   }
   if (path === 'start' && method === 'POST') {
-    if (!user) { const a = await newAccount(req, env); user = a.user; setCookie = a.cookie; }
-    return json({ ok: true, ...(await state(env, user)) }, 200, setCookie ? { 'Set-Cookie': setCookie } : {});
+    if (!user) { const a = await newAccount(req, env); return withSession(req, { ok: true, ...(await state(env, a.user)) }, a.token); }
+    return json({ ok: true, ...(await state(env, user)) });
   }
   if (!user) return json({ error: 'Open your cabinet first.', code: 'no_session' }, 401);
 
@@ -489,6 +599,19 @@ async function api(req, env, url, path) {
     }
   }
 
+  // The phone app opens a draft in the browser, where it has no cookie: it asks for a link that works for two hours.
+  m = path.match(/^listings\/(l_[a-z0-9]+)\/preview$/);
+  if (m && method === 'POST') {
+    const l = await ownListing(env, user, m[1]);
+    if (!l) return json({ error: 'Listing not found.' }, 404);
+    const key = rid(32);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM previews WHERE created < ?').bind(new Date(Date.now() - 86400000).toISOString()),
+      env.DB.prepare('INSERT INTO previews (hash, listing_id, created) VALUES (?, ?, ?)').bind(await sha256hex(key), l.id, now()),
+    ]);
+    return json({ ok: true, url: `/l/${l.slug}/?pv=${key}` });
+  }
+
   m = path.match(/^listings\/(l_[a-z0-9]+)\/sort$/);
   if (m && method === 'POST') {
     const l = await ownListing(env, user, m[1]);
@@ -522,6 +645,9 @@ async function api(req, env, url, path) {
     return json({ ok: true, photo: photoView(row) });
   }
 
+  m = path.match(/^photos\/(ph[a-z0-9]+)\/tidy$/);
+  if (m && method === 'POST') return tidyPhoto(req, env, user, m[1]);
+
   m = path.match(/^photos\/(ph[a-z0-9]+)$/);
   if (m && method === 'DELETE') {
     const p = await env.DB.prepare('SELECT id FROM photos WHERE id = ? AND user_id = ?').bind(m[1], user.id).first();
@@ -548,7 +674,11 @@ async function listingPage(req, env, ctx, slug) {
   await ensureSchema(env);
   const l = await env.DB.prepare("SELECT * FROM listings WHERE slug = ? AND status != 'archived'").bind(slug).first();
   const viewer = l ? await currentUser(req, env) : null;
-  const owner = !!(l && viewer && viewer.id === l.user_id);
+  let owner = !!(l && viewer && viewer.id === l.user_id);
+  const pv = l && !owner ? new URL(req.url).searchParams.get('pv') : null;
+  if (pv && /^[a-z0-9]{20,40}$/.test(pv))
+    owner = !!(await env.DB.prepare('SELECT 1 AS ok FROM previews WHERE hash = ? AND listing_id = ? AND created > ?')
+      .bind(await sha256hex(pv), l.id, new Date(Date.now() - 2 * 3600000).toISOString()).first());
   if (!l || (l.status !== 'published' && !owner))
     return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Listing not found</title><body style="font-family:system-ui;padding:40px;text-align:center"><h1>This listing is not available</h1><p><a href="https://realtycopilot.app/app/">Create your own listing page →</a></p>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   const [ph, agent] = await Promise.all([
@@ -606,7 +736,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #111114;outline-offset:2p
 .foot{text-align:center;font-size:13px;color:#636366;margin-top:34px}
 .cta{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid rgba(0,0,0,.06)}.cta a{max-width:728px;margin:0 auto}
 @media(min-width:760px){.cta{display:none}.wrap{padding-bottom:64px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style></head><body><main class="wrap">
-${owner && l.status !== 'published' ? '<div class="draft"><strong>Draft.</strong> Only you can see this page. Publish it in your cabinet to share the link.</div>' : ''}
+${owner && l.status !== 'published' ? '<div class="draft"><strong>Draft.</strong> Only you can see this page. Publish it to share the link.</div>' : ''}
 ${off ? `<div class="gone" role="status"><strong>No longer available</strong>This ${rent ? 'rental' : 'home'} is off the market. You can still ask the agent about similar ones.</div>` : ''}
 <span class="badge${off ? ' off' : ''}">${off ? 'No longer available' : rent ? 'For rent' : 'For sale'}</span>
 <h1>${esc(l.title)}</h1>${l.location ? `<div class="loc">${esc(l.location)}</div>` : ''}
