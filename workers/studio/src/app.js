@@ -232,6 +232,16 @@ async function transcribe(env, audio) {
   return null;
 }
 const dayCounter = (env) => env.COUNTER.get(env.COUNTER.idFromName('day:' + now().slice(0, 10)));
+// Every e-mail left on the site or in the app is also written as one row to the owner's Google Sheet
+// ("TrafficJet site subscribers") through a hidden Google Form: no key is needed. Failures are only logged.
+const SHEET_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSevgcd_AVSW_wtkC2V3a_g3XWcHZMuvETRmyuRL-i7puEp1TQ/formResponse';
+async function toSheet(env, email, source) {
+  try {
+    const r = await fetch(env.SHEET_FORM_URL || SHEET_FORM, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ 'entry.970197845': email, 'entry.671045262': clean('realtycopilot.app | ' + source, 900), 'entry.1347251051': 'no' }) });
+    if (!r.ok) console.log('sheet row not saved', r.status);
+  } catch (e) { console.log('sheet row not saved', String(e).slice(0, 120)); }
+}
 // Removes stored files, 1000 keys a call (the storage limit).
 async function dropFiles(env, keys) { for (let i = 0; i < keys.length; i += 1000) await env.MEDIA.delete(keys.slice(i, i + 1000)); }
 const photoKeys = (ids) => ids.flatMap((id) => [`p/${id}-o.jpg`, `p/${id}-e.jpg`]);
@@ -334,6 +344,20 @@ async function api(req, env, url, path) {
     return json({ ok: true });
   }
 
+  // public: someone on the landing page leaves an e-mail — to test the product, or to hear when the paid plan opens
+  if (path === 'interest' && method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const email = clean(b.email, 160).toLowerCase();
+    if (!EMAIL_RE.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
+    const ip = req.headers.get('CF-Connecting-IP') || '0';
+    if (!(await dayCounter(env).bump('interest:' + ip, 6))) return json({ error: 'Too many requests today. Try again tomorrow.' }, 429);
+    const kind = b.kind === 'paid' ? 'paid plan' : 'tester', role = ['agent', 'owner', 'other'].includes(b.role) ? b.role : '';
+    const note = [kind, role, clean(b.message, 600)].filter(Boolean).join(' | ');
+    await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), null, email, note, now()).run();
+    await toSheet(env, email, note);
+    return json({ ok: true });
+  }
+
   let user = await currentUser(req, env), setCookie = null;
   if (path === 'login' && method === 'POST') return loginRequest(req, env, user);
   if (path === 'login/verify' && method === 'POST') return loginVerify(req, env);
@@ -375,6 +399,7 @@ async function api(req, env, url, path) {
     const email = clean(b.email, 160);
     if (!EMAIL_RE.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
     await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), user.id, email, clean(b.note, 300), now()).run();
+    await toSheet(env, email, 'in the app | ' + clean(b.note, 300));
     return json({ ok: true });
   }
   // Deletes the cabinet and everything in it: files first, so nothing is left in storage if a later step fails.
