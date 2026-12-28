@@ -1,13 +1,14 @@
 // Account: sign-in by a code from e-mail, the agent's details shown on listing pages, and deleting everything.
 import React, { useEffect, useState } from 'react';
-import { Image, Linking, Text, View } from 'react-native';
+import { Image, Linking, Share as RNShare, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { C, F } from './theme';
 import { BASE, APP_VERSION } from './config';
 import { abs, call, fileBytes, send, saveToken, start, TROUBLE } from './api';
-import { Btn, Card, Confirm, Field, Note, Sheet } from './ui';
+import { Btn, Card, Confirm, Field, Note, Sheet, SwitchRow } from './ui';
 
+const REACH = [['whatsapp', 'WhatsApp number', '+1 512 555 0100', 'phone-pad'], ['telegram', 'Telegram', '@name', 'default'], ['instagram', 'Instagram', '@name', 'default'], ['facebook', 'Facebook', 'page name or link', 'default'], ['tiktok', 'TikTok', '@name', 'default']];
 const PROFILE = [['name', 'Your name', 'name', 'words'], ['brokerage', 'Brokerage', undefined, 'words'], ['phone', 'Phone', 'tel', 'none'], ['email', 'E-mail', 'email', 'none'], ['license', 'License number', undefined, 'characters']];
 
 export default function AccountSheet({ visible, onClose, S, setS, onNotice }) {
@@ -18,7 +19,7 @@ export default function AccountSheet({ visible, onClose, S, setS, onNotice }) {
 
   useEffect(() => {
     if (!visible) return;
-    setPf({ name: S.user.name, brokerage: S.user.brokerage, phone: S.user.phone, email: S.user.email, license: S.user.license });
+    setPf({ name: S.user.name, brokerage: S.user.brokerage, phone: S.user.phone, email: S.user.email, license: S.user.license, website: S.user.website || '', mark: !!S.user.mark, socials: { ...(S.user.socials || {}) } });
     setPfNote({ text: '' }); setSi({ text: '' }); setStage('email'); setCode('');
   }, [visible]);
 
@@ -51,7 +52,24 @@ export default function AccountSheet({ visible, onClose, S, setS, onNotice }) {
     setBusy('pf');
     const r = await call('/profile', { method: 'PUT', json: pf }); setBusy('');
     setPfNote(r.ok ? { text: 'Saved.', tone: 'ok' } : { text: r.error || 'Could not save.', tone: 'bad' });
-    if (r.ok) setS((s) => ({ ...s, user: { ...s.user, ...pf } }));
+    if (r.ok) {      // the server tidies names and links: show what it kept
+      const me = await call('/me');
+      if (me.ok) { setS(me); setPf((x) => ({ ...x, website: me.user.website || '', socials: { ...(me.user.socials || {}) } })); }
+    }
+  }
+  async function pickFace() {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, allowsEditing: true, aspect: [1, 1] });
+    if (res.canceled || !res.assets || !res.assets[0]) return;
+    setBusy('face'); setPfNote({ text: 'Saving your photo…' });
+    try {
+      const a = res.assets[0]; let ctx = ImageManipulator.manipulate(a.uri);
+      if (Math.max(a.width || 0, a.height || 0) > 800) ctx = ctx.resize((a.width || 0) >= (a.height || 0) ? { width: 800 } : { height: 800 });
+      const out = await (await ctx.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
+      const r = await send('/photo', {}, { field: 'photo', uri: out.uri, name: 'me.jpg', type: 'image/jpeg' }, { timeout: 60000 });
+      setPfNote(r.ok ? { text: 'Photo saved.', tone: 'ok' } : { text: r.error || 'Could not save the photo.', tone: 'bad' });
+      if (r.ok) setS((s) => ({ ...s, user: { ...s.user, photo: r.photo } }));
+    } catch { setPfNote({ text: 'This picture could not be read. Choose another one.', tone: 'bad' }); }
+    setBusy('');
   }
   async function pickLogo() {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
@@ -108,15 +126,44 @@ export default function AccountSheet({ visible, onClose, S, setS, onNotice }) {
       <Card>
         {PROFILE.map(([k, label, auto, caps], i) => (
           <Field key={k} label={label} value={pf[k] || ''} onChangeText={(t) => setPf((p) => ({ ...p, [k]: t }))} autoComplete={auto} autoCapitalize={caps}
-            keyboardType={k === 'phone' ? 'phone-pad' : k === 'email' ? 'email-address' : 'default'} maxLength={k === 'email' ? 160 : k === 'brokerage' ? 100 : k === 'name' ? 80 : 40} last={i === PROFILE.length - 1} />
+            keyboardType={k === 'phone' ? 'phone-pad' : k === 'email' ? 'email-address' : 'default'} maxLength={k === 'email' ? 160 : k === 'brokerage' ? 100 : k === 'name' ? 80 : 40} />
         ))}
+        <Field label="Website" value={pf.website || ''} onChangeText={(t) => setPf((x) => ({ ...x, website: t }))} placeholder="yourname.com" keyboardType="url" autoCapitalize="none" maxLength={200} last />
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12 }}>
+          {S.user.photo ? <Image source={{ uri: abs(S.user.photo) }} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.bg, marginRight: 12 }} accessibilityLabel="Your photo" /> : null}
+          <Btn title={S.user.photo ? 'Change your photo' : 'Add your photo'} kind="plain" small busy={busy === 'face'} onPress={pickFace} style={{ flex: 1 }} />
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 12 }}>
           {S.user.logo ? <Image source={{ uri: abs(S.user.logo) }} style={{ width: 56, height: 56, borderRadius: 12, backgroundColor: C.bg, marginRight: 12 }} resizeMode="contain" accessibilityLabel="Your logo" /> : null}
           <Btn title={S.user.logo ? 'Change the logo' : 'Add a logo'} kind="plain" small busy={busy === 'logo'} onPress={pickLogo} style={{ flex: 1 }} />
         </View>
-        <Btn title="Save details" style={{ marginTop: 12 }} busy={busy === 'pf'} onPress={saveProfile} />
-        <Note text={pfNote.text} tone={pfNote.tone} style={{ marginTop: 10 }} />
       </Card>
+
+      <Text style={[F.h2, { fontSize: 17, marginBottom: 2, marginTop: 6 }]}>Ways to reach you</Text>
+      <Text style={[F.small, { marginBottom: 8 }]}>Buyers tap a button on your page and land straight in a chat with you. Fill in only the ones you use.</Text>
+      <Card>
+        {REACH.map(([k, label, hint, kb], i) => (
+          <Field key={k} label={label} value={(pf.socials && pf.socials[k]) || ''} onChangeText={(t) => setPf((x) => ({ ...x, socials: { ...(x.socials || {}), [k]: t } }))} placeholder={hint} keyboardType={kb} autoCapitalize="none" maxLength={120} last={i === REACH.length - 1} />
+        ))}
+      </Card>
+      <Card style={{ paddingVertical: 6 }}>
+        <SwitchRow title="Show my name on photos" sub="Your brokerage or your name appears in the corner of every photo on your pages." value={!!pf.mark} onValueChange={(v) => setPf((x) => ({ ...x, mark: v }))} last />
+      </Card>
+      <Btn title="Save details" busy={busy === 'pf'} onPress={saveProfile} />
+      <Note text={pfNote.text} tone={pfNote.tone} center style={{ marginTop: 10 }} />
+
+      {S.user.page ? <>
+        <Text style={[F.h2, { fontSize: 17, marginBottom: 2, marginTop: 18 }]}>Your own page</Text>
+        <Text style={[F.small, { marginBottom: 8 }]}>One link with you, your contacts and everything you have on the market. Put it in your profile or send it to a client.</Text>
+        <Card>
+          <Text style={F.body} numberOfLines={1} ellipsizeMode="middle">{abs(S.user.page).replace(/^https:\/\//, '')}</Text>
+          <View style={{ flexDirection: 'row', marginTop: 12 }}>
+            <Btn title="Share" kind="plain" small style={{ flex: 1, marginRight: 8 }} onPress={() => RNShare.share({ message: `${S.user.name || 'My listings'}\n${abs(S.user.page)}` }).catch(() => {})} />
+            <Btn title="Open" kind="plain" small style={{ flex: 1 }} onPress={() => Linking.openURL(abs(S.user.page)).catch(() => {})} />
+          </View>
+        </Card>
+      </> : null}
+      <View style={{ height: 8 }} />
 
       <Btn title="Privacy policy" kind="ghost" small onPress={() => Linking.openURL(BASE + '/privacy/').catch(() => {})} />
       <Btn title="Terms of use" kind="ghost" small onPress={() => Linking.openURL(BASE + '/terms/').catch(() => {})} />
