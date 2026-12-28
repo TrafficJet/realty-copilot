@@ -105,6 +105,26 @@ import Base from '../../layouts/Base.astro';
 
       <div class="rca-card">
         <div class="rca-card-h"><h2><span class="rca-n">3</span>Share</h2></div>
+        <div id="ed-look" class="rca-looks">
+          <div class="rca-looks-h">
+            <span><span class="rca-row-t">Page look</span><span class="rca-row-s">How the page your client opens is laid out.</span></span>
+            <div class="rca-seg sm" role="group" aria-label="Page colours"><button id="lk-light" type="button" aria-pressed="true">Light</button><button id="lk-dark" type="button" aria-pressed="false">Dark</button></div>
+          </div>
+          <div class="rca-lookrow" role="radiogroup" aria-label="Page layout">
+            <button type="button" role="radio" aria-checked="true" data-look="classic" class="rca-look">
+              <svg viewBox="0 0 44 56" width="44" height="56" aria-hidden="true"><rect class="pg" width="44" height="56" rx="6"/><rect class="ph" x="5" y="5" width="34" height="18" rx="2"/><rect class="ph" x="5" y="25" width="16" height="10" rx="2"/><rect class="ph" x="23" y="25" width="16" height="10" rx="2"/><rect class="tx" x="5" y="40" width="24" height="3" rx="1.5"/><rect class="tx" x="5" y="46" width="16" height="3" rx="1.5"/></svg>
+              <span><b>Classic</b><small>Big first photo, the rest in a grid</small></span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-look="magazine" class="rca-look">
+              <svg viewBox="0 0 44 56" width="44" height="56" aria-hidden="true"><rect class="pg" width="44" height="56" rx="6"/><path class="ph" d="M0 6a6 6 0 0 1 6-6h32a6 6 0 0 1 6 6v18H0z"/><rect class="tx" x="5" y="29" width="24" height="3" rx="1.5"/><rect class="tx" x="5" y="35" width="16" height="3" rx="1.5"/><rect class="ph" x="5" y="42" width="34" height="10" rx="2"/></svg>
+              <span><b>Magazine</b><small>The first photo fills the top, large photos below</small></span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-look="gallery" class="rca-look">
+              <svg viewBox="0 0 44 56" width="44" height="56" aria-hidden="true"><rect class="pg" width="44" height="56" rx="6"/><rect class="tx" x="5" y="6" width="24" height="3" rx="1.5"/><rect class="tx" x="5" y="12" width="16" height="3" rx="1.5"/><rect class="ph" x="5" y="19" width="24" height="16" rx="2"/><rect class="ph" x="31" y="19" width="13" height="16" rx="2"/><rect class="tl" x="5" y="40" width="10" height="10" rx="2"/><rect class="tl" x="17" y="40" width="10" height="10" rx="2"/><rect class="tl" x="29" y="40" width="10" height="10" rx="2"/></svg>
+              <span><b>Gallery</b><small>Photos to swipe through, key numbers as tiles</small></span>
+            </button>
+          </div>
+        </div>
         <p id="ed-share-draft" class="rca-dim center">Publish and you get a page with a link to send to your client.</p>
         <div id="ed-share" class="hidden rca-live">
           <p id="ed-live-h" class="rca-live-h"></p>
@@ -146,12 +166,30 @@ import Base from '../../layouts/Base.astro';
             <label class="rca-f" for="pf-brokerage"><span>Brokerage</span><input id="pf-brokerage" maxlength="100" /></label>
             <label class="rca-f" for="pf-phone"><span>Phone</span><input id="pf-phone" maxlength="40" autocomplete="tel" inputmode="tel" /></label>
             <label class="rca-f" for="pf-email"><span>E-mail</span><input id="pf-email" type="email" maxlength="160" autocomplete="email" /></label>
-            <label class="rca-f last" for="pf-license"><span>License number</span><input id="pf-license" maxlength="40" /></label>
+            <label class="rca-f" for="pf-license"><span>License number</span><input id="pf-license" maxlength="40" /></label>
+            <label class="rca-f last" for="pf-website"><span>Website</span><input id="pf-website" maxlength="200" placeholder="yourname.com" inputmode="url" autocapitalize="none" autocomplete="url" /></label>
           </div>
+          <div class="rca-inline"><label for="pf-face" class="rca-btn2 sm">Choose your photo</label><input id="pf-face" type="file" accept="image/*" class="sr-only" /><img id="pf-face-img" alt="Your photo" class="hidden rca-face" /><span class="rca-dim">Shown next to your name</span></div>
           <div class="rca-inline"><label for="pf-logo" class="rca-btn2 sm">Choose a logo</label><input id="pf-logo" type="file" accept="image/png,image/jpeg" class="sr-only" /><img id="pf-logo-img" alt="Your logo" class="hidden rca-logo" /><span class="rca-dim">PNG or JPG, up to 500 KB</span></div>
+
+          <h3 class="rca-h3 mt2">Ways to reach you</h3>
+          <p class="rca-dim small">Buyers tap a button on your page and land straight in a chat with you. Fill in only the ones you use.</p>
+          <div class="rca-fields">
+            <label class="rca-f" for="pf-whatsapp"><span>WhatsApp number</span><input id="pf-whatsapp" maxlength="40" placeholder="+1 512 555 0100" inputmode="tel" autocomplete="off" /></label>
+            <label class="rca-f" for="pf-telegram"><span>Telegram</span><input id="pf-telegram" maxlength="80" placeholder="@name" autocapitalize="none" autocomplete="off" /></label>
+            <label class="rca-f" for="pf-instagram"><span>Instagram</span><input id="pf-instagram" maxlength="80" placeholder="@name" autocapitalize="none" autocomplete="off" /></label>
+            <label class="rca-f" for="pf-facebook"><span>Facebook</span><input id="pf-facebook" maxlength="120" placeholder="page name or link" autocapitalize="none" autocomplete="off" /></label>
+            <label class="rca-f last" for="pf-tiktok"><span>TikTok</span><input id="pf-tiktok" maxlength="80" placeholder="@name" autocapitalize="none" autocomplete="off" /></label>
+          </div>
+          <label class="rca-row"><span><span class="rca-row-t">Show my name on photos</span><span class="rca-row-s">Your brokerage or your name appears in the corner of every photo on your pages.</span></span><input id="pf-mark" type="checkbox" class="rca-sw" /></label>
           <button id="pf-save" class="rca-btn mt">Save details</button>
           <p id="pf-status" class="rca-status" role="status" aria-live="polite"></p>
           <p class="rca-dim small">Leave a field empty and it simply does not appear.</p>
+        </section>
+        <section id="ap-page" class="hidden rca-card">
+          <h3 class="rca-h3">Your own page</h3>
+          <p class="rca-dim small">One link with you, your contacts and everything you have on the market. Put it in your profile or send it to a client.</p>
+          <div class="rca-link"><input id="pg-link" readonly aria-label="Link to your own page" /><button id="pg-copy" class="rca-btn2 sm">Copy</button><a id="pg-open" class="rca-btn2 sm" target="_blank" rel="noopener">Open</a></div>
         </section>
         <button id="acct-delete" class="rca-danger">Delete my account and data</button>
       </div>
@@ -276,8 +314,7 @@ import Base from '../../layouts/Base.astro';
         drawList();
       }));
       $('ap-cards').querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', () => share(location.origin + b.dataset.share, b.dataset.title, b)));
-      for (const k of ['name', 'brokerage', 'phone', 'email', 'license']) $('pf-' + k).value = S.user[k] || '';
-      if (S.user.logo) { $('pf-logo-img').src = S.user.logo; $('pf-logo-img').classList.remove('hidden'); }
+      drawProfile();
       $('ap-signin').classList.remove('hidden');
       $('si-out').classList.toggle('hidden', !!S.user.signIn); $('si-in').classList.toggle('hidden', !S.user.signIn); $('si-who').textContent = S.user.signIn || '';
     }
@@ -313,12 +350,36 @@ import Base from '../../layouts/Base.astro';
     });
 
     // ---------- profile ----------
+    const PF = ['name', 'brokerage', 'phone', 'email', 'license', 'website'], REACH = ['whatsapp', 'telegram', 'instagram', 'facebook', 'tiktok'];
+    function drawProfile() {
+      const u = S.user, so = u.socials || {};
+      for (const k of PF) $('pf-' + k).value = u[k] || '';
+      for (const k of REACH) $('pf-' + k).value = so[k] || '';
+      $('pf-mark').checked = !!u.mark;
+      if (u.logo) { $('pf-logo-img').src = u.logo; $('pf-logo-img').classList.remove('hidden'); }
+      if (u.photo) { $('pf-face-img').src = u.photo; $('pf-face-img').classList.remove('hidden'); }
+      $('ap-page').classList.toggle('hidden', !u.page);
+      if (u.page) { $('pg-link').value = location.origin + u.page; $('pg-open').href = u.page; }
+    }
     $('pf-save').addEventListener('click', async () => {
-      const b = {}; for (const k of ['name', 'brokerage', 'phone', 'email', 'license']) b[k] = $('pf-' + k).value;
+      const b = { socials: {}, mark: $('pf-mark').checked }; for (const k of PF) b[k] = $('pf-' + k).value; for (const k of REACH) b.socials[k] = $('pf-' + k).value;
+      const st = $('pf-status'); st.textContent = 'Saving…';
       const r = await call('/profile', { method: 'PUT', json: b });
-      $('pf-status').textContent = r.ok ? 'Saved.' : (r.error || 'Could not save.');
-      if (r.ok) Object.assign(S.user, b);
+      if (!r.ok) { st.textContent = r.error || 'Could not save.'; if (r.field && $('pf-' + r.field)) $('pf-' + r.field).focus(); return; }
+      const me = await call('/me');          // the server tidies names and links: show what it kept
+      if (me.ok) { S.user = me.user; drawProfile(); } else Object.assign(S.user, b);
+      st.textContent = 'Saved.';
     });
+    $('pf-face').addEventListener('change', async () => {
+      const f = $('pf-face').files[0]; if (!f) return; $('pf-face').value = '';
+      const st = $('pf-status'); st.textContent = 'Saving your photo…';
+      let img; try { img = await prepare(f, 800, 0.85); } catch (e) { st.textContent = e.message; return; }
+      const fd = new FormData(); fd.append('photo', img.blob, 'me.jpg');
+      const r = await call('/photo', { method: 'POST', form: fd });
+      st.textContent = r.ok ? 'Photo saved.' : (r.error || 'Could not save the photo.');
+      if (r.ok) { S.user.photo = r.photo; drawProfile(); }
+    });
+    $('pg-copy').addEventListener('click', () => copy($('pg-link').value, $('pg-copy')));
     $('pf-logo').addEventListener('change', async () => {
       const f = $('pf-logo').files[0]; if (!f) return;
       const fd = new FormData(); fd.append('logo', f);
@@ -357,11 +418,11 @@ import Base from '../../layouts/Base.astro';
       if (id) {
         const r = await call('/listings/' + id); if (!r.ok) return msg(r.error || 'Could not open the listing.');
         L = r.listing; P = r.photos.map((p) => ({ ...p, state: 'saved' }));
-      } else { L = { id: null, deal: 'sale', status: 'draft', active: true, url: '' }; P = []; }
+      } else { L = { id: null, deal: 'sale', status: 'draft', active: true, url: '', look: 'classic' }; P = []; }
       for (const k of FIELDS) $('ed-' + k).value = L[k] || (k === 'ptype' ? 'Single-family home' : '');
       setDeal(L.deal || 'sale');
       status(''); $('ed-photo-status').textContent = ''; $('ed-write-status').textContent = '';
-      $('ed-details').open = !!L.id; micReset(); drawFill(); drawBar(); drawTitle();
+      $('ed-details').open = !!L.id; micReset(); drawFill(); drawBar(); drawTitle(); drawLook();
       drawPhotos(); drawQuota(); msg(''); show('edit');
     }
     function status(t, keep) {
@@ -397,7 +458,29 @@ import Base from '../../layouts/Base.astro';
       if (S.user.plan === 'free' && left === 0) { $('ed-tidy').checked = false; $('ed-tidy').disabled = true; }
       subRows();
     }
-    function fields() { const b = { deal: L.deal }; for (const k of FIELDS) b[k] = $('ed-' + k).value; return b; }
+    function fields() { const b = { deal: L.deal, look: L.look || 'classic' }; for (const k of FIELDS) b[k] = $('ed-' + k).value; return b; }
+
+    // ---------- page look: three layouts, each light or dark ----------
+    const LAYOUTS = ['classic', 'magazine', 'gallery'];
+    const lookOf = () => { const [lay, tone] = String(L.look || 'classic').split('-'); return { lay: LAYOUTS.includes(lay) ? lay : 'classic', dark: tone === 'dark' }; };
+    function drawLook() {
+      const { lay, dark } = lookOf();
+      document.querySelectorAll('[data-look]').forEach((b) => { const on = b.dataset.look === lay; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+      $('lk-light').classList.toggle('on', !dark); $('lk-light').setAttribute('aria-pressed', String(!dark));
+      $('lk-dark').classList.toggle('on', dark); $('lk-dark').setAttribute('aria-pressed', String(dark));
+      $('ed-look').classList.toggle('dark', dark);
+    }
+    async function setLook(lay, dark) {
+      const was = L.look, next = lay + (dark ? '-dark' : ''); if (next === (was || 'classic')) return;
+      L.look = next; drawLook();
+      if (!L.id) return;                    // a new listing: the look is saved with it
+      const r = await call('/listings/' + L.id, { method: 'PUT', json: { look: next } });
+      if (!r.ok) { L.look = was; drawLook(); return status(r.error || 'Could not change the look. Try again.', true); }
+      status(L.status === 'published' ? 'Page look saved. Your page already shows it.' : 'Page look saved.');
+    }
+    document.querySelectorAll('[data-look]').forEach((b) => b.addEventListener('click', () => setLook(b.dataset.look, lookOf().dark)));
+    $('lk-light').addEventListener('click', () => setLook(lookOf().lay, false));
+    $('lk-dark').addEventListener('click', () => setLook(lookOf().lay, true));
     async function ensureListing() {
       if (L.id) return true;
       const r = await call('/listings', { method: 'POST', json: fields() });
@@ -596,12 +679,12 @@ import Base from '../../layouts/Base.astro';
     }
     $('ed-sort').addEventListener('click', () => sortPhotos(false));
 
-    async function prepare(file) {
+    async function prepare(file, edge = LONG_EDGE, q = 0.9) {
       let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { throw new Error('This file is not a photo we can read.'); }
-      const k = Math.min(1, LONG_EDGE / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+      const k = Math.min(1, edge / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h); bmp.close && bmp.close();
-      return { blob: await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9)), w, h };
+      return { blob: await new Promise((ok) => c.toBlob(ok, 'image/jpeg', q)), w, h };
     }
     const loadImg = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('bad image')); i.src = url; });
     function pixels(img, W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; }
@@ -799,6 +882,19 @@ import Base from '../../layouts/Base.astro';
     /* live card */
     .rca-live-h { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--green); } .rca-live-h.off { color: var(--ink); } .rca-dot.off { background: #8e8e93; }
     .rca-activerow { margin-top: 12px; }
+    .rca-looks { margin-bottom: 14px; }
+    .rca-looks-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .rca-seg.sm { min-width: 148px; } .rca-seg.sm button { min-height: 32px; font-size: 14px; }
+    .rca-lookrow { display: grid; gap: 8px; }
+    .rca-look { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 2px solid transparent; color: var(--ink); }
+    .rca-look.on { border-color: var(--green, #16a34a); background: #f0fdf4; }
+    .rca-look svg { flex: none; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
+    .rca-look b { display: block; font-size: 16px; } .rca-look small { display: block; font-size: 13px; color: var(--dim); margin-top: 2px; }
+    .rca-look .pg { fill: #fff; } .rca-look .ph { fill: #d4d4d8; } .rca-look .tx { fill: #3f3f46; } .rca-look .tl { fill: #e4e4e7; }
+    .rca-looks.dark .rca-look .pg { fill: #18181b; } .rca-looks.dark .rca-look .ph { fill: #52525b; } .rca-looks.dark .rca-look .tx { fill: #e4e4e7; } .rca-looks.dark .rca-look .tl { fill: #3f3f46; }
+    @media (min-width: 640px) { .rca-lookrow { grid-template-columns: repeat(3, 1fr); } .rca-look { flex-direction: column; align-items: flex-start; } }
+    .rca-face { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; background: var(--bg); }
+    .rca-h3.mt2 { margin-top: 22px; }
     .rca-link { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .rca-link input { flex: 1; min-width: 0; background: var(--bg); border: 0; border-radius: 11px; padding: 0 12px; height: 40px; font-size: 15px; color: var(--ink); }
 
     /* sheets */

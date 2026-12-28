@@ -263,6 +263,7 @@ function listingInput(b) {
   const out = {};
   for (const [k, max] of Object.entries(LISTING_FIELDS)) if (k in b) out[k] = clean(b[k], max);
   if ('deal' in b) out.deal = b.deal === 'rent' ? 'rent' : 'sale';
+  if (out.price) out.price = money(out.price);      // a bare "485000" typed by hand reads as $485,000 on the page
   return out;
 }
 async function ownListing(env, user, id) {
@@ -869,11 +870,12 @@ ${image ? `<meta property="og:image" content="https://realtycopilot.app${image}"
 <style>${PAGE_CSS}</style></head>`;
 
 // "Listed by": photo or logo, name, brokerage, licence, and every way to reach the agent.
-function agentBlock(a, withPage) {
+// `said`: a name the page already shows as its heading, so it is not printed twice
+function agentBlock(a, withPage, said) {
   if (!(a.name || a.brokerage || a.phone || a.email || a.logo || a.photo)) return '';
   const links = contactLinks(a);
   return `<div class="agent">${a.photo ? `<img class="face" src="/m/${esc(a.photo)}" alt="${esc(a.name || 'Agent')}">` : ''}${a.logo ? `<img src="/m/${esc(a.logo)}" alt="${esc(a.brokerage || a.name || 'Agent')} logo">` : ''}<div>
-${a.name ? `<strong>${esc(a.name)}</strong><br>` : ''}${a.brokerage ? `${esc(a.brokerage)}<br>` : ''}${a.license ? `<span class="loc">Lic. #${esc(a.license)}</span><br>` : ''}
+${a.name && a.name !== said ? `<strong>${esc(a.name)}</strong><br>` : ''}${a.brokerage && a.brokerage !== said ? `${esc(a.brokerage)}<br>` : ''}${a.license ? `<span class="loc">Lic. #${esc(a.license)}</span><br>` : ''}
 ${a.phone ? `<a href="tel:${esc(a.phone.replace(/[^+\d]/g, ''))}">${esc(a.phone)}</a>` : ''}</div></div>
 ${links ? `<div class="reachrow">${links}</div>` : ''}${withPage && a.handle ? `<p class="note"><a href="/a/${esc(a.handle)}/">More listings from ${esc(a.name || 'this agent')}</a></p>` : ''}`;
 }
@@ -943,7 +945,7 @@ async function agentPage(env, handle) {
   const items = rows.map((l) => `<a class="item" href="/l/${esc(l.slug)}/">${l.cover ? `<img src="/m/p/${esc(l.cover)}.jpg" alt="${esc(l.title)}" loading="lazy">` : ''}<div><b>${esc(l.title)}</b><span>${[l.deal === 'rent' ? 'For rent' : 'For sale', l.location, l.price].filter(Boolean).map(esc).join(' · ')}</span></div></a>`).join('');
   const html = `${pageHead(`${who} — listings`, `Homes for sale and for rent from ${who}.`, a.photo ? '/m/' + a.photo : null, false)}<body><main class="wrap">
 <h1>${esc(who)}</h1>
-<section style="margin-top:14px">${agentBlock(a, false)}</section>
+<section style="margin-top:14px">${agentBlock(a, false, who)}</section>
 <section class="card"><h2>${rows.length ? 'On the market now' : 'No listings on the market right now'}</h2>${rows.length ? `<div class="list">${items}</div>` : '<p class="loc">Reach out with the buttons above to ask what is coming up.</p>'}</section>
 <p class="foot">Page made with <a href="https://realtycopilot.app/">RealtyCopilot</a> — listing pages for agents and owners, free to start.</p>
 </main></body></html>`;
