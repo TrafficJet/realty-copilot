@@ -191,6 +191,16 @@ import Base from '../../layouts/Base.astro';
           <p class="rca-dim small">One link with you, your contacts and everything you have on the market. Put it in your profile or send it to a client.</p>
           <div class="rca-link"><input id="pg-link" readonly aria-label="Link to your own page" /><button id="pg-copy" class="rca-btn2 sm">Copy</button><a id="pg-open" class="rca-btn2 sm" target="_blank" rel="noopener">Open</a></div>
         </section>
+        <section class="rca-card">
+          <h3 class="rca-h3">Something not working?</h3>
+          <p class="rca-dim small">Tell us in a few words and we will look into it.</p>
+          <div class="rca-fields">
+            <label class="rca-f" for="fb-text"><span>What happened</span><textarea id="fb-text" rows="3" maxlength="1000" placeholder="For example: the photo did not upload"></textarea></label>
+            <label class="rca-f last" for="fb-email"><span>Your e-mail, if you want an answer</span><input id="fb-email" type="email" maxlength="160" placeholder="you@example.com" autocomplete="email" /></label>
+          </div>
+          <button id="fb-send" class="rca-btn2 mt">Send</button>
+          <p id="fb-status" class="rca-status" role="status" aria-live="polite"></p>
+        </section>
         <button id="acct-delete" class="rca-danger">Delete my account and data</button>
       </div>
     </div>
@@ -354,7 +364,7 @@ import Base from '../../layouts/Base.astro';
     function drawProfile() {
       const u = S.user, so = u.socials || {};
       for (const k of PF) $('pf-' + k).value = u[k] || '';
-      for (const k of REACH) $('pf-' + k).value = so[k] || '';
+      for (const k of REACH) $('pf-' + k).value = k === 'whatsapp' && /^\d{7,15}$/.test(so[k] || '') ? '+' + so[k] : so[k] || '';      // kept as digits, shown as a phone number
       $('pf-mark').checked = !!u.mark;
       if (u.logo) { $('pf-logo-img').src = u.logo; $('pf-logo-img').classList.remove('hidden'); }
       if (u.photo) { $('pf-face-img').src = u.photo; $('pf-face-img').classList.remove('hidden'); }
@@ -380,6 +390,15 @@ import Base from '../../layouts/Base.astro';
       if (r.ok) { S.user.photo = r.photo; drawProfile(); }
     });
     $('pg-copy').addEventListener('click', () => copy($('pg-link').value, $('pg-copy')));
+    // ---------- a note to us: what went wrong or what is missing ----------
+    $('fb-send').addEventListener('click', async () => {
+      const st = $('fb-status'), text = $('fb-text').value.trim();
+      if (text.length < 5) { st.textContent = 'Write a few words about what happened.'; $('fb-text').focus(); return; }
+      st.textContent = 'Sending…';
+      const r = await call('/feedback', { method: 'POST', json: { text, email: $('fb-email').value.trim() || S.user.signIn || S.user.email || '', where: 'web cabinet' } });
+      st.textContent = r.ok ? 'Sent. Thank you — we will look into it.' : (r.error || 'Could not send. Try again.');
+      if (r.ok) $('fb-text').value = '';
+    });
     $('pf-logo').addEventListener('change', async () => {
       const f = $('pf-logo').files[0]; if (!f) return;
       const fd = new FormData(); fd.append('logo', f);
@@ -675,7 +694,7 @@ import Base from '../../layouts/Base.astro';
       const rank = new Map(r.order.map((id, i) => [id, i]));
       P.sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 999) - (rank.has(b.id) ? rank.get(b.id) : 999));
       for (const p of P) if (p.id && r.kinds[p.id]) p.kind = r.kinds[p.id];
-      drawPhotos(); st.textContent = 'Photos sorted.';
+      drawPhotos(); st.textContent = 'Photos sorted: outside first, then the rooms.';
     }
     $('ed-sort').addEventListener('click', () => sortPhotos(false));
 
@@ -701,7 +720,7 @@ import Base from '../../layouts/Base.astro';
         const [a, b] = await Promise.all([loadImg(p.localUrl), loadImg(url)]);
         const W = CHECK_W, H = Math.round(W * p.h / p.w), res = comparePhotos(pixels(a, W, H), pixels(b, W, H), W, H), verdict = checkVerdict(res);
         URL.revokeObjectURL(url);
-        if (verdict === 'rejected') return { note: 'Original (AI changed the room, edit thrown away)' };
+        if (verdict === 'rejected') return { note: 'Your original (the AI version changed the room, so it was not used)' };
         return { blob, verdict, changed: res.changedPct };
       } catch { URL.revokeObjectURL(url); return { note: 'Original (tidied photo could not be read)' }; }
     }

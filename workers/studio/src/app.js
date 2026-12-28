@@ -642,6 +642,19 @@ async function api(req, env, url, path) {
     await toSheet(env, email, 'in the app | ' + clean(b.note, 300));
     return json({ ok: true });
   }
+  // A note from someone using the app or the cabinet: what went wrong or what is missing.
+  // Kept next to the waitlist rows and copied to the owner's sheet, so it is read in the same place as the sign-ups.
+  if (path === 'feedback' && method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const text = clean(b.text, 1000), email = clean(b.email, 160);
+    if (text.length < 5) return json({ error: 'Write a few words about what happened.' }, 400);
+    if (email && !EMAIL_RE.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
+    if (!(await dayCounter(env).bump('feedback:' + user.id, 10))) return json({ error: 'You sent several notes today. Try again tomorrow.' }, 429);
+    const note = ['feedback', clean(b.where, 60) || 'unknown', text, clean(b.log, 300)].filter(Boolean).join(' | ');
+    await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), user.id, email || null, note, now()).run();
+    await toSheet(env, email || 'no-reply-wanted@realtycopilot.app', note);
+    return json({ ok: true });
+  }
   // Deletes the cabinet and everything in it: files first, so nothing is left in storage if a later step fails.
   if (path === 'account' && method === 'DELETE') {
     const b = await req.json().catch(() => ({}));

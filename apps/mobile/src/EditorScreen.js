@@ -231,7 +231,7 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
       redraw(); return !stop;
     }
     Object.assign(p, r.photo);
-    if (r.rejected) p.note = p.edited ? '' : 'Original (the AI changed the room, that version was thrown away)';
+    if (r.rejected) p.note = p.edited ? '' : 'Your original. The AI version changed the room, so it was not used';
     redraw(); return true;
   }
   async function addOne(a, ctl) {
@@ -278,7 +278,7 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
     const rank = new Map(r.order.map((id, i) => [id, i]));
     P.current.sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 999) - (rank.has(b.id) ? rank.get(b.id) : 999));
     for (const p of P.current) if (p.id && r.kinds[p.id]) p.kind = r.kinds[p.id];
-    setPhotoNote('Photos sorted.'); redraw();
+    setPhotoNote('Photos sorted: outside first, then the rooms.'); redraw();
   }
   async function photoAct(a, p) {
     const list = P.current, i = list.indexOf(p); if (i < 0) return;
@@ -377,7 +377,7 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
           </Pressable>
           {details ? <View style={{ paddingBottom: 12 }}>
             <Segmented options={[{ value: 'sale', label: 'For sale' }, { value: 'rent', label: 'For rent' }]} value={L.current.deal || 'sale'} onChange={(d) => { L.current.deal = d; redraw(); }} />
-            <Field label="Title" value={f.title} onChangeText={(t) => set('title', t)} placeholder="Sunny 3-bedroom near the park" maxLength={120} autoCapitalize="sentences" />
+            <Field label="Title" value={f.title} onChangeText={(t) => set('title', t.replace(/\s*\n+\s*/g, ' '))} placeholder="Sunny 3-bedroom near the park" maxLength={120} autoCapitalize="sentences" multiline minHeight={28} />
             <Field label="Neighborhood, city, state" value={f.location} onChangeText={(t) => set('location', t)} placeholder="Maple Grove, Austin TX" maxLength={160} autoCapitalize="words" />
             <Pressable onPress={() => setSheet('type')} style={st.pick} accessibilityRole="button" accessibilityLabel={`Property type: ${f.ptype}`}>
               <View style={{ flex: 1 }}><Text style={F.label}>Property type</Text><Text style={[F.body, { paddingVertical: 6 }]}>{f.ptype}</Text></View><I.Down size={18} color={C.dim} />
