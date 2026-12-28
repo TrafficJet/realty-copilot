@@ -17,6 +17,22 @@ const FIELDS = ['title', 'location', 'ptype', 'price', 'sqft', 'beds', 'baths', 
 const EMPTY = { title: '', location: '', ptype: 'Single-family home', price: '', sqft: '', beds: '', baths: '', features: '', description: '', notes: '' };
 const VOICE = { ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, bitRate: 48000 };      // speech: small file, clear enough
 const IDLE_SAY = 'Type here, or tap the microphone and talk';
+const LOOK_NAMES = { classic: 'Classic', magazine: 'Magazine', gallery: 'Gallery' };
+const LOOK_HINT = { classic: 'Big first photo, the rest in a grid', magazine: 'The first photo fills the top, large photos below', gallery: 'Photos to swipe through, key numbers as tiles' };
+// A tiny drawing of each layout, so the choice is made by eye.
+function LookThumb({ kind, dark }) {
+  const bg = dark ? '#0f0f12' : '#ffffff', ink = dark ? '#f5f5f7' : '#111114', soft = dark ? '#2c2c31' : '#d9d9de';
+  const line = (w, mt = 3) => <View style={{ width: w, height: 3, borderRadius: 2, backgroundColor: ink, marginTop: mt, opacity: 0.85 }} />;
+  const box = (st) => <View style={[{ backgroundColor: soft, borderRadius: 3 }, st]} />;
+  return (
+    <View style={{ width: 64, height: 84, borderRadius: 8, backgroundColor: bg, borderWidth: 1, borderColor: dark ? '#2c2c31' : '#e5e5ea', padding: kind === 'magazine' ? 0 : 6, overflow: 'hidden' }}>
+      {kind === 'classic' ? <>{line(34, 0)}{line(22)}{box({ height: 28, marginTop: 5 })}<View style={{ flexDirection: 'row', marginTop: 3 }}>{box({ flex: 1, height: 14, marginRight: 3 })}{box({ flex: 1, height: 14 })}</View></> : null}
+      {kind === 'magazine' ? <>{box({ height: 34, borderRadius: 0 })}<View style={{ padding: 6 }}>{line(38, 0)}{line(24)}{box({ height: 20, marginTop: 5 })}</View></> : null}
+      {kind === 'gallery' ? <>{line(34, 0)}{line(22)}<View style={{ flexDirection: 'row', marginTop: 5, marginRight: -12 }}>{box({ width: 42, height: 26, marginRight: 3 })}{box({ width: 20, height: 26 })}</View>
+        <View style={{ flexDirection: 'row', marginTop: 4 }}>{box({ flex: 1, height: 12, marginRight: 3 })}{box({ flex: 1, height: 12, marginRight: 3 })}{box({ flex: 1, height: 12 })}</View></> : null}
+    </View>
+  );
+}
 
 function noteOf(p, i) {
   const label = { reading: 'Reading…', saving: 'Saving…', tidying: 'Tidying…', failed: 'Not added' };
@@ -46,7 +62,7 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
   const scroller = useRef(null), detailsY = useRef(0);
   const recorder = useAudioRecorder(VOICE), recTimer = useRef(null), recStart = useRef(0), recDrop = useRef(false);
 
-  const set = (k, v) => setF((x) => { const n = { ...x, [k]: v }; fRef.current = n; return n; });
+  const set = (k, v) => { const n = { ...fRef.current, [k]: v }; fRef.current = n; setF(n); };      // the ref is always the latest: other steps read it right after
   const fields = () => ({ deal: L.current.deal, ...fRef.current });
   const say2 = (text, tone, keep) => { setStatus({ text, tone }); clearTimeout(statusTimer.current); if (text && !keep) statusTimer.current = setTimeout(() => alive.current && setStatus({ text: '' }), 4000); };
   const left = Math.max(0, S.limits.edits - S.usage.edits), free = S.user.plan === 'free', canTidy = !free || left > 0;
@@ -86,6 +102,7 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
     if (busy.current) { say2('Wait for the photos to finish first.'); return false; }
     if (!(await ensureListing())) return false;
     const b = fields(); if (to) b.status = to;
+    if (L.current.look) b.look = L.current.look;
     b.order = P.current.filter((p) => p.id).map((p) => p.id);
     const r = await call('/listings/' + L.current.id, { method: 'PUT', json: b });
     if (!r.ok) { say2(r.error || 'Could not save.', 'bad', true); if (to === 'published') setDetails(true); return false; }
@@ -123,6 +140,14 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
     const r = await call(`/listings/${L.current.id}/preview`, { method: 'POST' }); setWorking('');
     if (r.ok) Linking.openURL(abs(r.url)).catch(() => {}); else say2(r.error || 'Could not open the preview.', 'bad');
   }
+  // The look of the public page: one of three layouts, light or dark. Saved at once when the listing already exists.
+  const lookNow = String(L.current.look || 'classic'), lookKind = lookNow.split('-')[0], lookDark = lookNow.endsWith('-dark');
+  const setLook = async (kind, dark) => {
+    const v = kind + (dark ? '-dark' : ''); L.current.look = v; redraw();
+    if (!L.current.id) return;
+    const r = await call('/listings/' + L.current.id, { method: 'PUT', json: { look: v } });
+    if (!r.ok) say2(r.error || 'Could not change the look. Try again.', 'bad');
+  };
   const copyLink = async () => { await Clipboard.setStringAsync(abs(L.current.url)); setCopied(true); setTimeout(() => alive.current && setCopied(false), 1500); };
 
   // ---------- your words: typed or spoken ----------
@@ -380,6 +405,11 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
         {/* 3. share */}
         <Card>
           <Step n="3" title="Share" />
+          <Pressable onPress={() => setSheet('look')} style={st.lookRow} accessibilityRole="button" accessibilityLabel={`Page look: ${LOOK_NAMES[lookKind] || 'Classic'}, ${lookDark ? 'dark' : 'light'}`}>
+            <LookThumb kind={LOOK_NAMES[lookKind] ? lookKind : 'classic'} dark={lookDark} />
+            <View style={{ flex: 1, marginLeft: 12 }}><Text style={F.label}>Page look</Text><Text style={[F.body, { fontWeight: '600' }]}>{LOOK_NAMES[lookKind] || 'Classic'} · {lookDark ? 'Dark' : 'Light'}</Text><Text style={F.small}>Tap to choose one of six</Text></View>
+            <I.Chevron size={18} color={C.dim} />
+          </Pressable>
           {!live ? <Text style={F.dim}>Publish and you get a page with a link to send to your client.</Text> : <>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}><View style={[st.dot, !activeOn && { backgroundColor: C.faint }]} /><Text style={[F.body, { fontWeight: '600' }]}>{activeOn ? 'Your page is live' : 'Shown as no longer available'}</Text></View>
             <View style={st.link}>
@@ -422,6 +452,18 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
         ))}
       </Sheet>
 
+      <Sheet visible={sheet === 'look'} onClose={() => setSheet(null)} title="Page look">
+        <Segmented options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} value={lookDark ? 'dark' : 'light'} onChange={(v) => setLook(LOOK_NAMES[lookKind] ? lookKind : 'classic', v === 'dark')} />
+        {Object.keys(LOOK_NAMES).map((k) => (
+          <Pressable key={k} onPress={() => setLook(k, lookDark)} style={[st.lookOpt, lookKind === k && { borderColor: C.green, backgroundColor: C.greenSoft }]} accessibilityRole="button" accessibilityState={{ selected: lookKind === k }} accessibilityLabel={`${LOOK_NAMES[k]}: ${LOOK_HINT[k]}`}>
+            <LookThumb kind={k} dark={lookDark} />
+            <View style={{ flex: 1, marginLeft: 14 }}><Text style={[F.body, { fontWeight: '700' }]}>{LOOK_NAMES[k]}</Text><Text style={F.small}>{LOOK_HINT[k]}</Text></View>
+            {lookKind === k ? <I.Check size={22} color={C.green} /> : null}
+          </Pressable>
+        ))}
+        {L.current.id ? <Btn title="See the page" kind="plain" style={{ marginTop: 6 }} busy={working === 'preview'} onPress={preview} /> : <Text style={[F.small, { textAlign: 'center', marginTop: 8 }]}>You will see it on the page once the listing is saved.</Text>}
+      </Sheet>
+
       <Sheet visible={!!sp} onClose={() => setSheet(null)}>
         {sp ? <>
           <Image source={{ uri: abs(sp.useEdited && sp.edited ? sp.edited : sp.original) }} style={[st.big, sp.w && sp.h ? { aspectRatio: Math.max(0.7, Math.min(1.9, sp.w / sp.h)) } : null]} resizeMode="cover" />
@@ -462,6 +504,8 @@ const st = StyleSheet.create({
   dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.green, marginRight: 8 },
   link: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.bg, borderRadius: 12, paddingLeft: 12, paddingRight: 6, paddingVertical: 6, marginBottom: 4 },
   bar: { paddingHorizontal: 16, paddingTop: 10, backgroundColor: C.bg, borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: C.line },
+  lookRow: { flexDirection: 'row', alignItems: 'center', paddingBottom: 14, marginBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth * 2, borderBottomColor: C.line },
+  lookOpt: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderRadius: 14, borderWidth: 2, borderColor: 'transparent', padding: 12, marginTop: 10 },
   opt: { flexDirection: 'row', alignItems: 'center', minHeight: 52, borderBottomWidth: StyleSheet.hairlineWidth * 2, borderBottomColor: C.line },
   big: { width: '100%', aspectRatio: 4 / 3, borderRadius: 14, backgroundColor: '#e9e9ee' },
   act: { marginTop: 8 },
