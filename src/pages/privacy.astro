@@ -14,9 +14,11 @@ import Base from '../layouts/Base.astro';
     <h3>Listings app</h3>
     <ul>
       <li><strong>Your cabinet.</strong> When you open the app we create a cabinet and set one cookie that identifies it on your device. No password is involved.</li>
-      <li><strong>E-mail address (optional).</strong> If you ask to sign in on another device, we use your e-mail address to send a one-time sign-in link and to recognise your cabinet.</li>
+      <li><strong>E-mail address (optional).</strong> If you ask to sign in on another device, we use your e-mail address to send a one-time sign-in link or code and to recognise your cabinet. Once you have signed in, we also send to that address the requests buyers or renters leave on your listing pages.</li>
       <li><strong>E-mail left in a form (optional).</strong> If you leave your e-mail to become a tester or to hear when the paid plan opens, we keep it together with what you wrote, and use it only to write to you about RealtyCopilot. It is stored in our database and in a Google Sheets table.</li>
-      <li><strong>Your details (optional).</strong> Name, brokerage, phone, e-mail, license number and logo, if you enter them. They are shown on your listing pages.</li>
+      <li><strong>Your details (optional).</strong> Name, brokerage, phone, e-mail, license number, website, your photo, logo, and your WhatsApp number and Telegram, Instagram, Facebook and TikTok names, if you enter them. They are shown on your listing pages and on your own page.</li>
+      <li><strong>Notes you send us (optional).</strong> If you use “Something not working?”, we keep what you wrote, the e-mail you gave for an answer, the app version and the last failed requests of that session. It is stored in our database and in a Google Sheets table, and used only to fix the problem and to answer you.</li>
+      <li><strong>Where your first visit came from.</strong> When your cabinet is created we keep the campaign tag of the link that brought you, or the name of the site that linked to us, or the fact that you came from the phone app. We use it to see which pages bring people who find the app useful. It is not shown anywhere.</li>
       <li><strong>Listings.</strong> The titles, descriptions, prices, features and photos you add. We store both the original of each photo and the tidied version, so that the original can always be shown.</li>
       <li><strong>Voice notes.</strong> When you tap the microphone, the recording is sent to our server, turned into text and then into listing fields. We do not keep the recording; the text stays in the listing as your notes, which only you can see. The microphone is used only while you are recording.</li>
       <li><strong>Page views.</strong> We count how many times each listing page is opened, so that you can see the number in your cabinet.</li>
@@ -40,9 +42,9 @@ import Base from '../layouts/Base.astro';
 
     <h2>Who processes data for us</h2>
     <ul>
-      <li><strong>Cloudflare</strong> hosts the site, stores listings and photos, and delivers sign-in e-mails.</li>
+      <li><strong>Cloudflare</strong> hosts the site, stores listings and photos, and delivers sign-in e-mails and the e-mails about new requests.</li>
       <li><strong>OpenAI</strong> processes photos you ask us to tidy or sort, voice notes you record, and the details used to write a description. OpenAI handles this data under its own terms and may keep it for a limited time.</li>
-      <li><strong>Google</strong> provides analytics.</li>
+      <li><strong>Google</strong> provides analytics, and Google Sheets holds the table of e-mails and notes left in our forms.</li>
     </ul>
     <p>We do not sell personal data, and we do not use your photos or listings for advertising.</p>
 

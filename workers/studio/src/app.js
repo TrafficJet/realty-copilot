@@ -53,7 +53,7 @@ const COLUMNS = {
   leads: { listing_title: 'TEXT' },                                         // kept so a request stays readable after its listing is deleted
   photos: { tidy_tries: 'INTEGER DEFAULT 0' },
   // the agent's own photo, website and messenger names; a short public name for the agent's page; and whether photos carry the agent's name
-  users: { photo: 'TEXT', website: 'TEXT', socials: 'TEXT', handle: 'TEXT', mark: 'INTEGER DEFAULT 0' },                              // how many AI tidy-ups this photo has had
+  users: { photo: 'TEXT', website: 'TEXT', socials: 'TEXT', handle: 'TEXT', mark: 'INTEGER DEFAULT 0', src: 'TEXT' },   // src: where the cabinet's first visit came from                              // how many AI tidy-ups this photo has had
   login_tokens: { kind: 'TEXT' },                                           // 'code' for a 6-digit code typed into the phone app
 };
 let schemaReady = null;
@@ -141,9 +141,13 @@ async function newSession(req, env, userId) {
 }
 // The answer that starts a session: a cookie for the browser, the token itself for the phone app.
 const withSession = (req, body, token) => isApp(req) ? json({ ...body, token }) : json(body, 200, { 'Set-Cookie': cookieFor(req, token) });
-async function newAccount(req, env) {
+// `src` is where the first visit came from (a campaign tag from the link, the referring site, or the phone app),
+// kept so that we can see which sources bring people who go on to publish a listing. It is never shown on any page.
+const sourceOf = (req, raw) => (clean(raw, 120).toLowerCase().replace(/[^a-z0-9 _./:+-]/g, '').slice(0, 80)
+  || (req.headers.get('X-RC-Client') || '').split(' ')[0].toLowerCase().replace(/[^a-z0-9/._-]/g, '').slice(0, 40) || 'direct');
+async function newAccount(req, env, src) {
   const id = 'u_' + rid(14);
-  await env.DB.prepare('INSERT INTO users (id, created) VALUES (?, ?)').bind(id, now()).run();
+  await env.DB.prepare('INSERT INTO users (id, created, src) VALUES (?, ?, ?)').bind(id, now(), sourceOf(req, src)).run();
   const token = await newSession(req, env, id);
   return { user: await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first(), token };
 }
@@ -601,7 +605,7 @@ async function api(req, env, url, path) {
     return json({ ok: true }, 200, { 'Set-Cookie': cookieFor(req, 'x', 0) });
   }
   if (path === 'start' && method === 'POST') {
-    if (!user) { const a = await newAccount(req, env); return withSession(req, { ok: true, ...(await state(env, a.user)) }, a.token); }
+    if (!user) { const b = await req.json().catch(() => ({})); const a = await newAccount(req, env, b && b.src); return withSession(req, { ok: true, ...(await state(env, a.user)) }, a.token); }
     return json({ ok: true, ...(await state(env, user)) });
   }
   if (!user) return json({ error: 'Open your cabinet first.', code: 'no_session' }, 401);
