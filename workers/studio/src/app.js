@@ -1024,7 +1024,9 @@ function listingHTML(l, photos, a, owner) {
   const rent = l.deal === 'rent';
   const [layoutRaw, tone] = String(l.look || 'classic').split('-'), layout = LOOKS.includes(layoutRaw) ? layoutRaw : 'classic', dark = tone === 'dark';
   const price = l.price ? esc(l.price) + (rent && !/\/|per|mo/i.test(l.price) ? ' / month' : '') : '';
-  const facts = [l.ptype, l.beds && `${l.beds} bd`, l.baths && `${l.baths} ba`, l.sqft && `${l.sqft} sqft`].filter(Boolean).map(esc).join(' · ');
+  // A size typed by hand as "1850" reads as 1,850 on the page (the AI path already writes the comma).
+  const sqft = /^\d{4,}$/.test((l.sqft || '').trim()) ? l.sqft.trim().replace(/\B(?=(\d{3})+(?!\d))/g, ',') : l.sqft;
+  const facts = [l.ptype, l.beds && `${l.beds} bd`, l.baths && `${l.baths} ba`, sqft && `${sqft} sqft`].filter(Boolean).map(esc).join(' · ');
   const mark = a.mark && (a.brokerage || a.name) ? `<span class="wm">${esc(a.brokerage || a.name)}</span>` : '';
   // With the agent's name switched on, each photo gets "Save photo": the browser draws a copy with the name on it.
   // The stored photo itself is never changed.
@@ -1046,7 +1048,7 @@ ${off ? `<div class="gone" role="status"><strong>No longer available</strong>Thi
 <span class="badge${off ? ' off' : ''}">${off ? 'No longer available' : rent ? 'For rent' : 'For sale'}</span>
 <h1>${esc(l.title)}</h1>${l.location ? `<div class="loc">${esc(l.location)}</div>` : ''}
 ${price ? `<div class="price${off ? ' was' : ''}">${price}</div>` : ''}`;
-  const tiles = [[l.beds, 'beds'], [l.baths, 'baths'], [l.sqft, 'sq ft']].filter(([v]) => v);
+  const tiles = [[l.beds, 'beds'], [l.baths, 'baths'], [sqft, 'sq ft']].filter(([v]) => v);
   let top;
   if (layout === 'magazine') top = `${photos[0] ? shot(photos[0], 'hero', true) : ''}${head}${facts ? `<div class="facts">${facts}</div>` : ''}`;
   else if (layout === 'gallery') top = `${head}${l.ptype ? `<div class="facts">${esc(l.ptype)}</div>` : ''}
