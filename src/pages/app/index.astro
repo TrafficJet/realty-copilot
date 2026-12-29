@@ -332,7 +332,7 @@ import Base from '../../layouts/Base.astro';
       const r = await call('/code', { method: 'POST', json: { code } });
       $('code-send').disabled = false;
       if (!r.ok) { st.textContent = r.error || 'Could not check the code. Try again.'; return; }
-      S = r; drawList(); drawQuota(); closeSheet('ap-code');
+      (window as any).rcEvent?.('tester_code_on'); S = r; drawList(); drawQuota(); closeSheet('ap-code');
       msg(`Tester access is on until ${dayWords(S.user.planUntil)}: unlimited listings and ${S.limits.edits} AI photo tidy-ups a month.`);
     });
     $('code-in').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('code-send').click(); });
@@ -568,7 +568,7 @@ import Base from '../../layouts/Base.astro';
     }
     $('ed-save').addEventListener('click', () => save(L.status === 'published' ? undefined : 'draft'));
     $('ed-publish').addEventListener('click', async () => {
-      if (await save('published')) { status('Published. Send the link to your client.'); $('ed-share').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      if (await save('published')) { (window as any).rcEvent?.('listing_published'); status('Published. Send the link to your client.'); $('ed-share').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     });
     $('ed-copy').addEventListener('click', () => copy($('ed-link').value, $('ed-copy')));
     async function leaveEditor(fromBack) {
@@ -797,7 +797,7 @@ import Base from '../../layouts/Base.astro';
       fd.append('meta', JSON.stringify({ w: p.w, h: p.h, verdict: t.verdict, changed: t.changed, useEdited: t.verdict === 'ok' }));
       const r = await call('/listings/' + L.id + '/photos', { method: 'POST', form: fd });
       if (!r.ok) { p.state = 'failed'; p.note = r.error || 'Could not save this photo.'; if (r.code === 'full') ctl.full = true; drawPhotos(); return; }
-      Object.assign(p, r.photo, { state: 'saved', note: t.note }); p.blob = null; drawPhotos();
+      Object.assign(p, r.photo, { state: 'saved', note: t.note }); p.blob = null; drawPhotos(); (window as any).rcEvent?.('photo_added', { tidied: t.verdict === 'ok' ? 'yes' : 'no' });
     }
     $('ed-files').addEventListener('change', async () => {
       const files = [...$('ed-files').files].filter((f) => f.type.startsWith('image/')); $('ed-files').value = '';
