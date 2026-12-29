@@ -217,7 +217,7 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
       const r = await fetch('/api/app/interest', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ kind: (f as HTMLElement).dataset.kind, email: d.get('email'), role: d.get('role') || '', message: d.get('message') || '' }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { (f as HTMLFormElement).reset(); st.textContent = (f as HTMLElement).dataset.kind === 'paid' ? 'Saved. We will write to you the day the paid options open.' : 'Thank you. We will write to you with your tester access.'; }
+      if (r.ok) { (window as any).rcEvent?.((f as HTMLElement).dataset.kind === 'paid' ? 'paid_interest_sent' : 'tester_form_sent', { role: String(d.get('role') || '') }); (f as HTMLFormElement).reset(); st.textContent = (f as HTMLElement).dataset.kind === 'paid' ? 'Saved. We will write to you the day the paid options open.' : 'Thank you. We will write to you with your tester access.'; }
       else st.textContent = j.error || 'Could not send. Try again.';
     } catch { st.textContent = 'Connection lost. Try again.'; }
     btn.disabled = false;
