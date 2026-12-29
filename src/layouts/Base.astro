@@ -151,6 +151,20 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
       gtag('config', 'G-T1HYTYT5NF');
       // Second GA4 property: this site only. The first one is shared by all sites.
       gtag('config', 'G-NR3JFKM1CM');
+      // What people press. One listener for the whole site; a page can also call rcEvent itself (a sent form, a published listing).
+      // Only the name of the action, the words on the button and the page are sent: nothing a visitor typed.
+      window.rcEvent = function (name, params) { try { gtag('event', name, Object.assign({ page_path: location.pathname }, params || {})); } catch (e) {} };
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        var h = a.getAttribute('href') || '', name = '';
+        if (/^\/app\/?([?#]|$)/.test(h)) name = 'open_app';
+        else if (/^\/l\//.test(h)) name = 'open_sample_page';
+        else if (h.indexOf('#testers') > -1) name = 'go_to_tester_form';
+        else if (/^https?:\/\/(www\.)?commission-calc\.com/.test(h)) name = 'to_commission_calc';
+        else if (/^mailto:/.test(h)) name = 'email_link';
+        if (name) window.rcEvent(name, { link_text: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) });
+      });
     </script>
   </body>
 </html>
