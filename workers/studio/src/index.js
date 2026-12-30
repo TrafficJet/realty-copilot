@@ -7,7 +7,7 @@
 // No photo is stored here: it goes to the image model and the result goes back to the browser.
 
 import { DurableObject } from 'cloudflare:workers';
-import { handleApp, currentUser, chargeEdit, refundEdit, editsUsedUp } from './app.js';
+import { handleApp, currentUser, chargeEdit, refundEdit, editsUsedUp, dailyDigest } from './app.js';
 import { buildPrompt, targetSize } from './tidy.js';
 
 const MAX_BYTES = 6 * 1024 * 1024;
@@ -113,6 +113,8 @@ async function handleEdit(req, env) {
 }
 
 export default {
+  // Once a day: a letter to ourselves with what happened on the service (new cabinets, listings, forms, requests).
+  async scheduled(event, env, ctx) { ctx.waitUntil(dailyDigest(env).catch((e) => console.log('digest failed', String(e).slice(0, 200)))); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: { ...cors(req), 'Access-Control-Allow-Methods': 'POST, GET, PUT, DELETE', 'Access-Control-Allow-Headers': 'Content-Type' } });
