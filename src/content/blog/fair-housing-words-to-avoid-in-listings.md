@@ -10,7 +10,7 @@ seoTitle: "Fair Housing Words to Avoid in Real Estate Listings"
 
 # Fair Housing Words to Avoid in Real Estate Listings: A Working Guide for Agents
 
-The words to avoid in a listing are the ones that describe who should live in the home instead of the home itself: any reference to race, color, religion, sex, disability, familial status or national origin, plus phrases such as "perfect for" that point at a type of buyer or renter. Words that describe the property, its features and nearby facilities are generally fine. Federal rules are only the floor. Your state and your MLS often add protected classes and their own word lists, so check both before you publish.
+The words to avoid in a listing are the ones that describe who should live in the home instead of the home itself: any reference to race, color, religion, sex, disability, familial status or national origin, plus phrases such as “perfect for” that point at a type of buyer or renter. Words that describe the property, its features and nearby facilities are generally fine. Federal rules are only the floor. Your state and your MLS often add protected classes and their own word lists, so check both before you publish.
 
 All sources below were read in December 2026. This is a working guide, not legal advice: check your state rules and your MLS, and ask your broker when a phrase is borderline.
 
@@ -24,7 +24,7 @@ Three details in that regulation matter for day-to-day listing work:
 - **It covers images.** The examples include words, phrases, photographs, illustrations, symbols and forms that suggest a home is or is not available to a particular group.
 - **It covers where you advertise.** Choosing media or locations in a way that keeps part of the market from learning about a home is listed as an example of a violation.
 
-HUD's [Advertising and Marketing page](https://hud.gov/program_offices/fair_housing_equal_opp/advertising_and_marketing) adds one point agents often miss: the advertising rule applies to nearly all housing, and an ad can violate it even when the property itself is exempt from other parts of the Act (as of December 2026). HUD's own examples of prohibited wording are "no children" and "no wheelchairs."
+HUD's [Advertising and Marketing page](https://hud.gov/program_offices/fair_housing_equal_opp/advertising_and_marketing) adds one point agents often miss: the advertising rule applies to nearly all housing, and an ad can violate it even when the property itself is exempt from other parts of the Act (as of December 2026). HUD's own examples of prohibited wording are “no children” and “no wheelchairs.”
 
 ### The layers above federal law
 
@@ -42,8 +42,8 @@ HUD's clearest practical guidance is still a 1995 memorandum to its fair housing
 
 That gives you a one-line test for every sentence in a listing: **does this sentence describe the property, or the person who should buy or rent it?**
 
-- "Fenced backyard" describes the property.
-- "Perfect for a young family" describes a buyer. (Both are examples.)
+- “Fenced backyard” describes the property.
+- “Perfect for a young family” describes a buyer. (Both are examples.)
 
 If the sentence is about the person, rewrite it as a fact about the home.
 
@@ -53,11 +53,11 @@ The table below follows the five sections of the 1995 HUD memo. The phrases in q
 
 | Category | Wording to avoid | Wording the memo treats as acceptable |
 | --- | --- | --- |
-| Race, color, national origin | Describing the housing, the current residents or the neighbors in racial or ethnic terms, such as "white family home" or "no Irish" | "master bedroom," "rare find," "desirable neighborhood" |
-| Religion | Explicit preferences such as "no Jews" or "Christian home"; a religious name or symbol used without a nondiscrimination disclaimer | "apartment complex with chapel," "kosher meals available"; secular holiday images |
-| Sex | An explicit preference for one sex in a single-family home or a separate unit | "master bedroom," "mother-in-law suite," "bachelor apartment" |
-| Disability | Explicit exclusions such as "no wheelchairs" | "great view," "fourth-floor walk-up," "walk-in closets," "jogging trails," "walk to bus-stop," "non-smoking," "sober," "wheelchair ramp" |
-| Familial status | Preferences for adults, couples or singles; limits on the number or ages of children | "two bedroom," "cozy," "family room," "no bicycles allowed," "quiet streets" |
+| Race, color, national origin | Describing the housing, the current residents or the neighbors in racial or ethnic terms, such as “white family home” or “no Irish” | “master bedroom,” “rare find,” “desirable neighborhood” |
+| Religion | Explicit preferences such as “no Jews” or “Christian home”; a religious name or symbol used without a nondiscrimination disclaimer | “apartment complex with chapel,” “kosher meals available”; secular holiday images |
+| Sex | An explicit preference for one sex in a single-family home or a separate unit | “master bedroom,” “mother-in-law suite,” “bachelor apartment” |
+| Disability | Explicit exclusions such as “no wheelchairs” | “great view,” “fourth-floor walk-up,” “walk-in closets,” “jogging trails,” “walk to bus-stop,” “non-smoking,” “sober,” “wheelchair ramp” |
+| Familial status | Preferences for adults, couples or singles; limits on the number or ages of children | “two bedroom,” “cozy,” “family room,” “no bicycles allowed,” “quiet streets” |
 
 Two cautions before you treat the right-hand column as a safe list:
 
@@ -70,15 +70,15 @@ The harder cases are words that name no protected class but can signal who is we
 
 **Catch words.** Virginia's regulation lists terms used in a discriminatory context, including restricted, exclusive, private, integrated, traditional, board approval and membership approval.
 
-**MLS caution words.** OneKey MLS publishes a list of prohibited words and a separate column of caution words, last updated December 10, 2025. Its prohibited list includes entries such as "Able-bodied," "Adults preferred," "Couples only" and "Healthy only." Its caution column includes "Close to…," "Near…," "Perfect for…," "Prestigious," "Private" and "Quality neighborhood," and the MLS describes caution words as possible red flags for enforcement agencies.
+**MLS caution words.** OneKey MLS publishes a list of prohibited words and a separate column of caution words, last updated December 10, 2025. Its prohibited list includes entries such as “Able-bodied,” “Adults preferred,” “Couples only” and “Healthy only.” Its caution column includes “Close to…,” “Near…,” “Perfect for…,” “Prestigious,” “Private” and “Quality neighborhood,” and the MLS describes caution words as possible red flags for enforcement agencies.
 
 **Directions and landmarks.** Virginia's regulation also covers directions and area descriptions. Directions that reference a racial or national origin landmark, and descriptions that name facilities serving a particular race, national origin or religion, can indicate a preference.
 
 What to do with this in practice:
 
-- State distances to neutral facilities: transit, grocery, parks, highways. HUD's memo treats "walk to bus-stop" as a neighborhood description, not a preference.
+- State distances to neutral facilities: transit, grocery, parks, highways. HUD's memo treats “walk to bus-stop” as a neighborhood description, not a preference.
 - Do not use a house of worship, a private club or a private school as your location marker.
-- Replace value judgments about the area ("prestigious," "quality") with things a buyer can verify: sidewalks, lot sizes, street lighting, community pool.
+- Replace value judgments about the area (“prestigious,” “quality”) with things a buyer can verify: sidewalks, lot sizes, street lighting, community pool.
 - Pull your own MLS word list. OneKey's is one example, and your MLS may be stricter or looser.
 
 ## It is not only the remarks field
@@ -96,13 +96,13 @@ All phrases in this table are examples written for this article, not quotes from
 
 | Instead of (example) | The problem | Write (example) |
 | --- | --- | --- |
-| "Perfect for a young family" | Describes the buyer; familial status | "Four bedrooms, fenced backyard, playground at the end of the block" |
-| "Ideal for empty nesters" | Describes the buyer; age and familial status | "Single-level floor plan with the primary suite on the main floor" |
-| "Great bachelor pad" | Describes the buyer; sex and familial status | "One-bedroom loft with an open living area" |
-| "Two blocks from the church" | Religious landmark as location marker | "Two blocks from the Main Street bus line and a grocery store" |
-| "Exclusive, prestigious community" | Catch words about who belongs | "Gated entrance, community pool and clubhouse" |
-| "Not suitable for wheelchair users" | Excludes people with disabilities | "Third-floor unit, stairs only, no elevator" |
-| "Mature tenants preferred" | Preference by age and familial status | "12-month lease, no smoking" |
+| “Perfect for a young family” | Describes the buyer; familial status | “Four bedrooms, fenced backyard, playground at the end of the block” |
+| “Ideal for empty nesters” | Describes the buyer; age and familial status | “Single-level floor plan with the primary suite on the main floor” |
+| “Great bachelor pad” | Describes the buyer; sex and familial status | “One-bedroom loft with an open living area” |
+| “Two blocks from the church” | Religious landmark as location marker | “Two blocks from the Main Street bus line and a grocery store” |
+| “Exclusive, prestigious community” | Catch words about who belongs | “Gated entrance, community pool and clubhouse” |
+| “Not suitable for wheelchair users” | Excludes people with disabilities | “Third-floor unit, stairs only, no elevator” |
+| “Mature tenants preferred” | Preference by age and familial status | “12-month lease, no smoking” |
 
 The pattern is the same every time: delete the person, keep the fact that made you think of that person. The formula in our guide to [writing an MLS listing description](https://realtycopilot.app/blog/how-to-write-mls-listing-description-ai/) starts from property facts for the same reason.
 
@@ -112,11 +112,11 @@ Run this on the remarks, captions, flyer and social post before anything goes li
 
 1. No sentence names or hints at race, color, religion, sex, disability, familial status or national origin.
 2. No sentence names a class your state adds (for example age, source of income, sexual orientation, gender identity). Check your state's list.
-3. No "perfect for," "ideal for" or "great for" followed by a type of person.
+3. No “perfect for,” “ideal for” or “great for” followed by a type of person.
 4. No preferences passed along from the seller or landlord about who should buy or rent.
 5. Location is described with neutral facilities and distances, not houses of worship, private clubs or private schools.
 6. Area value judgments are replaced with verifiable features.
-7. Accessibility features are stated as features ("ramp to front entrance"), not as a statement about who the home suits.
+7. Accessibility features are stated as features (“ramp to front entrance”), not as a statement about who the home suits.
 8. Age-restricted wording appears only if the community legally qualifies as housing for older persons, and you have that in writing.
 9. Photos, captions and staging pass the same test as the text.
 10. The final text has been run against your MLS's word list.
@@ -136,13 +136,13 @@ The cheapest fix is the one before publication. Editing a sentence takes a minut
 
 ## FAQ
 
-### Is "master bedroom" a fair housing violation?
+### Is “master bedroom” a fair housing violation?
 
-HUD's 1995 memo says no: it lists "master bedroom" among commonly used physical descriptions that do not violate the Act. That is federal guidance only. Check whether your MLS or brokerage has its own preferred term before you use it.
+HUD's 1995 memo says no: it lists “master bedroom” among commonly used physical descriptions that do not violate the Act. That is federal guidance only. Check whether your MLS or brokerage has its own preferred term before you use it.
 
-### Can I write "walking distance to" or "close to" in a listing?
+### Can I write “walking distance to” or “close to” in a listing?
 
-HUD's memo treats neighborhood descriptions such as "walk to bus-stop" as acceptable. What follows the phrase is what matters. Naming transit, parks or shops describes the location; naming a house of worship or a facility that serves one group can indicate a preference under rules like Virginia's. Some MLSs, including OneKey, list "Close to…" and "Near…" as caution words, so check your MLS.
+HUD's memo treats neighborhood descriptions such as “walk to bus-stop” as acceptable. What follows the phrase is what matters. Naming transit, parks or shops describes the location; naming a house of worship or a facility that serves one group can indicate a preference under rules like Virginia's. Some MLSs, including OneKey, list “Close to…” and “Near…” as caution words, so check your MLS.
 
 ### Can I advertise a 55+ community as 55+?
 
@@ -150,7 +150,7 @@ Only when the community legally qualifies. Virginia's regulation exempts housing
 
 ### Can I mention accessibility features?
 
-Yes. HUD's memo treats descriptions of accessibility features such as "wheelchair ramp" as lawful, and Virginia's regulation allows ads to mention accessible housing. State the feature and stop there.
+Yes. HUD's memo treats descriptions of accessibility features such as “wheelchair ramp” as lawful, and Virginia's regulation allows ads to mention accessible housing. State the feature and stop there.
 
 ### Do these rules apply to a description written with AI?
 
