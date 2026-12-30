@@ -34,6 +34,10 @@ class_name = "Counter"
 tag = "v1"
 new_sqlite_classes = ["Counter"]
 
+# The daily letter to ourselves about activity on the service: 06:00 UTC (08:00 in Kyiv in winter).
+[triggers]
+crons = ["0 6 * * *"]
+
 # Sign-in links by e-mail (Cloudflare Email Sending; the domain is onboarded in the dashboard).
 [[send_email]]
 name = "EMAIL"
