@@ -55,7 +55,7 @@ const SCHEMA = [
 ];
 // Columns added after the first release. They are added to an existing database the first time a Worker starts.
 const COLUMNS = {
-  listings: { active: 'INTEGER DEFAULT 1', notes: 'TEXT', look: 'TEXT' },   // active = 0: the page says the listing is no longer available
+  listings: { active: 'INTEGER DEFAULT 1', notes: 'TEXT', look: 'TEXT', notice: 'TEXT' },   // active = 0: the page says the listing is no longer available
   leads: { listing_title: 'TEXT' },                                         // kept so a request stays readable after its listing is deleted
   photos: { tidy_tries: 'INTEGER DEFAULT 0' },
   // the agent's own photo, website and messenger names; a short public name for the agent's page; and whether photos carry the agent's name
@@ -377,7 +377,7 @@ async function state(env, user) {
   };
 }
 
-const LISTING_FIELDS = { ptype: 60, title: 120, location: 160, price: 40, beds: 8, baths: 8, sqft: 12, features: 600, description: 3000, notes: 3000 };   // notes: the agent's own words, never shown on the page
+const LISTING_FIELDS = { ptype: 60, title: 120, location: 160, price: 40, beds: 8, baths: 8, sqft: 12, features: 600, description: 3000, notes: 3000, notice: 240 };   // notes: the agent's own words, never shown on the page; notice: one line shown above everything on the page (e.g. "Private preview for ...")
 function listingInput(b) {
   const out = {};
   for (const [k, max] of Object.entries(LISTING_FIELDS)) if (k in b) out[k] = clean(b[k], max);
@@ -1137,6 +1137,7 @@ ${tiles.length ? `<div class="tiles">${tiles.map(([v, k]) => `<div><b>${esc(v)}<
   const rest = layout === 'gallery' ? '' : photos.length > 1 ? `<div class="grid">${photos.slice(1).map((p) => shot(p, 'cell', false)).join('')}</div>` : '';
   const agent = agentBlock(a, true);
   return `${pageHead(l.title + (l.location ? ' — ' + l.location : ''), l.description || l.title, photos[0] ? (photos[0].useEdited ? photos[0].edited : photos[0].original) : null, dark)}<body class="${layout}${dark ? ' dark' : ''}"><main class="wrap">
+${l.notice ? `<p style="margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#fff4c2;color:#2b2400;font-size:14px;line-height:1.4">${esc(l.notice)}</p>` : ''}
 ${top}
 ${rest}
 ${altered ? '<p class="note">Photos marked “Digitally altered” were tidied with AI: loose clutter and personal items were removed. Nothing about the property itself was changed, and the original of each photo is one tap away.</p>' : ''}
@@ -1148,7 +1149,7 @@ ${agent ? `<section class="card"><h2>Listed by</h2>${agent}</section>` : ''}
 <label for="lc">Phone or e-mail *</label><input id="lc" required autocomplete="email" maxlength="160">
 <label for="lm">Message</label><textarea id="lm" rows="3" maxlength="1000" placeholder="${off ? 'What are you looking for?' : rent ? 'When would you like to move in?' : 'When would you like to see it?'}"></textarea>
 <button type="submit">Send request</button><span id="ls" role="status" aria-live="polite"></span></form></section>
-<p class="foot">Page made with <a href="https://realtycopilot.app/">RealtyCopilot</a> — listing pages for agents and owners, free to start.</p>
+<p class="foot">Page made with <a href="https://realtycopilot.app/?utm_source=listing-page&utm_medium=footer">RealtyCopilot</a> — listing pages for agents and owners, free to start.</p>
 </main><div class="cta" role="region" aria-label="Contact"><a href="#ask">${ask}</a></div><script>
 document.getElementById('lead').addEventListener('submit',async function(e){e.preventDefault();var s=document.getElementById('ls');s.className='';s.textContent='Sending…';
 try{var r=await fetch('/api/app/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:${JSON.stringify(l.slug)},name:document.getElementById('ln').value,contact:document.getElementById('lc').value,message:document.getElementById('lm').value})});
@@ -1173,7 +1174,7 @@ async function agentPage(env, handle) {
 <h1>${esc(who)}</h1>
 <section style="margin-top:14px">${agentBlock(a, false, who)}</section>
 <section class="card"><h2>${rows.length ? 'On the market now' : 'No listings on the market right now'}</h2>${rows.length ? `<div class="list">${items}</div>` : '<p class="loc">Reach out with the buttons above to ask what is coming up.</p>'}</section>
-<p class="foot">Page made with <a href="https://realtycopilot.app/">RealtyCopilot</a> — listing pages for agents and owners, free to start.</p>
+<p class="foot">Page made with <a href="https://realtycopilot.app/?utm_source=listing-page&utm_medium=footer">RealtyCopilot</a> — listing pages for agents and owners, free to start.</p>
 </main></body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
