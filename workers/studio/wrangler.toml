@@ -46,8 +46,8 @@ name = "EMAIL"
 IMAGE_MODEL = "gpt-image-2.6-sunburst"   # gpt-image-2 is shut down by OpenAI on 10 Feb 2027
 IMAGE_QUALITY = "medium"
 DAY_LIMIT_IP = "12"                       # edited photos per visitor per day without a cabinet
-DAY_LIMIT_IP_ACCOUNT = "40"               # the same for a visitor with a cabinet (a listing holds up to 20 photos)
-DAY_LIMIT_ALL = "150"                     # hard ceiling for the whole site per day: protects the OpenAI bill
+DAY_LIMIT_IP_ACCOUNT = "400"              # per cabinet per day. Raised from 40 on 31 Dec 2026 for the preview campaign; monthly plan quotas still cap every other cabinet
+DAY_LIMIT_ALL = "600"                     # hard ceiling for the whole site per day: protects the OpenAI bill. Raised from 150 on 31 Dec 2026 for the preview campaign
 
 [observability]
 enabled = true
