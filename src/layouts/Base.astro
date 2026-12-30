@@ -50,7 +50,7 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
 </head>
   <body class="bg-white text-gray-900 min-h-screen flex flex-col">
     <!-- Header -->
-    {!bare && <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    {!bare && <header data-place="nav" class="bg-white border-b border-gray-200 sticky top-0 z-50">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
           <!-- Logo -->
@@ -102,7 +102,7 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
     </main>
 
     <!-- Footer -->
-    {!bare && <footer class="bg-gray-900 text-gray-400 mt-16">
+    {!bare && <footer data-place="footer" class="bg-gray-900 text-gray-400 mt-16">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div class="flex flex-col md:flex-row items-center justify-between gap-4">
           <div class="flex items-center gap-2 text-white font-semibold">
@@ -151,9 +151,21 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
       gtag('config', 'G-T1HYTYT5NF');
       // Second GA4 property: this site only. The first one is shared by all sites.
       gtag('config', 'G-NR3JFKM1CM');
-      // What people press. One listener for the whole site; a page can also call rcEvent itself (a sent form, a published listing).
-      // Only the name of the action, the words on the button and the page are sent: nothing a visitor typed.
-      window.rcEvent = function (name, params) { try { gtag('event', name, Object.assign({ page_path: location.pathname }, params || {})); } catch (e) {} };
+      // Where this person first came from: the campaign tag on the link, else the site that linked here.
+      // Kept in this browser for 30 days, so a form sent or a cabinet opened later still knows its source.
+      var RC_SRC = 'direct';
+      try {
+        var q = new URLSearchParams(location.search), here = '', kept = (localStorage.getItem('rc_src') || '').split('|');
+        if (q.get('utm_source')) here = [q.get('utm_source'), q.get('utm_medium'), q.get('utm_campaign')].filter(Boolean).join('/');
+        else if (document.referrer && new URL(document.referrer).hostname !== location.hostname) here = 'ref:' + new URL(document.referrer).hostname;
+        var fresh = kept[0] && Date.now() - Number(kept[1] || 0) < 30 * 864e5;
+        if (!fresh && here) localStorage.setItem('rc_src', here.slice(0, 80) + '|' + Date.now());
+        RC_SRC = (fresh ? kept[0] : here) || 'direct';
+      } catch (e) {}
+      window.rcSrc = RC_SRC;
+      // What people do on the site. One place for the whole site; a page can also call rcEvent itself (a sent form, a published listing).
+      // Only the name of the action, the words on the button, the page and the first source are sent: nothing a visitor typed.
+      window.rcEvent = function (name, params) { try { gtag('event', name, Object.assign({ page_path: location.pathname, first_src: RC_SRC }, params || {})); } catch (e) {} };
       document.addEventListener('click', function (e) {
         var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
         if (!a) return;
@@ -163,8 +175,37 @@ const finalOgImage = ogImage || 'https://realtycopilot.app/og-default.png';
         else if (h.indexOf('#testers') > -1) name = 'go_to_tester_form';
         else if (/^https?:\/\/(www\.)?commission-calc\.com/.test(h)) name = 'to_commission_calc';
         else if (/^mailto:/.test(h)) name = 'email_link';
-        if (name) window.rcEvent(name, { link_text: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) });
+        var box = a.closest('[data-place]');
+        if (name) window.rcEvent(name, { link_text: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60), place: box ? box.getAttribute('data-place') : 'other' });
       });
+      // Reading behaviour on the public pages (not in the cabinet, not on listing pages): how far people scroll,
+      // which sections they reach, whether they stay half a minute, which question they open.
+      if (!/^\/(app|l|a|m)\//.test(location.pathname)) (function () {
+        var marks = [25, 50, 75, 90], done = {}, busy = false;
+        function depth() {
+          busy = false;
+          var d = document.documentElement, total = d.scrollHeight - window.innerHeight;
+          if (total <= 0) return;
+          var pct = Math.round((window.scrollY || d.scrollTop) / total * 100);
+          marks.forEach(function (m) { if (pct >= m && !done[m]) { done[m] = 1; window.rcEvent('scroll_depth', { percent: m }); } });
+        }
+        window.addEventListener('scroll', function () { if (!busy) { busy = true; setTimeout(depth, 250); } }, { passive: true });
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); window.rcEvent('section_view', { section: x.target.getAttribute('data-section') }); } });
+          }, { threshold: 0.3 });
+          document.querySelectorAll('[data-section]').forEach(function (el) { io.observe(el); });
+        }
+        var seen = 0, tick = setInterval(function () {
+          if (document.visibilityState !== 'visible') return;
+          seen += 5;
+          if (seen === 30) { window.rcEvent('engaged_30s'); clearInterval(tick); }
+        }, 5000);
+        document.addEventListener('toggle', function (e) {
+          var d = e.target;
+          if (d && d.tagName === 'DETAILS' && d.open) { var sm = d.querySelector('summary'); window.rcEvent('faq_open', { question: sm ? (sm.textContent || '').replace(/\s+/g, ' ').replace(/\+$/, '').trim().slice(0, 80) : '' }); }
+        }, true);
+      })();
     </script>
   </body>
 </html>
