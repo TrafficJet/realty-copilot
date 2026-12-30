@@ -200,6 +200,23 @@ async function loginRequest(req, env, user) {
   return json({ ok: true });
 }
 const codeSecret = (email, code) => `code:${email}:${code}`;
+// The app link, sent to someone who asked for it on the landing page. Only what they asked for: the link and how to use it.
+// One address gets at most two of these a day, so the form cannot be used to flood someone else's inbox.
+async function sendAppLink(env, email, src) {
+  try {
+    if (!(await dayCounter(env).bump('applink:' + email, 2))) return true;      // already sent today: the answer stays the same
+    const link = 'https://realtycopilot.app/app/?utm_source=email&utm_medium=phone-link&utm_campaign=' + encodeURIComponent((src || 'direct').replace(/[^a-z0-9._-]+/g, '-').slice(0, 60));
+    if (!env.EMAIL || env.DEV_LOG_LINKS) { console.log('DEV app link for', email, link); return true; }
+    const how = 'Open it on your phone. Take photos of the rooms, say a few words, and share the page.';
+    const why = 'You get this e-mail because this address was entered on realtycopilot.app. If that was not you, ignore it.';
+    await env.EMAIL.send({
+      to: email, from: LOGIN_FROM, subject: 'Your RealtyCopilot link',
+      text: `Here is the link you asked for:\n\n${link}\n\n${how}\n\n${why}`,
+      html: `<p>Here is the link you asked for:</p><p><a href="${link}" style="display:inline-block;background:#111114;color:#fff;font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none">Open RealtyCopilot</a></p><p>${how}</p><p style="color:#6b7280;font-size:13px">${why}</p>`,
+    });
+    return true;
+  } catch (e) { console.log('app link mail failed', e && e.code, String(e).slice(0, 200)); return false; }
+}
 // Tells the owner about a new request, at the address they signed in with: the only address we know is theirs.
 // (The e-mail in the profile is shown on pages but never confirmed, so nothing is sent there.) Never fails the request.
 async function notifyLead(env, l, lead) {
@@ -638,17 +655,24 @@ async function api(req, env, url, path) {
     return json({ ok: true });
   }
 
-  // public: someone on the landing page leaves an e-mail — to test the product, or to hear when the paid plan opens
+  // public: someone on the landing page leaves an e-mail — to test the product, to hear when the paid plan opens,
+  // or to get the app link on their phone (they are reading on a computer, the app is made for the phone).
+  // `src` is where their first visit came from (the campaign tag kept by the site), so a lead can be traced to its source.
   if (path === 'interest' && method === 'POST') {
     const b = await req.json().catch(() => ({}));
+    if (clean(b.hp, 60)) return json({ ok: true });      // a field people never see was filled in: a script; nothing is saved or sent
     const email = clean(b.email, 160).toLowerCase();
     if (!EMAIL_RE.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
     const ip = req.headers.get('CF-Connecting-IP') || '0';
     if (!(await dayCounter(env).bump('interest:' + ip, 6))) return json({ error: 'Too many requests today. Try again tomorrow.' }, 429);
-    const kind = b.kind === 'paid' ? 'paid plan' : 'tester', role = ['agent', 'owner', 'other'].includes(b.role) ? b.role : '';
-    const note = [kind, role, clean(b.message, 600)].filter(Boolean).join(' | ');
-    await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), null, email, note, now()).run();
+    const kind = b.kind === 'paid' ? 'paid plan' : b.kind === 'link' ? 'phone link' : 'tester', role = ['agent', 'owner', 'other'].includes(b.role) ? b.role : '';
+    const src = clean(b.src, 120).toLowerCase().replace(/[^a-z0-9 _./:+-]/g, '').slice(0, 80);
+    const note = [kind, role, clean(b.message, 600), src && 'src: ' + src].filter(Boolean).join(' | ');
+    let mailed = true;
+    if (b.kind === 'link') mailed = await sendAppLink(env, email, src);      // the link first: a lead we could not answer is still kept below
+    await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), null, email, mailed ? note : note + ' | link not sent', now()).run();
     await toSheet(env, email, note);
+    if (!mailed) return json({ error: 'We could not send the e-mail right now. Open realtycopilot.app/app on your phone instead.', code: 'mail' }, 502);
     return json({ ok: true });
   }
 
