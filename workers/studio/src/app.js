@@ -200,6 +200,55 @@ async function loginRequest(req, env, user) {
   return json({ ok: true });
 }
 const codeSecret = (email, code) => `code:${email}:${code}`;
+// ---------- Telling ourselves what happens on the service ----------
+// Mail goes to the service mailbox and to the addresses in the NOTIFY_TO setting (comma-separated, kept in the Worker's
+// settings, never in this file). At most 60 such letters a day; a failure here never fails the visitor's request.
+const OWNER_NOTIFY = 'hello@realtycopilot.app';
+const ownerInboxes = (env) => [OWNER_NOTIFY, ...String(env.NOTIFY_TO || '').split(',').map((x) => x.trim().toLowerCase()).filter((x) => EMAIL_RE.test(x))]
+  .filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
+async function notifyOwner(env, subject, lines, counted = true) {
+  try {
+    if (counted && !(await dayCounter(env).bump('ownermail', 60))) return;
+    const text = lines.filter(Boolean).join('\n'), subj = String(subject).replace(/[\r\n]+/g, ' ').slice(0, 140);
+    if (!env.EMAIL || env.DEV_LOG_LINKS) { console.log('DEV owner mail |', subj, '|', text.replace(/\n/g, ' / ')); return; }
+    for (const to of ownerInboxes(env)) await env.EMAIL.send({ to, from: LOGIN_FROM, subject: subj, text });
+  } catch (e) { console.log('owner mail failed', e && e.code, String(e).slice(0, 200)); }
+}
+// Once a day (see [triggers] in wrangler.toml): what happened in the last 24 hours, and the totals.
+export async function dailyDigest(env) {
+  await ensureSchema(env);
+  const since = new Date(Date.now() - 86400000).toISOString();
+  const one = (q, ...b) => env.DB.prepare(q).bind(...b).first().then((r) => (r && r.n) || 0);
+  const all = (q, ...b) => env.DB.prepare(q).bind(...b).all().then((r) => r.results);
+  const [cab, pub, drafts, photos, tidied, forms, reqs, codes] = await Promise.all([
+    all("SELECT COALESCE(src, 'direct') AS src, COUNT(*) AS n FROM users WHERE created > ? GROUP BY 1 ORDER BY n DESC LIMIT 12", since),
+    all("SELECT title, location FROM listings WHERE status = 'published' AND updated > ? AND created > ? ORDER BY updated DESC LIMIT 10", since, since),
+    one("SELECT COUNT(*) AS n FROM listings WHERE created > ?", since),
+    one('SELECT COUNT(*) AS n FROM photos WHERE created > ?', since),
+    one('SELECT COUNT(*) AS n FROM photos WHERE created > ? AND has_edit = 1', since),
+    all('SELECT note FROM waitlist WHERE created > ? ORDER BY created DESC LIMIT 20', since),
+    one('SELECT COUNT(*) AS n FROM leads WHERE created > ?', since),
+    one("SELECT COUNT(*) AS n FROM users WHERE plan = 'tester' AND code IS NOT NULL"),
+  ]);
+  const [tUsers, tPub, tForms, tReqs] = await Promise.all([
+    one('SELECT COUNT(*) AS n FROM users'), one("SELECT COUNT(*) AS n FROM listings WHERE status = 'published'"),
+    one('SELECT COUNT(*) AS n FROM waitlist'), one('SELECT COUNT(*) AS n FROM leads'),
+  ]);
+  const newCab = cab.reduce((a, x) => a + x.n, 0), quiet = !newCab && !drafts && !forms.length && !reqs;
+  const lines = [
+    `RealtyCopilot, last 24 hours (to ${now().slice(0, 16).replace('T', ' ')} UTC)`, '',
+    `New cabinets: ${newCab}`, ...cab.map((x) => `  ${x.n} from ${x.src}`),
+    `New listings started: ${drafts}`, `Listings published: ${pub.length}`, ...pub.map((x) => `  ${String(x.title || '').slice(0, 70)} (${String(x.location || '').slice(0, 40)})`),
+    `Photos added: ${photos}, of them tidied by AI: ${tidied}`,
+    `Forms sent on the site: ${forms.length}`, ...forms.map((x) => `  ${String(x.note || '').slice(0, 120)}`),
+    `Buyer requests on listing pages: ${reqs}`, '',
+    `Totals: ${tUsers} cabinets, ${tPub} published listings, ${tForms} forms, ${tReqs} buyer requests, ${codes} cabinets on a tester code.`,
+    '', 'Addresses of people who sent a form are in the database and in the sign-ups sheet, not in this letter.',
+  ];
+  await notifyOwner(env, quiet ? 'RealtyCopilot daily: nothing new' : `RealtyCopilot daily: ${newCab} cabinets, ${pub.length} published, ${forms.length} forms, ${reqs} requests`, lines, false);
+  return lines;
+}
+
 // The app link, sent to someone who asked for it on the landing page. Only what they asked for: the link and how to use it.
 // One address gets at most two of these a day, so the form cannot be used to flood someone else's inbox.
 async function sendAppLink(env, email, src) {
@@ -672,6 +721,7 @@ async function api(req, env, url, path) {
     if (b.kind === 'link') mailed = await sendAppLink(env, email, src);      // the link first: a lead we could not answer is still kept below
     await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), null, email, mailed ? note : note + ' | link not sent', now()).run();
     await toSheet(env, email, note);
+    await notifyOwner(env, `New form: ${kind}`, [`Kind: ${kind}`, role && `Role: ${role}`, `E-mail: ${email}`, clean(b.message, 600) && `Message: ${clean(b.message, 600)}`, `First source: ${src || 'not known'}`, b.kind === 'link' && (mailed ? 'The app link was sent.' : 'The app link could NOT be sent.')]);
     if (!mailed) return json({ error: 'We could not send the e-mail right now. Open realtycopilot.app/app on your phone instead.', code: 'mail' }, 502);
     return json({ ok: true });
   }
@@ -710,6 +760,7 @@ async function api(req, env, url, path) {
     await env.DB.prepare("UPDATE users SET plan = 'tester', plan_until = ?, plan_edits = ?, code = ?, edits_month = NULL, edits_month_used = 0 WHERE id = ?")
       .bind(until.toISOString(), row.edits_month || TESTER_EDITS, code, user.id).run();
     const fresh = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(user.id).first();
+    await notifyOwner(env, 'Tester code switched on', [`Code note: ${row.note || 'none'}`, `Uses: ${(row.uses || 0) + 1} of ${row.max_uses}`, `Cabinet source: ${user.src || 'not known'}`, `Until: ${until.toISOString().slice(0, 10)}`]);
     return json({ ok: true, ...(await state(env, fresh)) });
   }
 
@@ -767,6 +818,7 @@ async function api(req, env, url, path) {
     if (!EMAIL_RE.test(email)) return json({ error: 'That e-mail does not look right.' }, 400);
     await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), user.id, email, clean(b.note, 300), now()).run();
     await toSheet(env, email, 'in the app | ' + clean(b.note, 300));
+    await notifyOwner(env, 'New form in the app: paid plan interest', [`E-mail: ${email}`, `Note: ${clean(b.note, 300) || 'none'}`, `Cabinet source: ${user.src || 'not known'}`]);
     return json({ ok: true });
   }
   // A note from someone using the app or the cabinet: what went wrong or what is missing.
@@ -780,6 +832,7 @@ async function api(req, env, url, path) {
     const note = ['feedback', clean(b.where, 60) || 'unknown', text, clean(b.log, 300)].filter(Boolean).join(' | ');
     await env.DB.prepare('INSERT INTO waitlist (id, user_id, email, note, created) VALUES (?, ?, ?, ?, ?)').bind('w_' + rid(12), user.id, email || null, note, now()).run();
     await toSheet(env, email || 'no-reply-wanted@realtycopilot.app', note);
+    await notifyOwner(env, 'A note from a user: something not working', [`Where: ${clean(b.where, 60) || 'unknown'}`, `Text: ${text}`, `Answer to: ${email || 'no answer wanted'}`, `Cabinet source: ${user.src || 'not known'}`]);
     return json({ ok: true });
   }
   // Deletes the cabinet and everything in it: files first, so nothing is left in storage if a later step fails.
@@ -860,6 +913,7 @@ async function api(req, env, url, path) {
         if (b.status === 'published' && l.status === 'draft' && /^new-listing-/.test(l.slug)) {
           l.slug = slugify(f.title ?? l.title) + '-' + rid(5); sets.push('slug = ?'); vals.push(l.slug);
         }
+        if (b.status === 'published' && l.status === 'draft') l.firstPublish = true;      // a draft going live: we tell ourselves
       }
       sets.push('updated = ?'); vals.push(now());
       const stmts = [env.DB.prepare(`UPDATE listings SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, l.id)];
@@ -868,6 +922,7 @@ async function api(req, env, url, path) {
       if (b.use && typeof b.use === 'object') for (const [pid, v] of Object.entries(b.use).slice(0, MAX_PHOTOS))
         stmts.push(env.DB.prepare('UPDATE photos SET use_edit = ? WHERE id = ? AND listing_id = ? AND has_edit = 1').bind(v ? 1 : 0, clean(pid, 40), l.id));
       await env.DB.batch(stmts);
+      if (l.firstPublish) await notifyOwner(env, 'A listing was published', [`Title: ${f.title ?? l.title}`, `Location: ${f.location ?? l.location}`, `Page: https://realtycopilot.app/l/${l.slug}/`, `Cabinet source: ${user.src || 'not known'}`, `Plan: ${planOf(user)}`]);
       return json({ ok: true, url: `/l/${l.slug}/` });
     }
   }
