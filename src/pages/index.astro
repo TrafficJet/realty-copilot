@@ -16,41 +16,64 @@ const features = [
   { t: 'Six looks for your page', d: 'Three layouts, each light or dark. Pick one for a listing and the page your client opens changes at once.' },
   { t: 'One link for everything you list', d: 'Your own page shows you, your contacts and every active listing. Put it in your profile bio or on a yard sign.' },
 ];
+const who = [
+  { t: 'Selling or renting it yourself', d: 'When a buyer asks “can I see it?”, send one link instead of ten photos. Share it in a message, in a local group or on a yard sign, and get every request in one place.', cta: 'Make my listing page' },
+  { t: 'Listing for clients', d: 'Have the page ready while you are still at the property. Your name, brokerage, license number and contacts are on every page, and each listing is one link to send to your clients.', cta: 'Make a client’s listing page' },
+];
+// Figures from one named, dated report; the link is shown next to them.
+const NAR = { name: 'National Association of REALTORS®, 2025 Home Buyers and Sellers Generational Trends Report', url: 'https://www.nar.realtor/sites/default/files/2025-04/2025-home-buyers-and-sellers-generational-trends-04-01-2025.pdf' };
+const proof = [
+  { n: '51%', d: 'of buyers found the home they bought on the internet' },
+  { n: '43%', d: 'took looking at properties online as the first step of their search' },
+];
 const faq = [
   { q: 'Do I need to install anything or sign up?', a: 'No. Open the app in your phone’s browser and start. Your cabinet is created on the spot, without a password. Add your e-mail later if you want to open it on another device.' },
   { q: 'Is it really free?', a: 'Your first 3 listings and 30 AI photo tidy-ups are free, with every feature included. Two paid options open soon: $15 for one more listing, or $50 a month for unlimited listings. Nothing is charged today.' },
   { q: 'What does the AI do to my photos?', a: 'It removes loose clutter and personal items, and, if you ask, cars and bins out front. It is told never to change the property itself. Each edit is checked against the original; if the room changed, the edit is discarded and your original is used. You can switch tidying off for any listing.' },
   { q: 'Can I type instead of talking?', a: 'Yes. Step 2 is a text box with a microphone in it. Type, talk, or do both; the result is the same.' },
   { q: 'Does it work for rentals?', a: 'Yes. Say or pick “for rent” and the page shows the monthly rent and a rental request form.' },
+  { q: 'Will my home sell faster with RealtyCopilot?', a: 'We cannot promise that, and nobody honestly can: the price, the location and the market decide most of it. RealtyCopilot takes care of the part you control: tidy photos, a clear description from your facts, and a page that is easy to open and easy to answer.' },
   { q: 'Is this an MLS listing?', a: 'No. RealtyCopilot makes a page with its own link that you send to clients or post where you like. It does not submit anything to an MLS.' },
   { q: 'Can I delete my listings and my data?', a: 'Yes. Delete any listing, or your whole account with everything in it, from the app. It takes effect straight away.' },
 ];
 const ld = [
   { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'RealtyCopilot', url: 'https://realtycopilot.app/', applicationCategory: 'BusinessApplication', operatingSystem: 'Web, Android',
-    description: 'Listing pages for real estate agents, made on the phone: snap the rooms, say a few words, share the link.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+    description: 'Listing pages for real estate agents and owners, made on the phone: tidy photos, a description from your own words, one link to share.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-7 py-4 text-lg font-semibold text-white hover:bg-gray-700 transition-colors';
 ---
 <Base
   title="RealtyCopilot — A Listing Page From Your Phone in Minutes"
-  description="Snap the rooms, say a few words, share the link. RealtyCopilot turns phone photos and your own words into a listing page for a sale or a rental. For agents and owners. First 3 listings free."
+  description="Make every listing look ready to sell: tidy phone photos, a description from your own words and one page to share. For agents and owners. First 3 listings free."
   canonical="https://realtycopilot.app/"
 >
   <Fragment set:html={ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('')} />
 
   <!-- Hero -->
-  <section class="bg-[#f2f2f7]">
+  <section class="bg-[#f2f2f7]" data-section="hero" data-place="hero">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 lg:pt-20 lg:pb-24 grid lg:grid-cols-2 gap-12 items-center">
       <div class="text-center lg:text-left">
-        <p class="text-sm font-semibold uppercase tracking-wide text-green-800">For agents and property owners</p>
-        <h1 class="mt-3 text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-gray-900">Snap. Speak. Share.</h1>
-        <p class="mt-5 text-xl text-gray-700 max-w-xl mx-auto lg:mx-0">A listing page from your phone in minutes. Take photos of the rooms, describe the place in your own words, and send buyers or renters the link. For agents, and for owners who sell or rent out a place themselves.</p>
+        <p class="text-sm font-semibold uppercase tracking-wide text-green-800" data-v-owner="For owners selling without an agent" data-v-agent="For real estate agents">For agents and property owners</p>
+        <h1 class="mt-3 text-5xl sm:text-6xl font-extrabold tracking-tight text-gray-900">Listings that look ready to sell.</h1>
+        <p class="mt-5 text-xl text-gray-700 max-w-xl mx-auto lg:mx-0"
+          data-v-owner="You ran the commission numbers. Now give buyers a page worth opening: tidy photos, a clear description and a button to reach you. Made on your phone, the same day."
+          data-v-agent="Buyers meet a home online first. Have its page ready before you leave the property: tidy photos, a description from your own words and one clean link for your clients.">Buyers meet a home online first. RealtyCopilot clears the clutter from your phone photos, writes the description from your own words and gives you one clean page to send, the same day you see the property.</p>
         <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
           <a href="/app/" class={cta}>Create a listing — free</a>
           <a href="/l/sample-home-lhetr/" class="inline-flex items-center justify-center rounded-2xl bg-white px-7 py-4 text-lg font-semibold text-gray-900 hover:bg-gray-100 transition-colors">See a sample page</a>
         </div>
-        <p class="mt-4 text-sm text-gray-600">No sign-up, no card. Your first 3 listings are free.</p>
+        <p class="mt-4 text-sm text-gray-600">Snap. Speak. Share. No sign-up, no card. Your first 3 listings are free.</p>
+        <form class="rc-lead mt-6 max-w-xl mx-auto lg:mx-0 rounded-2xl bg-white p-4 text-left" data-kind="link" data-place="hero">
+          <label for="hl-email" class="block text-sm font-semibold text-gray-900">Reading on a computer? Send the link to your phone.</label>
+          <div class="mt-2 flex flex-col sm:flex-row gap-2">
+            <input id="hl-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="rc-in flex-1" />
+            <input name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="rc-hp" />
+            <button type="submit" class="rc-go">Send me the link</button>
+          </div>
+          <p class="rc-st mt-2 text-sm text-gray-700" role="status" aria-live="polite"></p>
+          <p class="mt-1 text-xs text-gray-600">One e-mail with the link. We may also write to you about RealtyCopilot. <a href="/privacy/" class="underline">Privacy policy</a>.</p>
+        </form>
       </div>
       <div class="flex justify-center">
         <div class="rc-phone">
@@ -59,10 +82,48 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
       </div>
     </div>
   </section>
+  <script is:inline>
+    // A visitor from a commission-calc card sees wording for their case: an owner selling without an agent, or an agent.
+    (function () {
+      var v = 'default';
+      try {
+        var q = new URLSearchParams(location.search), who = q.get('utm_content') || '', camp = q.get('utm_campaign') || '';
+        if (q.get('utm_source') === 'commission-calc') v = who === 'agent' ? 'agent' : (who === 'fsbo' || who === 'owner' || /state|city|fsbo|seller/.test(camp)) ? 'owner' : 'default';
+      } catch (e) {}
+      if (v !== 'default') document.querySelectorAll('[data-v-' + v + ']').forEach(function (el) { el.textContent = el.getAttribute('data-v-' + v); });
+      window.rcVariant = v;
+    })();
+  </script>
+
+  <!-- Why it matters -->
+  <section id="why" data-section="why" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 lg:pt-20 scroll-mt-20">
+    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Buyers see the listing before they see the home</h2>
+    <div class="mt-8 grid sm:grid-cols-2 gap-5 max-w-3xl mx-auto">
+      {proof.map((x) => (
+        <div class="rounded-3xl bg-[#f2f2f7] p-7 text-center">
+          <p class="text-5xl font-extrabold text-gray-900">{x.n}</p>
+          <p class="mt-2 text-gray-700">{x.d}</p>
+        </div>
+      ))}
+    </div>
+    <p class="mt-4 text-xs text-gray-500 text-center">Source: <a href={NAR.url} rel="noopener noreferrer" class="underline">{NAR.name}</a>.</p>
+    <p class="mt-6 text-lg text-gray-700 text-center max-w-2xl mx-auto">So the photos and the page do the first showing. RealtyCopilot is built to make both look their best, without changing the home itself.</p>
+  </section>
+
+  <!-- Before and after -->
+  <section id="photos" data-section="photos" data-place="photos" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 lg:pt-20 scroll-mt-20">
+    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">The same room, ready to show</h2>
+    <p class="mt-3 text-lg text-gray-600 text-center max-w-2xl mx-auto">AI clears loose clutter and personal items and can balance the light. It is told never to change the room itself, and every edit is checked against your original.</p>
+    <figure class="mt-8">
+      <img src="/images/landing-photo-before-after.jpg" width="1500" height="520" loading="lazy" class="w-full h-auto rounded-3xl" alt="A bedroom before and after tidy-up: the unmade bed with clothes on it becomes a made bed in better light; the walls, window, wardrobe and floor are the same" />
+      <figcaption class="mt-3 text-sm text-gray-600 text-center">A demo photo. Every tidied photo carries a “Digitally altered” label, and the original stays one tap away for the buyer.</figcaption>
+    </figure>
+    <div class="mt-8 text-center"><a href="/app/" class={cta}>Tidy my listing photos — free</a></div>
+  </section>
 
   <!-- How it works -->
-  <section id="how" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 scroll-mt-20">
-    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Three steps, on the phone you already have</h2>
+  <section id="how" data-section="how" data-place="how" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 scroll-mt-20">
+    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">A polished listing before you leave the driveway</h2>
     <p class="mt-3 text-lg text-gray-600 text-center max-w-2xl mx-auto">No laptop, no template to fill in. Most of the work happens while you are still at the property.</p>
     <ol class="mt-10 grid md:grid-cols-3 gap-6 list-none p-0">
       {steps.map((s) => (
@@ -87,8 +148,8 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
   </section>
 
   <!-- Looks -->
-  <section id="looks" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20 scroll-mt-20">
-    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">One listing, six looks</h2>
+  <section id="looks" data-section="looks" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20 scroll-mt-20">
+    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Six looks, so the page fits the home</h2>
     <p class="mt-3 text-lg text-gray-600 text-center max-w-2xl mx-auto">Three layouts, each light or dark. Choose one in the app and the page your client opens changes at once.</p>
     <div class="mt-10 grid sm:grid-cols-2 gap-10 max-w-3xl mx-auto">
       <figure class="text-center">
@@ -104,7 +165,7 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
   </section>
 
   <!-- What you get -->
-  <section id="features" class="bg-[#f2f2f7] scroll-mt-20">
+  <section id="features" data-section="features" class="bg-[#f2f2f7] scroll-mt-20">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
       <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">What you get</h2>
       <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -118,8 +179,22 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
     </div>
   </section>
 
+  <!-- Who it is for -->
+  <section id="who" data-section="who" data-place="who" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 lg:pt-20 scroll-mt-20">
+    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Made for the person holding the phone</h2>
+    <div class="mt-10 grid md:grid-cols-2 gap-6">
+      {who.map((w) => (
+        <div class="rounded-3xl bg-[#f2f2f7] p-7">
+          <h3 class="text-xl font-bold text-gray-900">{w.t}</h3>
+          <p class="mt-2 text-gray-700">{w.d}</p>
+          <a href="/app/" class="mt-5 inline-flex items-center font-semibold text-gray-900 underline underline-offset-4">{w.cta} →</a>
+        </div>
+      ))}
+    </div>
+  </section>
+
   <!-- Pricing -->
-  <section id="pricing" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 scroll-mt-20">
+  <section id="pricing" data-section="pricing" data-place="pricing" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 scroll-mt-20">
     <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Simple pricing</h2>
     <div class="mt-10 grid md:grid-cols-3 gap-6">
       <div class="rounded-3xl border-2 border-gray-900 p-7 text-center">
@@ -145,7 +220,7 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
         </ul>
       </div>
     </div>
-    <form class="rc-lead mt-8 max-w-xl mx-auto" data-kind="paid">
+    <form class="rc-lead mt-8 max-w-xl mx-auto" data-kind="paid" data-place="pricing">
       <label for="paid-email" class="block text-sm font-medium text-gray-800">Nothing is charged today. Tell me the day the paid options open</label>
       <div class="mt-2 flex flex-col sm:flex-row gap-2">
         <input id="paid-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="rc-in flex-1" />
@@ -156,11 +231,11 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
   </section>
 
   <!-- Early testers -->
-  <section id="testers" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20 scroll-mt-20">
+  <section id="testers" data-section="testers" data-place="testers" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20 scroll-mt-20">
     <div class="rounded-3xl bg-gray-900 text-white p-7 sm:p-10">
-      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-center">Be one of the first testers</h2>
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-center">Try it on your next listing as a founding tester</h2>
       <p class="mt-3 text-lg text-gray-200 text-center max-w-xl mx-auto">We are looking for agents and owners to try RealtyCopilot on real listings and tell us what is missing. Testers get extra free listings and photo tidy-ups.</p>
-      <form class="rc-lead mt-7 grid gap-4" data-kind="tester">
+      <form class="rc-lead mt-7 grid gap-4" data-kind="tester" data-place="testers">
         <div>
           <label for="t-email" class="block text-sm font-medium text-gray-200">Your e-mail</label>
           <input id="t-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="rc-in dark mt-1 w-full" />
@@ -185,7 +260,7 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
   </section>
 
   <!-- FAQ -->
-  <section id="faq" class="bg-[#f2f2f7] scroll-mt-20">
+  <section id="faq" data-section="faq" class="bg-[#f2f2f7] scroll-mt-20">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
       <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">Questions people ask</h2>
       <div class="mt-8 space-y-3">
@@ -200,28 +275,54 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
   </section>
 
   <!-- Final call -->
-  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 text-center">
-    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">Your next listing can be online before you leave the driveway.</h2>
+  <section data-section="final" data-place="final" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 text-center">
+    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">Be the first link in your buyer’s hand.</h2>
+    <p class="mt-3 text-lg text-gray-600">Your next listing can be online before you leave the driveway.</p>
     <a href="/app/" class={cta + ' mt-8'}>Create a listing — free</a>
+    <form class="rc-lead mt-6 max-w-xl mx-auto rounded-2xl bg-[#f2f2f7] p-4 text-left" data-kind="link" data-place="final">
+      <label for="fl-email" class="block text-sm font-semibold text-gray-900">Not on your phone right now? Get the link by e-mail.</label>
+      <div class="mt-2 flex flex-col sm:flex-row gap-2">
+        <input id="fl-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" class="rc-in flex-1" />
+        <input name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="rc-hp" />
+        <button type="submit" class="rc-go">Send me the link</button>
+      </div>
+      <p class="rc-st mt-2 text-sm text-gray-700" role="status" aria-live="polite"></p>
+      <p class="mt-1 text-xs text-gray-600">One e-mail with the link. We may also write to you about RealtyCopilot. <a href="/privacy/" class="underline">Privacy policy</a>.</p>
+    </form>
     <p class="mt-4 text-sm text-gray-600">Works in any phone browser. The Android app was sent to Google Play in December 2026 and is in review.</p>
   </section>
 </Base>
 
 <script>
-  // The two e-mail forms on this page: testers and "tell me when the paid plan opens".
-  document.querySelectorAll('form.rc-lead').forEach((f) => f.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const st = f.querySelector('.rc-st') as HTMLElement, btn = f.querySelector('button') as HTMLButtonElement, d = new FormData(f as HTMLFormElement);
-    btn.disabled = true; st.textContent = 'Sending…';
-    try {
-      const r = await fetch('/api/app/interest', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: (f as HTMLElement).dataset.kind, email: d.get('email'), role: d.get('role') || '', message: d.get('message') || '' }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok) { (window as any).rcEvent?.((f as HTMLElement).dataset.kind === 'paid' ? 'paid_interest_sent' : 'tester_form_sent', { role: String(d.get('role') || '') }); (f as HTMLFormElement).reset(); st.textContent = (f as HTMLElement).dataset.kind === 'paid' ? 'Saved. We will write to you the day the paid options open.' : 'Thank you. We will write to you with your tester access.'; }
-      else st.textContent = j.error || 'Could not send. Try again.';
-    } catch { st.textContent = 'Connection lost. Try again.'; }
-    btn.disabled = false;
-  }));
+  // The e-mail forms on this page: "send the link to my phone", testers, and "tell me when the paid plan opens".
+  // Each sent form is a lead: it goes to the database with the first source of the visit, and to analytics as an event.
+  const ev = (name: string, p?: Record<string, unknown>) => (window as any).rcEvent?.(name, p);
+  const SENT: Record<string, [string, string]> = {
+    link: ['phone_link_sent', 'Sent. Check your inbox and open the link on your phone.'],
+    paid: ['paid_interest_sent', 'Saved. We will write to you the day the paid options open.'],
+    tester: ['tester_form_sent', 'Thank you. We will write to you with your tester access.'],
+  };
+  ev('landing_view', { variant: (window as any).rcVariant || 'default' });
+  document.querySelectorAll('form.rc-lead').forEach((f) => {
+    const el = f as HTMLFormElement, kind = el.dataset.kind || 'tester', place = el.dataset.place || 'other';
+    el.addEventListener('focusin', () => ev('lead_form_start', { lead_kind: kind, place }), { once: true });
+    el.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const st = el.querySelector('.rc-st') as HTMLElement, btn = el.querySelector('button') as HTMLButtonElement, d = new FormData(el);
+      btn.disabled = true; st.textContent = 'Sending…';
+      try {
+        const r = await fetch('/api/app/interest', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind, email: d.get('email'), role: d.get('role') || '', message: d.get('message') || '', hp: d.get('website') || '', src: (window as any).rcSrc || '' }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) {
+          ev(SENT[kind][0], { role: String(d.get('role') || ''), place });
+          ev('generate_lead', { lead_kind: kind, place });
+          el.reset(); st.textContent = SENT[kind][1];
+        } else { ev('lead_form_error', { lead_kind: kind, place, status: r.status }); st.textContent = j.error || 'Could not send. Try again.'; }
+      } catch { ev('lead_form_error', { lead_kind: kind, place, status: 0 }); st.textContent = 'Connection lost. Try again.'; }
+      btn.disabled = false;
+    });
+  });
 </script>
 
 <style>
@@ -231,6 +332,7 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
   .rc-go { border-radius: 14px; background: #111114; color: #fff; font-weight: 600; font-size: 17px; padding: 12px 20px; white-space: nowrap; }
   .rc-go.light { background: #fff; color: #111114; padding: 14px 20px; }
   .rc-go:disabled { opacity: .5; }
+  .rc-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .rc-phone { width: 290px; max-width: 78vw; border-radius: 44px; padding: 10px; background: #111114; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .35); }
   .rc-phone.sm { width: 250px; margin: 0 auto; border-radius: 40px; }
   .rc-phone img { display: block; width: 100%; height: auto; border-radius: 34px; }

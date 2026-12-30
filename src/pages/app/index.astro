@@ -830,7 +830,8 @@ import Base from '../../layouts/Base.astro';
       // where this first visit came from: the campaign tag on the link, else the site that linked here
       let src = 'direct';
       if (q.get('utm_source')) src = [q.get('utm_source'), q.get('utm_medium'), q.get('utm_campaign')].filter(Boolean).join('/');
-      else if (document.referrer) { try { src = 'ref:' + new URL(document.referrer).hostname; } catch {} }
+      else { let kept = ''; try { kept = (localStorage.getItem('rc_src') || '').split('|')[0]; } catch {}      // the first source the site remembered, e.g. the landing page they came through
+        if (kept) src = kept; else if (document.referrer) { try { const h = new URL(document.referrer).hostname; if (h !== location.hostname) src = 'ref:' + h; } catch {} } }
       const r = await call('/start', { method: 'POST', json: { src } });
       if (!r.ok) { $('ap-usage').textContent = ''; return msg(r.error || 'The cabinet is not reachable right now. Reload the page in a minute.'); }
       S = r; drawList(); loadLeads();
