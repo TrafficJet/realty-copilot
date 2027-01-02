@@ -16,7 +16,13 @@ const BASE =
   'and the same view through the windows. Do NOT add, remove, move, resize, redesign or replace any permanent feature, ' +
   'furniture or appliance. Outdoors, keep every building, shed, fence, pole, wire, tree, shrub, driveway and neighbouring ' +
   'house exactly where and how it is. Never repair structural damage: holes in walls, floors or ceilings, missing or broken ' +
-  'parts, broken fixtures, sagging or collapsed areas and large cracks stay visible exactly as they are.';
+  'parts, broken fixtures, sagging or collapsed areas and large cracks stay visible exactly as they are. ' +
+  'Never add anything that is not in the photo: no new paths, paving, steps, lamps, planting beds, shrubs, furniture, ' +
+  'blinds or decor. A dirt path stays a dirt path and bare ground does not become paving. What is seen through windows ' +
+  'and open doors stays exactly as photographed: the same buildings, trees and ground outside, never a new lawn, house or ' +
+  'garden. Appliances and cabinets keep their exact position and shape, even when one stands pulled out or crooked. ' +
+  'The roof keeps its exact shape and every ridge, hip and porch line. Floors keep the same boards, tiles or sheet and ' +
+  'the same pattern; wood stays that wood, vinyl stays that vinyl.';
 const PRIVACY =
   'Remove personal items that identify people: photographs of people (framed or loose), greeting cards, documents, mail, ' +
   'calendars with handwriting, name plates, and any screen showing messages. Decorative pictures that show no people stay. ' +
@@ -31,7 +37,9 @@ const STEPS = {
   2: 'LEVEL 2, clean and tidy home. Also make the lawn even, dense and green, including over ' +
     'thin and bare patches, with neat edges. Clean the outside of the house: wash dirt, algae, moss and streaks off the ' +
     'roof, siding, walls, porch, steps and paths so they look freshly washed in their real colour and material. Indoors, ' +
-    'remove cobwebs, dust, dirt, grime, smudges, scuff marks and small surface marks from walls, ceilings, floors, doors, ' +
+    'remove every cobweb, including long thin strands and dusty threads hanging or stretched across walls, corners, ' +
+    'ceilings and door frames (a thin dark thread lying on a wall is a cobweb, not a crack), and remove dust, dirt, grime, ' +
+    'smudges, scuff marks and small surface marks from walls, ceilings, floors, doors, ' +
     'trim, cabinets and appliances, so every surface looks freshly cleaned. Touch up small cosmetic blemishes such as ' +
     'chipped or flaking paint spots and light scratches.',
   3: 'LEVEL 3, best presentation. Also show every surface in well-kept condition. ' +
