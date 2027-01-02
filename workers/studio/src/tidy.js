@@ -16,7 +16,13 @@ const BASE =
   'and the same view through the windows. Do NOT add, remove, move, resize, redesign or replace any permanent feature, ' +
   'furniture or appliance. Outdoors, keep every building, shed, fence, pole, wire, tree, shrub, driveway and neighbouring ' +
   'house exactly where and how it is. Never repair structural damage: holes in walls, floors or ceilings, missing or broken ' +
-  'parts, broken fixtures, sagging or collapsed areas and large cracks stay visible exactly as they are.';
+  'parts, broken fixtures, sagging or collapsed areas and large cracks stay visible exactly as they are. ' +
+  'Never add anything that is not in the photo: no new paths, paving, steps, lamps, planting beds, shrubs, furniture, ' +
+  'blinds or decor. A dirt path stays a dirt path and bare ground does not become paving. What is seen through windows ' +
+  'and open doors stays exactly as photographed: the same buildings, trees and ground outside, never a new lawn, house or ' +
+  'garden. Appliances and cabinets keep their exact position and shape, even when one stands pulled out or crooked. ' +
+  'The roof keeps its exact shape and every ridge, hip and porch line. Floors keep the same boards, tiles or sheet and ' +
+  'the same pattern; wood stays that wood, vinyl stays that vinyl.';
 const PRIVACY =
   'Remove personal items that identify people: photographs of people (framed or loose), greeting cards, documents, mail, ' +
   'calendars with handwriting, name plates, and any screen showing messages. Decorative pictures that show no people stay. ' +
