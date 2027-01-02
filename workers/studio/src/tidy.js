@@ -37,7 +37,9 @@ const STEPS = {
   2: 'LEVEL 2, clean and tidy home. Also make the lawn even, dense and green, including over ' +
     'thin and bare patches, with neat edges. Clean the outside of the house: wash dirt, algae, moss and streaks off the ' +
     'roof, siding, walls, porch, steps and paths so they look freshly washed in their real colour and material. Indoors, ' +
-    'remove cobwebs, dust, dirt, grime, smudges, scuff marks and small surface marks from walls, ceilings, floors, doors, ' +
+    'remove every cobweb, including long thin strands and dusty threads hanging or stretched across walls, corners, ' +
+    'ceilings and door frames (a thin dark thread lying on a wall is a cobweb, not a crack), and remove dust, dirt, grime, ' +
+    'smudges, scuff marks and small surface marks from walls, ceilings, floors, doors, ' +
     'trim, cabinets and appliances, so every surface looks freshly cleaned. Touch up small cosmetic blemishes such as ' +
     'chipped or flaking paint spots and light scratches.',
   3: 'LEVEL 3, best presentation. Also show every surface in well-kept condition. ' +
