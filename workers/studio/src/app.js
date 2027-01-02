@@ -1034,6 +1034,7 @@ body.dark{--bg:#0f0f12;--fg:#f5f5f7;--dim:#a1a1a6;--soft:#1c1c21;--line:#2c2c31;
 h1{font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:12px 0 4px}.loc{color:var(--dim);font-size:16px}.price{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:10px}.facts{color:var(--dim);font-size:16px;margin-top:2px}
 figure{margin:0;position:relative}img{display:block;width:100%;height:auto;border-radius:16px;background:var(--soft)}.hero{margin-top:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cell img{aspect-ratio:4/3;object-fit:cover;border-radius:12px}@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(10,10,12,.95);display:flex;align-items:center;justify-content:center;touch-action:pan-y}.lb[hidden],.lb [hidden]{display:none!important}.lb img{max-width:100vw;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);width:auto;height:auto;object-fit:contain;border-radius:0}.lb button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;width:44px;height:44px;border-radius:22px;font-size:26px;line-height:1;cursor:pointer;padding:0}.lb button:focus-visible,.lb a:focus-visible{outline:2px solid #fff;outline-offset:2px}.lb-x{top:12px;right:12px}.lb-p{left:10px;top:50%;margin-top:-22px}.lb-n{right:10px;top:50%;margin-top:-22px}.lb-b{position:absolute;left:0;right:0;bottom:16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:0 14px;color:#fff;font-size:14px}.lb-b a{color:#fff;text-decoration:underline}.lb .tag{background:#fff;color:#111114}
 figcaption{font-size:12px;color:var(--dim);margin-top:5px}.tag{display:inline-block;background:var(--btn);color:var(--btnfg);font-weight:700;font-size:10px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px}
 .save{position:absolute;left:8px;top:8px;width:auto;margin:0;min-height:28px;padding:0 11px;gap:5px;background:rgba(17,17,20,.62);color:#fff;font-size:12px;border-radius:999px}.save:disabled{opacity:.7}.save svg{flex:none}
 .cell .save{width:28px;padding:0}.cell .save span{display:none}.save~.wm{max-width:calc(100% - 128px)}.cell .save~.wm{max-width:calc(100% - 52px)}
@@ -1099,6 +1100,29 @@ if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&window.matchMed
 t.textContent='Saved';}catch(err){t.textContent='Could not save';}
 setTimeout(function(){t.textContent=was;b.disabled=false;},1800);});`;
 
+// Tapping a photo opens all the listing's photos as a gallery to flip through (arrows, swipe, keyboard), not the bare image file.
+// The link to the image stays in the markup, so the photo still opens without scripts and in a new tab on a modified click.
+const GALLERY_JS = `(function(){var links=[].slice.call(document.querySelectorAll('figure>a[href]'));if(!links.length)return;
+var box=null,img,cnt,tag,orig,i=0,last=null,x0=null;
+function show(n){i=(n+links.length)%links.length;var a=links[i],cap=a.parentNode.querySelector('figcaption a');
+img.src=a.getAttribute('href');img.alt=(a.querySelector('img')||{}).alt||'';cnt.textContent='Photo '+(i+1)+' of '+links.length;
+tag.hidden=!cap;orig.hidden=!cap;if(cap)orig.href=cap.getAttribute('href');}
+function close(){box.hidden=true;document.documentElement.style.overflow='';if(last)last.focus();}
+function build(){box=document.createElement('div');box.className='lb';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Photos');
+box.innerHTML='<button type="button" class="lb-x" aria-label="Close photos">\\u00d7</button><button type="button" class="lb-p" aria-label="Previous photo">\\u2039</button><img alt=""><button type="button" class="lb-n" aria-label="Next photo">\\u203a</button><div class="lb-b"><span class="lb-c" aria-live="polite"></span><span class="tag lb-t" hidden>Digitally altered</span><a class="lb-o" hidden>See the original photo</a></div>';
+document.body.appendChild(box);img=box.querySelector('img');cnt=box.querySelector('.lb-c');tag=box.querySelector('.lb-t');orig=box.querySelector('.lb-o');
+var p=box.querySelector('.lb-p'),n=box.querySelector('.lb-n');if(links.length<2){p.hidden=true;n.hidden=true;}
+box.querySelector('.lb-x').addEventListener('click',close);p.addEventListener('click',function(){show(i-1);});n.addEventListener('click',function(){show(i+1);});
+box.addEventListener('click',function(e){if(e.target===box)close();});
+box.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+box.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40&&links.length>1)show(i+(d<0?1:-1));});
+document.addEventListener('keydown',function(e){if(box.hidden)return;
+if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(i-1);else if(e.key==='ArrowRight')show(i+1);
+else if(e.key==='Tab'){var f=[].slice.call(box.querySelectorAll('button,a[href]')).filter(function(el){return !el.hidden;}),a=f[0],z=f[f.length-1];
+if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});}
+links.forEach(function(a,n){a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();
+if(!box)build();last=a;box.hidden=false;document.documentElement.style.overflow='hidden';show(n);box.querySelector('.lb-x').focus();});});})();`;
+
 function listingHTML(l, photos, a, owner) {
   const rent = l.deal === 'rent';
   const [layoutRaw, tone] = String(l.look || 'classic').split('-'), layout = LOOKS.includes(layoutRaw) ? layoutRaw : 'classic', dark = tone === 'dark';
@@ -1156,6 +1180,7 @@ try{var r=await fetch('/api/app/lead',{method:'POST',headers:{'Content-Type':'ap
 var j=await r.json();if(r.ok){s.className='ok';s.textContent='Sent. The agent will get back to you.';e.target.reset();}else{s.className='bad';s.textContent=j.error||'Could not send. Try again.';}}
 catch(x){s.className='bad';s.textContent='Connection lost. Try again.';}});
 if('IntersectionObserver' in window){new IntersectionObserver(function(e){document.querySelector('.cta').style.visibility=e[0].isIntersecting?'hidden':'';}).observe(document.getElementById('lead'));}
+${photos.length ? GALLERY_JS : ''}
 ${markText ? SAVE_PHOTO_JS : ''}</script></body></html>`;
 }
 
