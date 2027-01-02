@@ -10,7 +10,7 @@
 // The phone app (header X-RC-Client: app/...) keeps the same session token itself and sends it as
 // "Authorization: Bearer <token>"; it signs in with a 6-digit code from the e-mail instead of a link.
 
-import { editStored, checkEdit } from './tidy.js';
+import { editStored, checkEdit, levelOf, LEVEL_NOTE } from './tidy.js';
 
 export const FREE_LISTINGS = 3;     // listings ever created on the free plan (deleting one does not give it back)
 export const FREE_EDITS = 30;       // AI tidy-ups on the free plan
@@ -57,7 +57,7 @@ const SCHEMA = [
 const COLUMNS = {
   listings: { active: 'INTEGER DEFAULT 1', notes: 'TEXT', look: 'TEXT', notice: 'TEXT' },   // active = 0: the page says the listing is no longer available
   leads: { listing_title: 'TEXT' },                                         // kept so a request stays readable after its listing is deleted
-  photos: { tidy_tries: 'INTEGER DEFAULT 0' },
+  photos: { tidy_tries: 'INTEGER DEFAULT 0', level: 'INTEGER DEFAULT 1' },
   // the agent's own photo, website and messenger names; a short public name for the agent's page; and whether photos carry the agent's name
   users: { photo: 'TEXT', website: 'TEXT', socials: 'TEXT', handle: 'TEXT', mark: 'INTEGER DEFAULT 0', src: 'TEXT',
     // tester access: until when, how many tidy-ups a month, the month being counted and its count, and the code used
@@ -356,7 +356,7 @@ const triesOf = (p) => Math.max(p.tidy_tries || 0, p.has_edit ? 1 : 0);
 // The tidied file keeps its name when it is made again, so its address carries the try number (files are cached for a year).
 const photoView = (p) => ({ id: p.id, pos: p.pos, w: p.w, h: p.h, kind: p.kind || null, original: `/m/p/${p.id}-o.jpg`,
   edited: p.has_edit ? `/m/p/${p.id}-e.jpg${p.tidy_tries ? '?v=' + p.tidy_tries : ''}` : null,
-  useEdited: !!(p.has_edit && p.use_edit), verdict: p.verdict, changed: p.changed, triesLeft: Math.max(0, MAX_TIDY_TRIES - triesOf(p)) });
+  useEdited: !!(p.has_edit && p.use_edit), level: p.has_edit ? levelOf(p.level) : null, verdict: p.verdict, changed: p.changed, triesLeft: Math.max(0, MAX_TIDY_TRIES - triesOf(p)) });
 
 async function state(env, user) {
   const login = await env.DB.prepare('SELECT email FROM logins WHERE user_id = ?').bind(user.id).first();
@@ -659,10 +659,11 @@ async function tidyPhoto(req, env, user, id) {
   const o = await env.MEDIA.get(`p/${id}-o.jpg`);
   if (!o) { await undo(); return json({ error: 'The photo file is missing. Remove it and add it again.' }, 404); }
   const before = new Uint8Array(await o.arrayBuffer());
-  const r = await editStored(env, before, { tidy: true, cars: b.cars === true, light: b.light === true }, p.w, p.h);
+  const level = levelOf(b.level);
+  const r = await editStored(env, before, { level, cars: b.cars === true }, p.w, p.h);
   if (!r.ok) { await undo(); return json({ error: r.error, code: r.code }, 502); }
   let check = { verdict: 'review', changed: null };       // if the check itself fails, the person is asked to compare
-  try { check = checkEdit(before, r.bytes); } catch (e) { console.log('tidy check failed', String(e).slice(0, 200)); }
+  try { check = checkEdit(before, r.bytes, level); } catch (e) { console.log('tidy check failed', String(e).slice(0, 200)); }
   const n = tries + 1, usage = async () => ({ edits: editsOf(await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(user.id).first()).used });
   if (check.verdict === 'rejected') {
     // The model drew a different room: that picture is never kept. The try is counted, the photo stays as it was,
@@ -672,9 +673,9 @@ async function tidyPhoto(req, env, user, id) {
     return json({ ok: true, rejected: true, photo: photoView({ ...p, tidy_tries: n }), usage: await usage() });
   }
   await env.MEDIA.put(`p/${id}-e.jpg`, r.bytes, { httpMetadata: { contentType: 'image/jpeg' } });
-  const row = { ...p, has_edit: 1, use_edit: check.verdict === 'ok' ? 1 : 0, verdict: check.verdict, changed: check.changed, tidy_tries: n };
+  const row = { ...p, has_edit: 1, use_edit: check.verdict === 'ok' ? 1 : 0, verdict: check.verdict, changed: check.changed, tidy_tries: n, level };
   await env.DB.batch([
-    env.DB.prepare('UPDATE photos SET has_edit = 1, use_edit = ?, verdict = ?, changed = ?, tidy_tries = ? WHERE id = ?').bind(row.use_edit, row.verdict, row.changed, n, id),
+    env.DB.prepare('UPDATE photos SET has_edit = 1, use_edit = ?, verdict = ?, changed = ?, tidy_tries = ?, level = ? WHERE id = ?').bind(row.use_edit, row.verdict, row.changed, n, level, id),
     env.DB.prepare('UPDATE listings SET updated = ? WHERE id = ?').bind(now(), p.listing_id),
   ]);
   return json({ ok: true, photo: photoView(row), usage: await usage() });
@@ -964,10 +965,10 @@ async function api(req, env, url, path) {
     if (hasEdit) await env.MEDIA.put(`p/${id}-e.jpg`, edit.stream(), put);
     const verdict = ['ok', 'review'].includes(meta.verdict) ? meta.verdict : null;
     const row = { id, pos: c.last + 1, w: Math.round(Number(meta.w)) || 0, h: Math.round(Number(meta.h)) || 0, has_edit: hasEdit ? 1 : 0,
-      use_edit: hasEdit && meta.useEdited !== false ? 1 : 0, verdict: hasEdit ? verdict : null, changed: hasEdit ? Number(meta.changed) || 0 : null };
+      use_edit: hasEdit && meta.useEdited !== false ? 1 : 0, verdict: hasEdit ? verdict : null, changed: hasEdit ? Number(meta.changed) || 0 : null, level: levelOf(meta.level) };
     await env.DB.batch([
-      env.DB.prepare('INSERT INTO photos (id, listing_id, user_id, pos, w, h, has_edit, use_edit, verdict, changed, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, l.id, user.id, row.pos, row.w, row.h, row.has_edit, row.use_edit, row.verdict, row.changed, now()),
+      env.DB.prepare('INSERT INTO photos (id, listing_id, user_id, pos, w, h, has_edit, use_edit, verdict, changed, level, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, l.id, user.id, row.pos, row.w, row.h, row.has_edit, row.use_edit, row.verdict, row.changed, row.level, now()),
       env.DB.prepare('UPDATE listings SET updated = ? WHERE id = ?').bind(now(), l.id),
     ]);
     return json({ ok: true, photo: photoView(row) });
@@ -1142,6 +1143,7 @@ function listingHTML(l, photos, a, owner) {
       p.useEdited ? `<figcaption><span class="tag">Digitally altered</span> <a href="${p.original}">See the original photo</a></figcaption>` : ''}</figure>`;
   };
   const altered = photos.some((p) => p.useEdited);
+  const topLevel = photos.reduce((m, p) => (p.useEdited ? Math.max(m, levelOf(p.level)) : m), 1);
   const desc = esc(l.description).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
   const feats = (l.features || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20);
   const off = l.status === 'published' && l.active === 0;      // still opens, but says it is no longer available
@@ -1164,7 +1166,7 @@ ${tiles.length ? `<div class="tiles">${tiles.map(([v, k]) => `<div><b>${esc(v)}<
 ${l.notice ? `<p style="margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#fff4c2;color:#2b2400;font-size:14px;line-height:1.4">${esc(l.notice)}</p>` : ''}
 ${top}
 ${rest}
-${altered ? '<p class="note">Photos marked “Digitally altered” were tidied with AI: loose clutter and personal items were removed. Nothing about the property itself was changed, and the original of each photo is one tap away.</p>' : ''}
+${altered ? `<p class="note">Photos marked “Digitally altered” were improved with AI: ${LEVEL_NOTE[topLevel]}. The layout, rooms and fixtures are as photographed, and the original of each photo is one tap away.</p>` : ''}
 ${desc ? `<section class="card"><h2>About this ${rent ? 'rental' : 'home'}</h2><p>${desc}</p></section>` : ''}
 ${feats.length ? `<section class="card"><h2>Features</h2><ul class="f">${feats.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></section>` : ''}
 ${agent ? `<section class="card"><h2>Listed by</h2>${agent}</section>` : ''}

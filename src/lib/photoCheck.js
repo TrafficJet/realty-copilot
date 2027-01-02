@@ -81,8 +81,16 @@ export function comparePhotos(rgbaBefore, rgbaAfter, W, H) {
  *  review   - probably the same room, but a lot was redrawn: the person must look
  *  rejected - the AI drew a different room: do not offer this picture
  */
-export function checkVerdict(r) {
-  if (r.score >= 0.4 && r.changedPct <= 35 && r.shiftPct <= 5) return 'ok';
-  if (r.score < 0.3 || r.changedPct > 50) return 'rejected';
+// Higher levels repaint surfaces and lawns on purpose, so more of the picture may change before a person must look.
+// Level 1 keeps the measured thresholds. Levels 2 and 3 are first estimates: they still need saved pairs to be tuned.
+const LIMITS = {
+  1: { okScore: 0.4, okChanged: 35, badScore: 0.3, badChanged: 50 },
+  2: { okScore: 0.35, okChanged: 50, badScore: 0.25, badChanged: 70 },
+  3: { okScore: 0.3, okChanged: 65, badScore: 0.2, badChanged: 85 },
+};
+export function checkVerdict(r, level) {
+  const t = LIMITS[level] || LIMITS[1];
+  if (r.score >= t.okScore && r.changedPct <= t.okChanged && r.shiftPct <= 5) return 'ok';
+  if (r.score < t.badScore || r.changedPct > t.badChanged) return 'rejected';
   return 'review';
 }

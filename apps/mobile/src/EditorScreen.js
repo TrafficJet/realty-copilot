@@ -10,8 +10,15 @@ import { C, COL, F, R } from './theme';
 import { KIND_LABEL, LONG_EDGE, MAX_TALK, PTYPES } from './config';
 import { abs, call, send } from './api';
 import { Btn, Card, Chip, Confirm, Field, Note, Segmented, Sheet, Step, SwitchRow } from './ui';
+
 import { shareListing } from './ListScreen';
 import * as I from './icons';
+
+const LEVEL_TEXT = {
+  1: 'Clutter and personal items removed, light balanced, picture straightened, grass tidied.',
+  2: 'Level 1, plus: clean walls, floors and exterior, cobwebs and dirt gone, small marks touched up, an even green lawn.',
+  3: 'Level 2, plus: fresh-looking paint and floors, clear windows, lush lawn, brighter sky and light. Holes and broken parts always stay.',
+};
 
 const FIELDS = ['title', 'location', 'ptype', 'price', 'sqft', 'beds', 'baths', 'features', 'description', 'notes'];
 const EMPTY = { title: '', location: '', ptype: 'Single-family home', price: '', sqft: '', beds: '', baths: '', features: '', description: '', notes: '' };
@@ -54,7 +61,7 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
   const [status, setStatus] = useState({ text: '', tone: undefined }), statusTimer = useRef(null);
   const [photoNote, setPhotoNote] = useState(''), [say, setSay] = useState(IDLE_SAY), [writeNote, setWriteNote] = useState('');
   const [asks, setAsks] = useState([]);
-  const [opt, setOpt] = useState({ tidy: true, cars: false, light: false });
+  const [opt, setOpt] = useState({ tidy: true, cars: false, level: 2 });
   const [working, setWorking] = useState('');             // 'save' | 'publish' | 'fill' | 'write' | 'sort' | 'preview'
   const [mic, setMic] = useState({ on: false, target: 'notes', busy: false });
   const [sheet, setSheet] = useState(null);               // 'add' | 'type' | { photo: key }
@@ -222,7 +229,7 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
   // One AI tidy-up of a stored photo. Answers false when tidying should stop for the rest of the batch.
   async function tidyOne(p) {
     p.state = 'tidying'; p.note = ''; redraw();
-    const r = await call(`/photos/${p.id}/tidy`, { method: 'POST', json: { cars: opt.cars, light: opt.light }, timeout: 180000 });
+    const r = await call(`/photos/${p.id}/tidy`, { method: 'POST', json: { cars: opt.cars, level: opt.level }, timeout: 180000 });
     p.state = 'saved';
     if (r.usage) setS((s) => ({ ...s, usage: { ...s.usage, edits: r.usage.edits } }));
     if (!r.ok) {
@@ -342,10 +349,13 @@ export default function EditorScreen({ S, setS, listingId, startWith, onLeave, o
             {saved.length >= 2 ? <Btn small kind="plain" title="Sort" icon={(c) => <I.Sort size={18} color={c} />} busy={working === 'sort'} disabled={!!busy.current} onPress={() => sortPhotos(false)} label="Sort the photos automatically" /> : null}
           </View> : null}
           <View style={{ marginTop: 6 }}>
-            <SwitchRow title="Tidy new photos with AI" sub={`Clears clutter and personal items. Never changes the property.${free ? ` ${left} of ${S.limits.edits} free left.` : ''}`} value={opt.tidy && canTidy} disabled={!canTidy} onValueChange={(v) => setOpt((o) => ({ ...o, tidy: v }))} last={!(opt.tidy && canTidy)} />
+            <SwitchRow title="Improve new photos with AI" sub={`You choose how far. Every improved photo is labelled and keeps its original.${free ? ` ${left} of ${S.limits.edits} free left.` : ''}`} value={opt.tidy && canTidy} disabled={!canTidy} onValueChange={(v) => setOpt((o) => ({ ...o, tidy: v }))} last={!(opt.tidy && canTidy)} />
             {opt.tidy && canTidy ? <>
               <SwitchRow title="Remove cars and bins out front" value={opt.cars} onValueChange={(v) => setOpt((o) => ({ ...o, cars: v }))} />
-              <SwitchRow title="Balance the light" value={opt.light} onValueChange={(v) => setOpt((o) => ({ ...o, light: v }))} last />
+              <View style={{ paddingVertical: 10 }}>
+                <Segmented options={[{ value: 1, label: '1 · Basic' }, { value: 2, label: '2 · Clean' }, { value: 3, label: '3 · Best look' }]} value={opt.level} onChange={(v) => setOpt((o) => ({ ...o, level: v }))} />
+                <Text style={[F.small, { marginTop: 6 }]}>{LEVEL_TEXT[opt.level]}</Text>
+              </View>
             </> : null}
           </View>
         </Card>

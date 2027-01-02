@@ -1,6 +1,6 @@
 # RealtyCopilot
 
-RealtyCopilot makes listing pages for real estate agents on the phone. Three steps: snap the rooms, say a few words, share the link. Photos are tidied by AI (clutter and personal items removed, the property itself unchanged, tidied photos labelled). The listing text is written only from the agent's own words. First 3 listings are free; an unlimited plan at $50 a month opens soon.
+RealtyCopilot makes listing pages for real estate agents on the phone. Three steps: snap the rooms, say a few words, share the link. Photos are improved by AI in three levels the agent chooses (from removing clutter and personal items to cleaning surfaces, lawn and light; layout and fixtures unchanged; improved photos labelled, originals kept). The listing text is written only from the agent's own words. First 3 listings are free; an unlimited plan at $50 a month opens soon.
 
 ## Product
 https://realtycopilot.app/

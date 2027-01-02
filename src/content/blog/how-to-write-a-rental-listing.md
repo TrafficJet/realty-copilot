@@ -128,7 +128,7 @@ Ask the owner for the year built during intake. If it is before 1978, collect th
 
 A rental is often occupied by a tenant whose belongings are everywhere and whose privacy matters. Coordinate access with the owner and tenant as your state requires, shoot the rooms in the order a visitor walks them, and keep family photos, mail, and screens out of frame. Our [iPhone photo guide](/blog/how-to-take-real-estate-photos-with-iphone/) covers settings and the shot list.
 
-If you cannot clear a room physically, editing is an option, with limits. RealtyCopilot removes clutter and personal items from phone photos without changing the property itself, labels those photos "Digitally altered," and keeps the original available; you can [try it on a rental](/app/), and the first 3 listings are free. It is not an MLS and does not send anything to one. Whatever tool you use, the rules in our [virtual staging guide](/blog/virtual-staging-rules-2026/) apply: edits tidy, they never hide condition.
+If you cannot clear a room physically, editing is an option, with limits. RealtyCopilot improves phone photos in three levels you choose, from removing clutter and personal items to cleaning surfaces and brightening the light, keeps the layout and fixtures as photographed, labels those photos "Digitally altered," and keeps the original available; you can [try it on a rental](/app/), and the first 3 listings are free. It is not an MLS and does not send anything to one. Whatever tool you use, the rules in our [virtual staging guide](/blog/virtual-staging-rules-2026/) apply: label what was edited, keep the original one tap away, and do not hide damage a renter would need to know about.
 
 ## After the listing goes live
 
