@@ -11,13 +11,14 @@ import { KIND_LABEL, LONG_EDGE, MAX_TALK, PTYPES } from './config';
 import { abs, call, send } from './api';
 import { Btn, Card, Chip, Confirm, Field, Note, Segmented, Sheet, Step, SwitchRow } from './ui';
 
+import { shareListing } from './ListScreen';
+import * as I from './icons';
+
 const LEVEL_TEXT = {
   1: 'Clutter and personal items removed, light balanced, picture straightened, grass tidied.',
   2: 'Level 1, plus: clean walls, floors and exterior, cobwebs and dirt gone, small marks touched up, an even green lawn.',
   3: 'Level 2, plus: fresh-looking paint and floors, clear windows, lush lawn, brighter sky and light. Holes and broken parts always stay.',
 };
-import { shareListing } from './ListScreen';
-import * as I from './icons';
 
 const FIELDS = ['title', 'location', 'ptype', 'price', 'sqft', 'beds', 'baths', 'features', 'description', 'notes'];
 const EMPTY = { title: '', location: '', ptype: 'Single-family home', price: '', sqft: '', beds: '', baths: '', features: '', description: '', notes: '' };
