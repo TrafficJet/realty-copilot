@@ -2,15 +2,15 @@
 import Base from '../../layouts/Base.astro';
 ---
 <Base
-  title="Photo Studio (beta) — Tidy Listing Photos Honestly"
-  description="Upload your listing photos: AI clears clutter and personal items, never touches the property, and checks every edit against the original."
+  title="Photo Studio (beta) — Improve Listing Photos With AI"
+  description="Upload your listing photos: AI improves them in three levels you choose, keeps the layout and fixtures as photographed, and checks every edit against the original."
   canonical="https://realtycopilot.app/studio/"
 >
   <div class="max-w-5xl mx-auto px-4">
     <div class="text-center py-8">
       <p class="text-sm font-bold text-indigo-600 uppercase tracking-wide mb-2">RealtyCopilot · beta</p>
       <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">Photo Studio</h1>
-      <p class="mt-3 text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Add the photos from your phone. We clear the clutter and personal items, leave the property exactly as it is, and check every edit against your original.</p>
+      <p class="mt-3 text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Add the photos from your phone. Choose how far to go, from clearing clutter to a clean, bright, well-kept look. The layout and fixtures stay as photographed, and every edit is checked against your original.</p>
       <p class="mt-3 text-sm"><a href="/app/" class="font-semibold text-indigo-600 hover:text-indigo-700 underline">Want a page for the whole listing? Create one in My listings →</a></p>
     </div>
 
@@ -27,13 +27,17 @@ import Base from '../../layouts/Base.astro';
 
       <h2 class="text-lg font-bold mt-6 mb-2">2 · What to do</h2>
       <div class="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-gray-800">
-        <label class="flex items-start gap-2 py-1"><input id="o-tidy" type="checkbox" checked class="mt-1 h-4 w-4" /><span><strong>Clear clutter</strong> — bins, cables, bottles, laundry, dishes</span></label>
+        <label class="flex items-start gap-2 py-1 sm:col-span-2"><span><strong>How much to improve</strong>
+          <select id="o-level" class="ml-2 border border-gray-300 rounded-md px-2 py-1">
+            <option value="1">1 · Basic — clutter, light, straighten, tidy grass</option>
+            <option value="2" selected>2 · Clean — plus clean surfaces and exterior, even green lawn</option>
+            <option value="3">3 · Best look — plus fresh-looking paint and floors, brighter sky and light</option>
+          </select></span></label>
         <label class="flex items-start gap-2 py-1 text-gray-500"><input type="checkbox" checked disabled class="mt-1 h-4 w-4" /><span><strong>Hide personal items</strong> — family photos, cards, documents (always on)</span></label>
         <label class="flex items-start gap-2 py-1"><input id="o-cars" type="checkbox" class="mt-1 h-4 w-4" /><span><strong>Remove cars and bins</strong> in front of the property</span></label>
-        <label class="flex items-start gap-2 py-1"><input id="o-light" type="checkbox" class="mt-1 h-4 w-4" /><span><strong>Balance the light</strong> — exposure and colour only</span></label>
         <label class="flex items-start gap-2 py-1"><input id="o-flowers" type="checkbox" class="mt-1 h-4 w-4" /><span><strong>Add a vase of flowers</strong> on a table or counter</span></label>
       </div>
-      <p class="text-xs text-gray-500 mt-3">Never changed: walls, floors, windows, views, fixtures, furniture, defects, poles, wires, neighbours, landscaping.</p>
+      <p class="text-xs text-gray-500 mt-3">Never changed at any level: layout, windows, doors, views, fixtures, furniture, buildings, poles, wires, neighbours, trees. Holes, broken or missing parts and large cracks always stay visible. Label every improved photo and keep the original available.</p>
 
       <div class="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
         <button id="st-go" disabled class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-lg px-5 py-3 transition">Tidy my photos</button>
@@ -157,7 +161,7 @@ import Base from '../../layouts/Base.astro';
     }
 
     // ---------- editing ----------
-    function options() { return { tidy: $('o-tidy').checked, cars: $('o-cars').checked, light: $('o-light').checked, flowers: $('o-flowers').checked }; }
+    function options() { return { level: Number($('o-level').value) || 1, cars: $('o-cars').checked, flowers: $('o-flowers').checked }; }
 
     function pixels(img, W, H) {
       const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -183,7 +187,7 @@ import Base from '../../layouts/Base.astro';
         const [a, b] = await Promise.all([loadImg(card.origUrl), loadImg(editUrl)]);
         const W = CHECK_W, H = Math.round(W * card.h / card.w);
         const res = comparePhotos(pixels(a, W, H), pixels(b, W, H), W, H);
-        card.check = { score: res.score, changedPct: res.changedPct, shiftPct: res.shiftPct }; card.state = checkVerdict(res);
+        card.check = { score: res.score, changedPct: res.changedPct, shiftPct: res.shiftPct }; card.state = checkVerdict(res, options().level);
       } catch { card.state = 'failed'; card.msg = 'The edited photo could not be read. Try again.'; URL.revokeObjectURL(editUrl); draw(card); return; }
       if (card.state === 'rejected') { URL.revokeObjectURL(editUrl); card.editUrl = null; }
       else { card.editUrl = editUrl; card.view = 'edited'; card.use = card.state === 'ok' ? 'edited' : 'original'; }

@@ -2,12 +2,12 @@
 import Base from '../layouts/Base.astro';
 
 const steps = [
-  { n: '1', t: 'Snap the rooms', d: 'Take or pick up to 20 photos. AI clears clutter and personal items. Every edit is compared with the original and thrown away if the room itself changed.' },
+  { n: '1', t: 'Snap the rooms', d: 'Take or pick up to 20 photos. AI improves them as far as you choose, from clearing clutter to a clean, bright, well-kept look. Every edit is compared with the original and thrown away if the room itself changed.' },
   { n: '2', t: 'Say a few words', d: 'Talk or type: sale or rent, bedrooms, size, where it is, the price, what is good about it. The title, details and description are filled in from your own words.' },
   { n: '3', t: 'Share the link', d: 'Publish and send the page to buyers or renters. Their requests land in your cabinet, next to the number of views.' },
 ];
 const features = [
-  { t: 'Photos tidied, honestly', d: 'Every tidied photo carries a “Digitally altered” label, and its original is one tap away for the buyer: the two things California’s AB 723 asks of altered listing photos. Your MLS may ask for more.' },
+  { t: 'Photos improved, clearly labelled', d: 'Every improved photo carries a “Digitally altered” label, and its original is one tap away for the buyer: the two things California’s AB 723 asks of altered listing photos. Your MLS may ask for more.' },
   { t: 'Text from facts only', d: 'The description restates what you said. No invented features, no sales filler, and wording that follows US Fair Housing rules.' },
   { t: 'A page made for phones', d: 'Big photos, price and details up front, and an “Ask about this home” button that stays in reach.' },
   { t: 'Requests in one place', d: 'Name, contact and message from every interested buyer or renter, listed in your cabinet and e-mailed to you once you add your address.' },
@@ -29,7 +29,7 @@ const proof = [
 const faq = [
   { q: 'Do I need to install anything or sign up?', a: 'No. Open the app in your phone’s browser and start. Your cabinet is created on the spot, without a password. Add your e-mail later if you want to open it on another device.' },
   { q: 'Is it really free?', a: 'Your first 3 listings and 30 AI photo tidy-ups are free, with every feature included. Two paid options open soon: $15 for one more listing, or $50 a month for unlimited listings. Nothing is charged today. The first 50 founding testers get 12 months free.' },
-  { q: 'What does the AI do to my photos?', a: 'It removes loose clutter and personal items, and, if you ask, cars and bins out front. It is told never to change the property itself. Each edit is checked against the original; if the room changed, the edit is discarded and your original is used. You can switch tidying off for any listing.' },
+  { q: 'What does the AI do to my photos?', a: 'You choose one of three levels. Level 1 clears clutter and personal items, balances the light and tidies the grass. Level 2 also cleans walls, floors and the exterior and evens the lawn. Level 3 also shows paint, floors and the yard in well-kept condition with brighter light. At every level the layout, rooms and fixtures stay as photographed, and holes or broken parts are never hidden. Each edit is checked against the original, every improved photo is labelled, and its original stays one tap away. Which version to publish is your decision; check your MLS and state rules. You can switch it off for any listing.' },
   { q: 'Can I type instead of talking?', a: 'Yes. Step 2 is a text box with a microphone in it. Type, talk, or do both; the result is the same.' },
   { q: 'Does it work for rentals?', a: 'Yes. Say or pick “for rent” and the page shows the monthly rent and a rental request form.' },
   { q: 'Will my home sell faster with RealtyCopilot?', a: 'We cannot promise that, and nobody honestly can: the price, the location and the market decide most of it. RealtyCopilot takes care of the part you control: tidy photos, a clear description from your facts, and a page that is easy to open and easy to answer.' },
@@ -113,7 +113,7 @@ const cta = 'inline-flex items-center justify-center rounded-2xl bg-gray-900 px-
   <!-- Before and after -->
   <section id="photos" data-section="photos" data-place="photos" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 lg:pt-20 scroll-mt-20">
     <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 text-center">The same room, ready to show</h2>
-    <p class="mt-3 text-lg text-gray-600 text-center max-w-2xl mx-auto">AI clears loose clutter and personal items and can balance the light. It is told never to change the room itself, and every edit is checked against your original.</p>
+    <p class="mt-3 text-lg text-gray-600 text-center max-w-2xl mx-auto">Pick how far the AI goes: clear clutter and balance the light, clean the surfaces and the lawn, or show the home at its best. The layout and fixtures never change, and every edit is checked against your original.</p>
     <figure class="mt-8">
       <img src="/images/landing-photo-before-after.jpg" width="1500" height="520" loading="lazy" class="w-full h-auto rounded-3xl" alt="A bedroom before and after tidy-up: the unmade bed with clothes on it becomes a made bed in better light; the walls, window, wardrobe and floor are the same" />
       <figcaption class="mt-3 text-sm text-gray-600 text-center">A demo photo. Every tidied photo carries a “Digitally altered” label, and the original stays one tap away for the buyer.</figcaption>

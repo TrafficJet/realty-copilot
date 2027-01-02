@@ -143,7 +143,7 @@ That article includes a caution worth repeating. When software removes an object
 2. If you remove it digitally, remove only movable items. Never remove a fixture, a defect, or anything outside the window.
 3. Label the edited photo and keep the original.
 
-RealtyCopilot, the app behind this blog, is built around that order. Its AI removes clutter and personal items from phone photos without changing the property itself, marks those photos "Digitally altered," and keeps the original available. You can [try it on a listing](/app/).
+RealtyCopilot, the app behind this blog, is built around that order. Its AI improves phone photos in three levels you choose, from removing clutter and personal items to cleaning surfaces and brightening the light. The layout and fixtures stay as photographed. It marks those photos "Digitally altered," and keeps the original available. You can [try it on a listing](/app/).
 
 Adding furniture to an empty room is a separate topic with its own limits. We cover it in [Virtual Staging in 2026: What's Allowed, What Gets Agents in Trouble](/blog/virtual-staging-rules-2026/).
 
