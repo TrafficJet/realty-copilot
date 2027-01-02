@@ -61,9 +61,12 @@ import Base from '../../layouts/Base.astro';
         <div id="ed-photos" class="rca-grid"></div>
         <div class="rca-under"><div><p id="ed-photo-status" class="rca-status" role="status" aria-live="polite"></p><p id="ed-photo-hint" class="hidden rca-dim small">Tap a photo to move, tidy or remove it.</p></div><button id="ed-sort" class="hidden rca-textbtn">Sort automatically</button></div>
         <div class="rca-rows">
-          <label class="rca-row"><span><span class="rca-row-t">Tidy new photos with AI</span><span class="rca-row-s">Clears clutter and personal items. Never changes the property. <span id="ed-quota"></span></span></span><input id="ed-tidy" type="checkbox" checked class="rca-sw" /></label>
+          <label class="rca-row"><span><span class="rca-row-t">Improve new photos with AI</span><span class="rca-row-s">You choose how far. Every improved photo is labelled and keeps its original. <span id="ed-quota"></span></span></span><input id="ed-tidy" type="checkbox" checked class="rca-sw" /></label>
           <label class="rca-row rca-subrow"><span class="rca-row-t">Remove cars and bins out front</span><input id="ed-cars" type="checkbox" class="rca-sw" /></label>
-          <label class="rca-row rca-subrow"><span class="rca-row-t">Balance the light</span><input id="ed-light" type="checkbox" class="rca-sw" /></label>
+          <label class="rca-row rca-subrow"><span><span class="rca-row-t">How much to improve</span><span id="ed-level-s" class="rca-row-s"></span></span>
+            <select id="ed-level" class="rca-input" style="width:auto">
+              <option value="1">1 · Basic</option><option value="2" selected>2 · Clean</option><option value="3">3 · Best look</option>
+            </select></label>
         </div>
       </div>
 
@@ -517,6 +520,17 @@ import Base from '../../layouts/Base.astro';
     });
     const subRows = () => document.querySelectorAll('.rca-subrow').forEach((r) => r.classList.toggle('hidden', !$('ed-tidy').checked));
     $('ed-tidy').addEventListener('change', subRows);
+    // The three levels of improvement. The choice is kept on this device.
+    const LEVEL_TEXT = {
+      1: 'Clutter and personal items removed, light balanced, picture straightened, grass tidied.',
+      2: 'Level 1, plus: clean walls, floors and exterior, cobwebs and dirt gone, small marks touched up, an even green lawn.',
+      3: 'Level 2, plus: fresh-looking paint and floors, clear windows, lush lawn, brighter sky and light. Holes and broken parts always stay.',
+    };
+    const levelNow = () => Number(($('ed-level') as HTMLSelectElement).value) || 1;
+    const showLevel = () => { $('ed-level-s').textContent = LEVEL_TEXT[levelNow()]; };
+    try { const v = localStorage.getItem('rc-level'); if (v && LEVEL_TEXT[v]) ($('ed-level') as HTMLSelectElement).value = v; } catch {}
+    $('ed-level').addEventListener('change', () => { showLevel(); try { localStorage.setItem('rc-level', String(levelNow())); } catch {} });
+    showLevel();
     function drawQuota() {
       const left = Math.max(0, S.limits.edits - S.usage.edits);
       $('ed-quota').textContent = S.user.plan === 'free' ? `${left} of ${S.limits.edits} free left.` : S.user.plan === 'tester' ? `${left} of ${S.limits.edits} left this month.` : '';
@@ -736,7 +750,7 @@ import Base from '../../layouts/Base.astro';
       if (a === 'del') { P.splice(i, 1); drawPhotos(); await call('/photos/' + p.id, { method: 'DELETE' }); }
       if (a === 'tidy') {
         p.state = 'tidying'; p.note = ''; busy++; $('ed-photo-status').textContent = 'Tidying the photo…'; drawPhotos();
-        const r = await call('/photos/' + p.id + '/tidy', { method: 'POST', json: { cars: $('ed-cars').checked, light: $('ed-light').checked } });
+        const r = await call('/photos/' + p.id + '/tidy', { method: 'POST', json: { cars: $('ed-cars').checked, level: levelNow() } });
         p.state = 'saved'; busy--;
         if (r.usage) { S.usage.edits = r.usage.edits; drawQuota(); }
         if (!r.ok) p.note = 'Original (' + (r.code === 'quota' ? usedUp() : r.code === 'limit' || r.code === 'busy' ? 'daily limit reached' : r.code === 'tries' ? 'tidied three times already' : r.status ? 'tidy-up failed' : 'connection lost while tidying') + ')';
@@ -778,7 +792,7 @@ import Base from '../../layouts/Base.astro';
       const blob = new Blob([bytes], { type: 'image/jpeg' }), url = URL.createObjectURL(blob);
       try {
         const [a, b] = await Promise.all([loadImg(p.localUrl), loadImg(url)]);
-        const W = CHECK_W, H = Math.round(W * p.h / p.w), res = comparePhotos(pixels(a, W, H), pixels(b, W, H), W, H), verdict = checkVerdict(res);
+        const W = CHECK_W, H = Math.round(W * p.h / p.w), res = comparePhotos(pixels(a, W, H), pixels(b, W, H), W, H), verdict = checkVerdict(res, opts.level);
         URL.revokeObjectURL(url);
         if (verdict === 'rejected') return { note: 'Your original (the AI version changed the room, so it was not used)' };
         return { blob, verdict, changed: res.changedPct };
@@ -794,7 +808,7 @@ import Base from '../../layouts/Base.astro';
       p.state = 'saving'; drawPhotos();
       const fd = new FormData(); fd.append('original', p.blob, 'o.jpg');
       if (t.blob) fd.append('edited', t.blob, 'e.jpg');
-      fd.append('meta', JSON.stringify({ w: p.w, h: p.h, verdict: t.verdict, changed: t.changed, useEdited: t.verdict === 'ok' }));
+      fd.append('meta', JSON.stringify({ w: p.w, h: p.h, verdict: t.verdict, changed: t.changed, useEdited: t.verdict === 'ok', level: opts.level }));
       const r = await call('/listings/' + L.id + '/photos', { method: 'POST', form: fd });
       if (!r.ok) { p.state = 'failed'; p.note = r.error || 'Could not save this photo.'; if (r.code === 'full') ctl.full = true; drawPhotos(); return; }
       Object.assign(p, r.photo, { state: 'saved', note: t.note }); p.blob = null; drawPhotos(); (window as any).rcEvent?.('photo_added', { tidied: t.verdict === 'ok' ? 'yes' : 'no' });
@@ -806,7 +820,7 @@ import Base from '../../layouts/Base.astro';
       const room = S.limits.photos - P.filter((p) => p.state !== 'failed').length;
       if (room <= 0) { $('ed-photo-status').textContent = `This listing already has ${S.limits.photos} photos.`; return; }
       const todo = files.slice(0, room), st = $('ed-photo-status');
-      const opts = { tidy: true, cars: $('ed-cars').checked, light: $('ed-light').checked }, ctl = { tidy: $('ed-tidy').checked && !$('ed-tidy').disabled };
+      const opts = { level: levelNow(), cars: $('ed-cars').checked }, ctl = { tidy: $('ed-tidy').checked && !$('ed-tidy').disabled };
       let i = 0, done = 0; busy += todo.length; st.textContent = `Adding ${todo.length} photo${todo.length === 1 ? '' : 's'}…`;
       const worker = async () => { while (i < todo.length) { const f = todo[i++]; await addOne(f, opts, ctl); done++; busy--; st.textContent = done < todo.length ? `Adding photos… ${done} of ${todo.length}` : ''; } };
       await Promise.all([worker(), worker()]);

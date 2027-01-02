@@ -1,36 +1,76 @@
-// AI tidy-up of one listing photo: the prompt, the call to the image model, and the before/after check.
-// Product rule: the property is never changed, only tidied.
+// AI improvement of one listing photo: the prompt, the call to the image model, and the before/after check.
+// Product rule: the agent picks how far a photo is improved (level 1, 2 or 3). At every level the home keeps its
+// real layout, size, fixtures and surroundings; every improved photo is labelled and its original stays one tap away.
 
 import decode from './jpeg-decoder.js';
 import { CHECK_W, comparePhotos, checkVerdict } from '../../../src/lib/photoCheck.js';
 
+export const LEVELS = [1, 2, 3];
+export const levelOf = (v) => (LEVELS.includes(Number(v)) ? Number(v) : 1);
+
+// True at every level: what the home IS does not change.
 const BASE =
-  'Edit this real estate listing photo. Keep the property EXACTLY as it is: the same room, the same camera position, framing and ' +
-  'perspective, the same walls, floors, ceilings, windows, doors, built-in fixtures, appliances, furniture, finishes, the view ' +
-  'through the windows, and every visible defect, stain, crack or sign of wear. Do NOT repair, repaint, replace, resize, move, add ' +
-  'or remove any permanent feature. Outdoors, never remove poles, wires, fences, neighbouring buildings, trees or landscaping. ' +
-  'Every piece of furniture and every appliance that stays must keep its exact shape, size, material, colour and position: ' +
-  'do not redesign, restyle or replace furniture. Keep wall art, mirrors, clocks, lamps, curtains, rugs and plants.';
-const RULES = {
-  tidy: 'Remove loose clutter and movable mess only: bins, buckets, bags, boxes, cables lying on the floor, bottles, toiletries, ' +
-    'laundry, dishes left out, cleaning tools. Show the plain surface that is behind them.',
-  privacy: 'Remove personal items that identify people: photographs of people (framed or loose), greeting cards, documents, mail, ' +
-    'calendars with handwriting, name plates, and any screen showing messages. Decorative pictures that show no people stay. ' +
-    'Leave the empty surface or plain wall in their place.',
+  'Edit this real estate listing photo. It must stay a truthful picture of the SAME property: the same room or building, the ' +
+  'same camera position and framing, the same layout, room size and proportions, the same walls, floors, ceilings, windows, ' +
+  'doors, stairs, built-in fixtures, cabinets, appliances and furniture in the same places, the same materials and colours, ' +
+  'and the same view through the windows. Do NOT add, remove, move, resize, redesign or replace any permanent feature, ' +
+  'furniture or appliance. Outdoors, keep every building, shed, fence, pole, wire, tree, shrub, driveway and neighbouring ' +
+  'house exactly where and how it is. Never repair structural damage: holes in walls, floors or ceilings, missing or broken ' +
+  'parts, broken fixtures, sagging or collapsed areas and large cracks stay visible exactly as they are.';
+const PRIVACY =
+  'Remove personal items that identify people: photographs of people (framed or loose), greeting cards, documents, mail, ' +
+  'calendars with handwriting, name plates, and any screen showing messages. Decorative pictures that show no people stay. ' +
+  'Leave the empty surface or plain wall in their place.';
+const STEPS = {
+  1: 'LEVEL 1, basic clean-up. Remove loose clutter and movable mess: bins, buckets, bags, boxes, cables lying on the floor, ' +
+    'bottles, toiletries, laundry, dishes left out, cleaning tools, forgotten clothes or caps hanging on walls, rubbish and ' +
+    'junk left in the yard. Show the plain surface behind them. Balance exposure and white balance so the picture is ' +
+    'naturally bright and neutral. Straighten the picture so vertical lines are vertical and the horizon is level, without ' +
+    'changing the viewpoint. Outdoors, clear fallen leaves, twigs and litter from the grass and paths and freshen dull ' +
+    'grass to a natural healthy green.',
+  2: 'LEVEL 2, clean and tidy home. Also make the lawn even, dense and green, including over ' +
+    'thin and bare patches, with neat edges. Clean the outside of the house: wash dirt, algae, moss and streaks off the ' +
+    'roof, siding, walls, porch, steps and paths so they look freshly washed in their real colour and material. Indoors, ' +
+    'remove cobwebs, dust, dirt, grime, smudges, scuff marks and small surface marks from walls, ceilings, floors, doors, ' +
+    'trim, cabinets and appliances, so every surface looks freshly cleaned. Touch up small cosmetic blemishes such as ' +
+    'chipped or flaking paint spots and light scratches.',
+  3: 'LEVEL 3, best presentation. Also show every surface in well-kept condition. ' +
+    'Walls and ceilings in even, fresh, rich paint of their existing colour, without stains, marks, scratches or patchy ' +
+    'areas. Floors clean and evenly finished in their existing material, without scratches, dull or worn patches. Cabinets, ' +
+    'doors and trim clean with an even finish in their existing colour. Windows clean and clear. Outdoors, fresh clean ' +
+    'siding and roof in their existing colour, a lush healthy lawn, tidy beds, and healthy foliage on the shrubs and ' +
+    'plants that are already there. Use warm, bright, inviting natural light; a dull grey sky may become a soft blue sky ' +
+    'with light clouds.',
+};
+// What each level must still leave alone (level 3 has only the BASE limits).
+const KEEP = {
+  1: 'Keep every stain, mark, scratch and sign of wear on walls, floors, ceilings and cabinets, and keep bare patches and ' +
+    'the shape of the lawn.',
+  2: 'Water stains, mould, worn-through finishes and anything that needs real repair stay as they are.',
+  3: '',
+};
+const EXTRA = {
   cars: 'Remove parked vehicles and wheelie bins standing in front of the property. Rebuild only what is plainly continuing ' +
     'behind them (driveway, lawn, wall); do not invent gates, doors, windows or any new feature.',
   flowers: 'Add one small vase of fresh flowers on an existing table or counter, in a natural place. Add nothing else.',
-  light: 'Gently balance exposure and white balance so the picture looks naturally bright and neutral. Do not change the time ' +
-    'of day. If a window is blown out or dull, only soften its brightness; never replace or improve the view.',
 };
-const TAIL = 'Change nothing that is not listed above. Photorealistic result with the same aspect ratio and framing as the input.';
+const TAIL = 'Change nothing that is not listed above. Do not invent detail that is not in the photo. Photorealistic result ' +
+  'with the same aspect ratio and framing as the input.';
+
+// What a buyer is told under the photos, by the highest level used on the page.
+export const LEVEL_NOTE = {
+  1: 'clutter and personal items were removed, the light was balanced and the grass was tidied',
+  2: 'clutter and personal items were removed, surfaces were cleaned, small cosmetic marks were touched up, and the lawn and light were improved',
+  3: 'clutter and personal items were removed and surfaces, finishes, lawn, sky and light were improved to show the home at its best',
+};
 
 export function buildPrompt(opts) {
   const o = opts && typeof opts === 'object' ? opts : {};
-  const parts = [BASE];
-  if (o.tidy !== false) parts.push(RULES.tidy);
-  parts.push(RULES.privacy);                       // always on: product rule
-  for (const k of ['cars', 'flowers', 'light']) if (o[k] === true) parts.push(RULES[k]);
+  const lv = levelOf(o.level), parts = [BASE];
+  for (const n of LEVELS) if (n <= lv) parts.push(STEPS[n]);   // each level includes the ones below it
+  if (KEEP[lv]) parts.push(KEEP[lv]);
+  parts.push(PRIVACY);                              // always on: product rule
+  for (const k of ['cars', 'flowers']) if (o[k] === true) parts.push(EXTRA[k]);
   parts.push(TAIL);
   return parts.join(' ');
 }
@@ -93,10 +133,10 @@ function shrink(img, W, H) {
 }
 
 // Is the edited picture still the same room from the same viewpoint? { verdict: 'ok' | 'review' | 'rejected', changed }
-export function checkEdit(beforeJpeg, afterJpeg) {
+export function checkEdit(beforeJpeg, afterJpeg, level) {
   const opt = { useTArray: true, formatAsRGBA: true, maxResolutionInMP: 12, maxMemoryUsageInMB: 96 };
   const a = decode(beforeJpeg, opt), b = decode(afterJpeg, opt);
   const W = CHECK_W, H = Math.max(32, Math.round(W * a.height / a.width));
   const res = comparePhotos(shrink(a, W, H), shrink(b, W, H), W, H);
-  return { verdict: checkVerdict(res), changed: Math.round(res.changedPct * 10) / 10, score: Math.round(res.score * 100) / 100 };
+  return { verdict: checkVerdict(res, level), changed: Math.round(res.changedPct * 10) / 10, score: Math.round(res.score * 100) / 100 };
 }
